@@ -1359,6 +1359,23 @@
   .gd-table td.gd-up{color:#3f7d3f}
   .gd-table td.gd-down{color:#b0453a}
   .gd-foot{margin:4px 2px 2px; font-size:11px; color:#a09375; line-height:1.5}
+  /* 分项(学情报告): 班级/年级/联考 三档, 每档各有一套名次/均分/最高分/差距分 */
+  .gd-det{margin-top:8px; background:#f4efdd; border:1px solid #ded5bd; padding:6px 6px 5px}
+  .gd-dettop{display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:5px}
+  .gd-detlabel{font-family:"KaiTi","楷体",serif; font-size:12.5px; color:#6d5f42}
+  .gd-dettabs{display:flex; gap:4px}
+  .gd-dettab{background:#c9c9c9; border:2px solid; border-color:#fff #6f6f6f #6f6f6f #fff; padding:2px 9px;
+    font-family:"SimHei","黑体",sans-serif; font-size:12px; cursor:pointer; color:#222}
+  .gd-dettab:active{border-color:#6f6f6f #fff #fff #6f6f6f}
+  .gd-dettab.on{background:#ece5d0; border-color:#6f6f6f #fff #fff #6f6f6f; color:#3f5c33}
+  .gd-dettable{width:100%; border-collapse:collapse; font-size:12px}
+  .gd-dettable th{font-weight:normal; color:#7a6d55; text-align:left; padding:2px 4px;
+    border-bottom:1px solid #ded5bd; font-size:11.5px}
+  .gd-dettable td{padding:3px 4px; border-bottom:1px dotted #e6dfc9; color:#4a4335}
+  .gd-dettable tr.gd-dettot td{font-weight:bold; color:#3f5c33; background:#efe8d4}
+  .gd-grade{font-style:normal; font-size:10.5px; color:#8a5a20; border:1px solid #d8c79a;
+    padding:0 3px; background:#f7efd8}
+  .gd-detfoot{margin:5px 1px 0; font-size:11px; color:#a09375; line-height:1.5}
   body.night #gradeWin{background:#1a2338; border-color:#3a4763}
   body.night .gd-body{background:#101828}
   body.night .gd-locktitle{color:#c8cfdd}
@@ -1384,6 +1401,16 @@
   body.night .gd-table td.gd-up{color:#39d353}
   body.night .gd-table td.gd-down{color:#ff6b5a}
   body.night .gd-foot{color:#55618a}
+  body.night .gd-det{background:#131c30; border-color:#232f47}
+  body.night .gd-detlabel{color:#9fb0d4}
+  body.night .gd-dettab{background:#243050; border-color:#3a4763 #101828 #101828 #3a4763; color:#c8cfdd}
+  body.night .gd-dettab:active{border-color:#101828 #3a4763 #3a4763 #101828}
+  body.night .gd-dettab.on{background:#1b2947; border-color:#3a4763 #101828 #101828 #3a4763; color:#8fbf8f}
+  body.night .gd-dettable th{color:#8d9cc0; border-bottom-color:#232f47}
+  body.night .gd-dettable td{color:#c8cfdd; border-bottom-color:#1b2437}
+  body.night .gd-dettable tr.gd-dettot td{color:#8fbf8f; background:#1a2440}
+  body.night .gd-grade{color:#e0b46a; border-color:#4a4262; background:#232c45}
+  body.night .gd-detfoot{color:#55618a}
 
   /* ---------- 魔方.EXE: 三阶/四阶 建模还原 ---------- */
   #cubeWin{position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:260; width:min(440px,94vw);
@@ -1822,6 +1849,23 @@
     .gd-total i{font-size:12px}
     .gd-table th, .gd-table td{font-size:13px; padding:5px 4px}
     .gd-top b{font-size:14.5px}
+    /* 分项块在窄屏上: tab 摆一行, 表格字放大, 等级角标别缩到看不清 */
+    .gd-detlabel{font-size:13px}
+    .gd-dettab{min-height:40px; padding:2px 10px; font-size:13px}
+    .gd-dettable{font-size:13px; table-layout:fixed}
+    .gd-dettable th{font-size:13px; padding:3px 2px}
+    .gd-dettable td{padding:4px 2px; overflow-wrap:break-word}
+    /* 列宽: 「总分(赋分)」这类项目名不许被挤成两行, 数字列也不许折行 */
+    .gd-dettable th:nth-child(1){width:28%}
+    .gd-dettable th:nth-child(2){width:14%}
+    .gd-dettable th:nth-child(3){width:10%}
+    .gd-dettable th:nth-child(4){width:16%}
+    .gd-dettable th:nth-child(5){width:16%}
+    .gd-dettable th:nth-child(6){width:16%}
+    .gd-dettable th{white-space:nowrap}
+    .gd-dettable td:nth-child(n+2){white-space:nowrap}
+    .gd-grade{font-size:13px}
+    .gd-detfoot{font-size:13px}
     footer{padding:16px 16px 20px}
     .boot-title{font-size:28px; letter-spacing:3px}
   }
@@ -9621,8 +9665,8 @@ function gdDecrypt(pass){
     return (obj && obj.v === 1 && Array.isArray(obj.exams)) ? obj : null;
   } catch(e){ return null; }
 }
-/* 密文: {开学考 + 第一次月考 + 第二次月考 + 冀豫联考 + 南阳期中} 的成绩 JSON, 用口令派生密钥 XOR 加密——明文不落源码 */
-var GD_BLOB = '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';
+/* 密文: {开学考 + 第一次月考 + 第二次月考 + 冀豫联考 + 南阳期中} 的成绩 JSON, 用口令派生密钥 XOR 加密——明文不落源码。冀豫联考那场还带一份 det 分项(班级/年级/联考 三档名次 + 均分/最高分/差距分 + 赋分等级)。 */
+var GD_BLOB = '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';
 function gdRankDelta(prev, now){
   if (prev == null || now == null) return null;
   return prev - now;   /* 名次变小 = 进步(正数) */
@@ -9634,7 +9678,7 @@ function gdDeltaHtml(d){
   return '<i class="flat">持平</i>';
 }
 /* 名次一律是校里排的, 每一场都能跟上一场直接比。 */
-function gdRenderCard(ex, prev){
+function gdRenderCard(ex, prev, idx){
   var subjRows = ex.subs.map(function(s){
     var p = (prev) ? (prev.subs.find(function(x){ return x[0] === s[0]; }) || [null, null, null]) : [null, null, null];
     var d = gdRankDelta(p[2], s[2]);
@@ -9652,17 +9696,72 @@ function gdRenderCard(ex, prev){
       '<div class="gd-total"><em>校名</em><b>' + ex.sch + '</b>' + gdDeltaHtml(schD) + '</div>' +
     '</div>' +
     '<table class="gd-table"><tr><th>科目</th><th>分数</th><th>校名次</th><th>较上次</th></tr>' + subjRows + '</table>' +
+    gdRenderDet(ex.det, idx) +
   '</div>';
 }
+/* ---------- 分项: 学情报告那套名次(班级/年级/联考 三档) ---------- */
+var GD_DET_SCOPE = {};   /* 记住每场卡当前切到哪一档 */
+var GD_DET_DATA = null;  /* 解出来的整份档案(分项切档时要用) */
+function gdDetCells(a){
+  if (!a) return '<td>—</td><td>—</td><td>—</td><td>—</td>';
+  return '<td>' + a[0] + '</td><td>' + a[1] + '</td><td>' + a[2] + '</td><td>' + a[3] + '</td>';
+}
+function gdDetRows(det, key){
+  var g = det.totals.graded, r = det.totals.raw;
+  var out = '<tr class="gd-dettot"><td>总分(赋分)</td><td>' + g.score + '</td>' + gdDetCells(g.ranks[key]) + '</tr>';
+  out += '<tr class="gd-dettot"><td>总分(原始)</td><td>' + r.score + '</td>' + gdDetCells(r.ranks[key]) + '</tr>';
+  det.rows.forEach(function(row){
+    out += '<tr><td>' + row.name + (row.g ? '<i class="gd-grade">' + (row.grade || '赋') + '</i>' : '') +
+      '</td><td>' + row.score + '</td>' + gdDetCells(row.ranks[key]) + '</tr>';
+  });
+  return out;
+}
+function gdRenderDet(det, idx){
+  if (!det || !det.scopes || !det.scopes.length) return '';
+  var cur = GD_DET_SCOPE[idx] || det.scopes[0].key;
+  var tabs = det.scopes.map(function(s){
+    return '<button type="button" class="gd-dettab' + (s.key === cur ? ' on' : '') +
+      '" data-i="' + idx + '" data-k="' + s.key + '">' + s.label + '</button>';
+  }).join('');
+  var people = det.scopes.map(function(s){ return s.label + ' ' + (det.people[s.key] || '?') + ' 人'; }).join(' / ');
+  return '<div class="gd-det" data-i="' + idx + '">' +
+    '<div class="gd-dettop"><span class="gd-detlabel">学情报告分项</span>' +
+      '<div class="gd-dettabs">' + tabs + '</div></div>' +
+    '<table class="gd-dettable"><thead><tr><th>项目</th><th>分数</th><th>名次</th><th>均分</th><th>最高分</th><th>差距分</th></tr></thead>' +
+      '<tbody class="gd-detbody" data-i="' + idx + '">' + gdDetRows(det, cur) + '</tbody></table>' +
+    '<p class="gd-detfoot">满分 ' + det.full + '。差距分 = 分数 − 最高分, 越负说明离头名越远。' + people + '。</p>' +
+  '</div>';
+}
+function gdBindDet(){
+  var body = document.querySelectorAll('#gradeBody .gd-detbody');
+  Array.prototype.forEach.call(body, function(tb){
+    var i = parseInt(tb.getAttribute('data-i'), 10);
+    var box = tb.parentNode.parentNode;
+    var det = GD_DET_DATA && GD_DET_DATA.exams[i] ? GD_DET_DATA.exams[i].det : null;
+    if (!det) return;
+    Array.prototype.forEach.call(box.querySelectorAll('.gd-dettab'), function(btn){
+      btn.addEventListener('click', function(){
+        var k = btn.getAttribute('data-k');
+        GD_DET_SCOPE[i] = k;
+        tb.innerHTML = gdDetRows(det, k);
+        Array.prototype.forEach.call(box.querySelectorAll('.gd-dettab'), function(b2){
+          b2.classList.toggle('on', b2 === btn);
+        });
+      });
+    });
+  });
+}
 function gdRenderGrades(data){
+  GD_DET_DATA = data;
   var cards = data.exams.map(function(ex, i){
-    return gdRenderCard(ex, i > 0 ? data.exams[i - 1] : null);
+    return gdRenderCard(ex, i > 0 ? data.exams[i - 1] : null, i);
   }).join('');
   $('#gradeBody').innerHTML =
     '<div class="gd-top"><b>船长加密档案 · ' + data.exams.length + ' 场考试</b><button id="gdLock" type="button">锁定</button></div>' +
     cards +
     '<p class="gd-foot">每次卷子都不一样, 分数不直接可比——名次才是硬通货。档案在源码里是密文, 这页关掉就重新上锁。</p>';
   $('#gdLock').addEventListener('click', function(){ gdRenderLock(); });
+  gdBindDet();
 }
 function gdRenderLock(){
   $('#gradeBody').innerHTML =
