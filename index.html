@@ -102,13 +102,34 @@
   section{scroll-margin-top:56px}
 
   /* 关于我 */
-  .about-grid{display:grid; grid-template-columns:240px 1fr; gap:22px; align-items:start}
+  .about-grid{display:grid; grid-template-columns:300px 1fr; gap:22px; align-items:start}
   .info-table{width:100%; border-collapse:collapse; font-size:14px}
   .info-table th{width:70px; text-align:right; padding:6px 10px; color:#7b6f52; font-weight:normal;
     background:#f2ecd9; border:1px solid #ddd3b8; white-space:nowrap}
   .info-table td{border:1px solid #ddd3b8; padding:6px 10px; background:#fdfaf1}
   .info-table a{color:#0033cc; text-decoration:underline}
   .info-table a:hover{color:#fff; background:#2038a8}
+  /* 年龄: 一串一直在滚的数字(从 2010-11-13 起算, 儒略年, 十六位小数)
+     数字走 Consolas —— 站上凡是数字都用它, 一列列对齐才像机器读出来的 */
+  .info-table tr.age-row td{padding:7px 10px 8px}
+  .age-line{display:flex; align-items:center; gap:6px; white-space:nowrap}
+  .age-num{display:inline-flex; align-items:flex-end; font-family:Consolas,"Courier New",monospace;
+    font-size:15px; line-height:1.35; letter-spacing:0}
+  .age-cell{position:relative; display:inline-block; width:.55em; height:1.35em; overflow:hidden;
+    text-align:center}
+  .age-cell i{position:absolute; left:0; right:0; bottom:0; font-style:normal; color:#3f5c33}
+  .age-cell-dot{width:.3em}
+  .age-cell-dot i{text-align:left}
+  .age-cell i.age-roll-in{animation:ageRollIn .17s cubic-bezier(.3,0,.2,1) forwards}
+  .age-cell i.age-roll-out{animation:ageRollOut .17s cubic-bezier(.3,0,.2,1) forwards}
+  @keyframes ageRollIn{from{transform:translateY(105%)} to{transform:translateY(0)}}
+  @keyframes ageRollOut{from{transform:translateY(0)} to{transform:translateY(-105%)}}
+  .age-unit{font-style:normal; font-family:"KaiTi","楷体",serif; font-size:13px; color:#6d5f42}
+  .age-dot{width:6px; height:6px; background:#5f8049; flex:none;
+    animation:ageBlink 1s steps(2,end) infinite}
+  @keyframes ageBlink{0%,49%{opacity:1} 50%,100%{opacity:.15}}
+  .age-note{display:block; font-size:13px; color:#6d5f42; margin-top:3px; line-height:1.5}
+  .age-sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
   .about-text p{margin:9px 0; text-indent:2em; font-size:15px}
   .about-text .hand{text-indent:0; color:#6f6047; margin-top:16px}
 
@@ -374,6 +395,10 @@
   body.night .info-table th{color:#93a5c5; background:#1c2740; border-color:#2c3854}
   body.night .info-table td{border-color:#2c3854; background:#1a2338; color:#c8cfdd}
   body.night .info-table a{color:#7fb0f0}
+  body.night .age-cell i{color:#8fbf8f}
+  body.night .age-unit{color:#8d9cc0}
+  body.night .age-dot{background:#8fbf8f}
+  body.night .age-note{color:#7d8cab}
   body.night .about-text p{color:#c8cfdd}
   body.night .about-text .hand{color:#7d8cab}
   body.night .log li{background:#1a2338; border-left-color:#33405f; color:#c8cfdd}
@@ -4890,6 +4915,18 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
           <table class="info-table">
             <tr><th>昵称</th><td>船只悠悠</td></tr>
             <tr><th>生日</th><td>11月13日</td></tr>
+            <tr class="age-row">
+              <th>年龄</th>
+              <td>
+                <span class="age-line">
+                  <span class="age-num" id="ageNum" aria-hidden="true"></span>
+                  <i class="age-unit">岁</i>
+                  <span class="age-dot" aria-hidden="true"></span>
+                </span>
+                <span class="age-sr" id="ageSr" role="status" aria-live="off"></span>
+                <span class="age-note">从 2010-11-13 零点算起, 每秒跳一次, 小数点后十六位。</span>
+              </td>
+            </tr>
             <tr><th>常出没</th><td><a href="https://github.com/WEZHCE" target="_blank" rel="noopener">GitHub</a> · <a href="https://space.bilibili.com/1309420497" target="_blank" rel="noopener">B站空间</a></td></tr>
             <tr><th>仓库</th><td><a href="https://github.com/WEZHCE/The-small-station-of-drifting-boats" target="_blank" rel="noopener">本站源码直达</a> · <a href="https://github.com/WEZHCE/snake_game_web" target="_blank" rel="noopener">贪吃蛇网页版</a></td></tr>
             <tr><th>爱好</th><td>小网页 / 小游戏 / 城市宣传页</td></tr>
@@ -15147,6 +15184,87 @@ $('#calNext').addEventListener('click', function(){
 $('#diaryPrev').addEventListener('click', function(){ showEntry(entryIdx - 1); });
 $('#diaryNext').addEventListener('click', function(){ showEntry(entryIdx + 1); });
 showEntry(entryIdx);
+
+/* ================= 年龄轮子 =================
+ * 从 2010 年 11 月 13 日零点算到此刻, 换算成年(儒略年 365.2425 天),
+ * 小数点后面给十六位 —— 位数多到看着像在骗人, 其实一点没多算。
+ * 每一位都做成一个格子, 数字变了就往上滚一下, 像老式机械里程表。
+ *
+ * 坑: 毫秒数乘 1e16 会超过 Number 的安全整数(2^53), 一算就掉精度。
+ *   所以全程用 BigInt 算, 最后拼字符串, 一个字都不经浮点。 */
+var AGE_BIRTH = new Date(2010, 10, 13, 0, 0, 0, 0).getTime();   /* 2010-11-13 零点 */
+var AGE_YEAR_MS = 31556952000n;                                 /* 儒略年 365.2425 天 */
+var AGE_SCALE = 10000000000000000n;                             /* 十六位小数 */
+var ageCells = [];        /* 每个数字位一个 {el, ch} */
+var ageLastStr = '';
+
+/* 算当前年龄的字符串, 例如 "16.0623153328940006" */
+function ageNowStr(nowMs){
+  var ms = BigInt(Math.max(0, Math.floor(nowMs - AGE_BIRTH)));
+  var scaled = (ms * AGE_SCALE) / AGE_YEAR_MS;
+  var s = scaled.toString();
+  /* 补齐到 18 位(整数 2 位 + 小数 16 位), 再切出整数/小数 */
+  while(s.length < 18) s = '0' + s;
+  var intPart = s.slice(0, s.length - 16), fracPart = s.slice(s.length - 16);
+  /* 去掉整数部分多余的 0 (前导零留着会显得像占位) */
+  intPart = intPart.replace(/^0+(?=\d)/, '');
+  return intPart + '.' + fracPart;
+}
+
+/* 建格子: 每个字符一位, 小数点单独一格(点不滚) */
+function ageBuild(){
+  var host = $('#ageNum');
+  if(!host) return;
+  host.innerHTML = '';
+  ageCells = [];
+  var s = ageNowStr(Date.now());
+  for(var i = 0; i < s.length; i++){
+    var ch = s.charAt(i);
+    var cell = document.createElement('span');
+    cell.className = 'age-cell' + (ch === '.' ? ' age-cell-dot' : '');
+    var d = document.createElement('i');
+    d.textContent = ch;
+    cell.appendChild(d);
+    host.appendChild(cell);
+    ageCells.push({ el: cell, digit: d, ch: ch });
+  }
+  ageLastStr = s;
+}
+
+/* 换数字: 变了的那几位滚一下, 其余不动 */
+function agePaint(nowMs){
+  var s = ageNowStr(nowMs);
+  if(s === ageLastStr) return;
+  var sameLen = (s.length === ageLastStr.length);
+  for(var i = 0; i < ageCells.length; i++){
+    var c = ageCells[i];
+    var ch = sameLen ? s.charAt(i) : '';
+    if(ch === c.ch) continue;
+    if(!ch) { c.digit.textContent = ch; c.ch = ch; continue; }
+    /* 新数字从底下滚上来, 旧数字往上滚出去 */
+    var nd = document.createElement('i');
+    nd.textContent = ch;
+    nd.className = 'age-roll-in';
+    c.el.appendChild(nd);
+    var old = c.digit;
+    old.className = 'age-roll-out';
+    (function(el){ setTimeout(function(){ if(el && el.parentNode) el.parentNode.removeChild(el); }, 220); })(old);
+    c.digit = nd;
+    c.ch = ch;
+  }
+  ageLastStr = s;
+  var sr = $('#ageSr');
+  if(sr) sr.textContent = s + ' 岁';
+}
+
+function ageTick(){
+  var now = Date.now();
+  agePaint(now);
+  /* 距离下一个整秒还有多久, 到点再算 —— 每秒跳一次, 不是每帧跳 */
+  setTimeout(ageTick, 1000 - (now % 1000));
+}
+ageBuild();
+ageTick();
 /* >>> 手机壳 JS (mobile/inject.cjs 自动插入, 别手改) >>> */
 /* ========================================================================
  * 手机壳 —— 远古 iPhone 风格的一套手机界面 + 22 个像素图标
