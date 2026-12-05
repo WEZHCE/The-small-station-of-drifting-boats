@@ -1320,7 +1320,7 @@
   body.night .is-empty{color:#7d8cab}
 
   /* ---------- 成绩监控.EXE: 加密成绩档案 ---------- */
-  #gradeWin{position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:260; width:min(520px,94vw);
+  #gradeWin{position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:260; width:min(660px,94vw);
     display:none; background:#c9c9c9; border:2px solid; border-color:#fff #6f6f6f #6f6f6f #fff; box-shadow:8px 8px 0 rgba(0,0,0,.25)}
   #gradeWin.open{display:block}
   #gradeWin .titlebar{cursor:move}
@@ -1340,8 +1340,31 @@
   .gd-top button{background:#c9c9c9; border:2px solid; border-color:#fff #6f6f6f #6f6f6f #fff; padding:3px 12px;
     font-family:"SimHei","黑体",sans-serif; font-size:12px; cursor:pointer; color:#222}
   .gd-top button:active{border-color:#6f6f6f #fff #fff #6f6f6f}
+  /* 工具条: 查找框 + 目录按钮 */
+  .gd-tools{display:flex; gap:6px; align-items:center; margin:0 0 8px; flex-wrap:wrap}
+  .gd-tools input{flex:1 1 190px; min-width:140px; font-family:Consolas,monospace; font-size:13px;
+    padding:4px 8px; background:#fbf7ec; color:#2e2a22; border:2px solid; border-color:#6f6f6f #fff #fff #6f6f6f}
+  .gd-tools button{background:#c9c9c9; border:2px solid; border-color:#fff #6f6f6f #6f6f6f #fff;
+    padding:4px 12px; font-family:"SimHei","黑体",sans-serif; font-size:13px; cursor:pointer; color:#222}
+  .gd-tools button:active{border-color:#6f6f6f #fff #fff #6f6f6f}
+  .gd-tools .gd-hitinfo{font-size:13px; color:#6d5f42}
+  /* 目录面板: 一列场次, 点一条跳到那张卡 */
+  .gd-toc{display:none; margin:0 0 8px; background:#f4efdd; border:1px solid #ded5bd; padding:5px 6px 6px}
+  .gd-toc.open{display:block}
+  .gd-toclist{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:4px}
+  .gd-toclist li{display:flex; align-items:center; gap:5px; min-width:0}
+  .gd-toclist button{flex:1 1 auto; min-width:0; text-align:left; background:#ece5d0;
+    border:2px solid; border-color:#fff #6f6f6f #6f6f6f #fff; padding:4px 7px;
+    font-family:"SimHei","黑体",sans-serif; font-size:13px; color:#3f5c33; cursor:pointer;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .gd-toclist button:active{border-color:#6f6f6f #fff #fff #6f6f6f}
+  .gd-toclist button.cur{background:#3f5c33; color:#f2ecd9; border-color:#2e4526 #6f9b5c #6f9b5c #2e4526}
+  .gd-toclist .gd-tocno{font-family:Consolas,monospace; font-size:13px; color:#6d5f42; flex:none}
+  .gd-toclist li.hit .gd-tocno{color:#3f7d3f}
   /* 场次卡: 序号徽章 + 大总分 + 像素得分率条 + 名次块 */
   .gd-card{background:#fbf7ec; border:1px solid #d9d2c0; padding:8px 9px 6px; margin-bottom:9px; box-shadow:2px 2px 0 rgba(43,38,28,.1)}
+  .gd-card.gd-found{box-shadow:0 0 0 2px #6f9b5c}
+  .gd-card.gd-flash{box-shadow:0 0 0 3px #c98b2e}
   .gd-head{display:flex; align-items:center; gap:6px; margin-bottom:5px; flex-wrap:wrap}
   .gd-badge{flex:none; width:21px; height:21px; display:flex; align-items:center; justify-content:center;
     font-family:Consolas,monospace; font-size:11px; font-style:normal; color:#f2ecd9; background:#3f5c33; border:1px solid #2e4526}
@@ -1349,17 +1372,22 @@
   .gd-head span{font-size:11px; color:#8a7d5f}
   .gd-tag{flex:none; font-style:normal; font-size:10px; color:#6d5f42; border:1px solid #d8c79a; background:#f7efd8; padding:0 4px}
   .gd-motto{margin:0 0 6px; font-size:12px; color:#8a7d5f}
-  .gd-totals{display:flex; gap:7px; margin:2px 0 7px; align-items:stretch}
-  .gd-total{flex:1; min-width:0; background:#f7f2e3; border:1px solid #e0d8c2; padding:5px 5px 4px; text-align:center}
+  /* 总分块改两排: 第一排总分独占一行, 第二排班名 + 校名并排 */
+  .gd-totals{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:2px 0 7px}
+  .gd-total{min-width:0; background:#f7f2e3; border:1px solid #e0d8c2; padding:5px 5px 4px; text-align:center}
   .gd-total em{display:block; font-style:normal; font-size:10.5px; color:#8a7d5f}
   .gd-total b{display:block; font-family:Consolas,monospace; font-size:19px; line-height:1.2; color:#4a3f2c}
   .gd-total i{font-style:normal; font-size:10.5px; display:block; margin-top:1px}
   .gd-total i.up{color:#3f7d3f}
   .gd-total i.down{color:#b0453a}
   .gd-total i.flat{color:#98999c}
-  .gd-total.gd-total-score{flex:0 0 106px; background:#f2ecd9}
-  .gd-total.gd-total-score b{font-size:24px}
+  .gd-total.gd-total-score{grid-column:1 / -1; background:#f2ecd9; display:flex; align-items:baseline;
+    justify-content:center; gap:10px; flex-wrap:wrap; padding:6px 8px 5px}
+  .gd-total.gd-total-score em{display:inline; font-size:11.5px}
+  .gd-total.gd-total-score b{display:inline; font-size:26px}
+  .gd-total.gd-total-score i{display:inline; margin-top:0}
   .gd-full{display:block; font-size:10px; color:#6d5f42; margin-top:1px}
+  .gd-total.gd-total-score .gd-full{display:inline; margin-top:0}
   /* 得分率条: 一格一块, 硬边像素 */
   .gd-meter{display:flex; gap:1px; height:6px; margin-top:3px}
   .gd-meter i{flex:1 1 0; min-width:0; margin:0; padding:0; font-style:normal; background:#e6dfc9}
@@ -1407,6 +1435,18 @@
   body.night .gd-top b{color:#c8cfdd}
   body.night .gd-top button{background:#243050; border-color:#3a4763 #101828 #101828 #3a4763; color:#c8cfdd}
   body.night .gd-top button:active{border-color:#101828 #3a4763 #3a4763 #101828}
+  body.night .gd-tools input{background:#0d1322; color:#c8cfdd; border-color:#3a4763 #101828 #101828 #3a4763}
+  body.night .gd-tools button{background:#243050; border-color:#3a4763 #101828 #101828 #3a4763; color:#c8cfdd}
+  body.night .gd-tools button:active{border-color:#101828 #3a4763 #3a4763 #101828}
+  body.night .gd-tools .gd-hitinfo{color:#8d9cc0}
+  body.night .gd-toc{background:#131c30; border-color:#232f47}
+  body.night .gd-toclist button{background:#1b2947; border-color:#3a4763 #101828 #101828 #3a4763; color:#c8cfdd}
+  body.night .gd-toclist button:active{border-color:#101828 #3a4763 #3a4763 #101828}
+  body.night .gd-toclist button.cur{background:#8fbf8f; color:#101828; border-color:#7aa87a #2e4526 #2e4526 #7aa87a}
+  body.night .gd-toclist .gd-tocno{color:#8d9cc0}
+  body.night .gd-toclist li.hit .gd-tocno{color:#8fbf8f}
+  body.night .gd-card.gd-found{box-shadow:0 0 0 2px #6f9b5c}
+  body.night .gd-card.gd-flash{box-shadow:0 0 0 3px #c98b2e}
   body.night .gd-card{background:#16203a; border-color:#2c3854}
   body.night .gd-badge{color:#101828; background:#8fbf8f; border-color:#7aa87a}
   body.night .gd-head b{color:#8fbf8f}
@@ -1878,9 +1918,18 @@
     .gd-motto{font-size:12.5px}
     .gd-total em{font-size:12px}
     .gd-total i{font-size:12px}
-    .gd-total.gd-total-score{flex:0 0 96px}
-    .gd-total.gd-total-score b{font-size:21px}
+    .gd-total.gd-total-score{grid-column:1 / -1; padding:5px 6px 4px}
+    .gd-total.gd-total-score b{font-size:22px}
+    .gd-total.gd-total-score em{font-size:12px}
     .gd-full{font-size:12px}
+    .gd-total.gd-total-score .gd-full{display:block; margin-top:0}
+    /* 工具条在窄屏上: 查找框占满一行, 目录按钮另起一行 */
+    .gd-tools{gap:5px}
+    .gd-tools input{flex:1 1 100%; font-size:14px; min-height:40px}
+    .gd-tools button{min-height:40px; font-size:13.5px; padding:4px 14px}
+    .gd-toclist{grid-template-columns:1fr; gap:5px}
+    .gd-toclist button{min-height:40px; font-size:13.5px}
+    .gd-toclist .gd-tocno{font-size:13px}
     .gd-badge{width:22px; height:22px; font-size:12px}
     .gd-tag{font-size:12px; padding:0 5px}
     .gd-table th, .gd-table td{font-size:13px; padding:5px 4px}
@@ -9812,6 +9861,7 @@ function gdRenderCard(ex, prev, idx){
 /* ---------- 分项: 学情报告那套名次(班级/年级/联考 三档) ---------- */
 var GD_DET_SCOPE = {};   /* 记住每场卡当前切到哪一档 */
 var GD_DET_DATA = null;  /* 解出来的整份档案(分项切档时要用) */
+var GD_FIND_Q = '';      /* 查找框里现在是什么 */
 function gdDetCells(a){
   if (!a) return '<td>—</td><td>—</td><td>—</td><td>—</td>';
   return '<td>' + a[0] + '</td><td>' + a[1] + '</td><td>' + a[2] + '</td><td>' + a[3] + '</td>';
@@ -9861,6 +9911,104 @@ function gdBindDet(){
     });
   });
 }
+/* ---------- 目录 + 查找: 找场次不用一屏一屏拖 ---------- */
+function gdCardText(ex){
+  /* 一场卡的全部可查文本: 名字/日期/科目/分数/名次/备注 —— 查找时都算 */
+  var t = [ex.name || '', ex.date || '', ex.note || '', ex.tag || '', ex.short || ''];
+  (ex.subs || []).forEach(function(s){ t.push(s[0], String(s[1]), String(s[2])); });
+  return t.join(' ');
+}
+function gdTocRow(ex, i){
+  var num = (i + 1 < 10 ? '0' : '') + (i + 1);
+  return '<li data-i="' + i + '"><i class="gd-tocno">' + num + '</i>' +
+    '<button type="button" data-i="' + i + '" title="' + ex.name + '">' + ex.name + '</button></li>';
+}
+function gdBuildToc(){
+  var data = GD_DET_DATA;
+  if (!data || !data.exams) return;
+  var list = $('#gdTocList');
+  if (!list) return;
+  list.innerHTML = data.exams.map(gdTocRow).join('');
+  Array.prototype.forEach.call(list.querySelectorAll('button'), function(btn){
+    btn.addEventListener('click', function(){
+      gdGoCard(parseInt(btn.getAttribute('data-i'), 10));
+    });
+  });
+}
+function gdGoCard(i){
+  var card = document.querySelectorAll('#gradeBody .gd-card')[i];
+  if (!card) return;
+  var box = $('#gradeBody');
+  /* 卡片在滚动盒子里, 用 rect 差算要滚多少(offsetTop 的父级是 fixed 窗口, 不准)。
+     窄屏上 .gd-body 是铺开的(overflow:visible), 这时该滚的是页面本身。 */
+  var scrollable = (box.scrollHeight > box.clientHeight + 1);
+  if (scrollable){
+    var top = (card.getBoundingClientRect().top - box.getBoundingClientRect().top) + box.scrollTop;
+    if (box.scrollTo) box.scrollTo({ top: top - 6, behavior: 'smooth' });
+    else box.scrollTop = top - 6;
+  } else {
+    var wt = card.getBoundingClientRect().top + (window.pageYOffset || 0) - 6;
+    if (window.scrollTo) window.scrollTo({ top: wt, behavior: 'smooth' });
+    else window.scrollTo(0, wt);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#gradeBody .gd-card'), function(c){
+    c.classList.remove('gd-flash');
+  });
+  card.classList.add('gd-flash');
+  setTimeout(function(){ card.classList.remove('gd-flash'); }, 1200);
+  Array.prototype.forEach.call(document.querySelectorAll('#gradeBody .gd-toclist button'), function(b){
+    b.classList.toggle('cur', b.getAttribute('data-i') === String(i));
+  });
+}
+function gdFind(q){
+  GD_FIND_Q = q || '';
+  var data = GD_DET_DATA;
+  var info = $('#gdHitInfo');
+  var cards = document.querySelectorAll('#gradeBody .gd-card');
+  Array.prototype.forEach.call(cards, function(c){ c.classList.remove('gd-found'); });
+  if (!data || !data.exams) return;
+  var q2 = GD_FIND_Q.trim().toLowerCase();
+  var hits = [];
+  if (q2){
+    data.exams.forEach(function(ex, i){
+      if (gdCardText(ex).toLowerCase().indexOf(q2) >= 0) hits.push(i);
+    });
+    hits.forEach(function(i){ if (cards[i]) cards[i].classList.add('gd-found'); });
+  }
+  if (info) info.textContent = q2 ? ('找到 ' + hits.length + ' 场: ' + (hits.map(function(i){
+    return (i + 1 < 10 ? '0' : '') + (i + 1);
+  }).join(' ') || '没有')) : '查场次/科目/分数都行';
+  /* 目录里的命中项也标一下 */
+  Array.prototype.forEach.call(document.querySelectorAll('#gradeBody .gd-toclist li'), function(li){
+    var i = parseInt(li.getAttribute('data-i'), 10);
+    li.classList.toggle('hit', hits.indexOf(i) >= 0);
+  });
+}
+function gdBindTools(){
+  var find = $('#gdFind');
+  if (find){
+    find.addEventListener('input', function(){ gdFind(this.value); });
+    find.addEventListener('keydown', function(e){
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      /* 回车: 直接跳到第一场命中的 */
+      var q = this.value.trim().toLowerCase();
+      if (!q) return;
+      for (var i = 0; i < (GD_DET_DATA ? GD_DET_DATA.exams.length : 0); i++){
+        if (gdCardText(GD_DET_DATA.exams[i]).toLowerCase().indexOf(q) >= 0){ gdGoCard(i); return; }
+      }
+    });
+  }
+  var tocBtn = $('#gdTocBtn');
+  if (tocBtn){
+    tocBtn.addEventListener('click', function(){
+      var toc = $('#gdToc');
+      if (!toc) return;
+      var open = toc.classList.toggle('open');
+      this.textContent = open ? '收起目录' : '目录';
+    });
+  }
+}
 function gdRenderGrades(data){
   GD_DET_DATA = data;
   var cards = data.exams.map(function(ex, i){
@@ -9868,10 +10016,17 @@ function gdRenderGrades(data){
   }).join('');
   $('#gradeBody').innerHTML =
     '<div class="gd-top"><b>船长加密档案 · ' + data.exams.length + ' 场考试</b><button id="gdLock" type="button">锁定</button></div>' +
+    '<div class="gd-tools"><input id="gdFind" type="search" autocomplete="off" spellcheck="false" placeholder="查场次 / 科目 / 分数">' +
+      '<button id="gdTocBtn" type="button">目录</button>' +
+      '<span class="gd-hitinfo" id="gdHitInfo">查场次/科目/分数都行</span></div>' +
+    '<div class="gd-toc" id="gdToc"><ul class="gd-toclist" id="gdTocList"></ul></div>' +
     cards +
     '<p class="gd-foot">每次卷子都不一样, 分数不直接可比——名次才是硬通货。档案在源码里是密文, 这页关掉就重新上锁。</p>';
   $('#gdLock').addEventListener('click', function(){ gdRenderLock(); });
   gdBindDet();
+  gdBuildToc();
+  gdBindTools();
+  if (GD_FIND_Q) gdFind(GD_FIND_Q);
 }
 function gdRenderLock(){
   $('#gradeBody').innerHTML =
