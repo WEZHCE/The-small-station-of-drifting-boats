@@ -14,11 +14,23 @@
   :root{--tb-h:36px}
   html{scroll-behavior:smooth}
   body{
+    /* ---------- 壁纸层 ----------
+       最底下那张图是壁纸, 上面盖一层"和纸同色的面纱"(浓度 = --wall-op),
+       面纱越浓壁纸越淡 —— 这样字永远压得住, 不会晃眼。
+       --wall-img / --wall-size 由 JS 按选中的壁纸写进来(见 WALL_PRESETS)。 */
+    --paper-rgb:242 236 221;
+    --wall-op:.65;
+    --wall-img:none;
+    --wall-size:auto;
     background-color:#f2ecdd;
     background-image:
       linear-gradient(rgba(90,80,60,.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(90,80,60,.05) 1px, transparent 1px);
-    background-size:22px 22px;
+      linear-gradient(90deg, rgba(90,80,60,.05) 1px, transparent 1px),
+      linear-gradient(rgb(var(--paper-rgb) / var(--wall-op)), rgb(var(--paper-rgb) / var(--wall-op))),
+      var(--wall-img);
+    background-size:22px 22px, 22px 22px, cover, var(--wall-size);
+    background-repeat:repeat, repeat, no-repeat, no-repeat;
+    background-attachment:fixed, fixed, fixed, fixed;
     color:#2e2a22;
     font-family:"SimSun","宋体",serif;
     font-size:16px;
@@ -264,6 +276,30 @@
     box-shadow:inset 0 0 10px #000}
   .hits-badge{display:inline-block; vertical-align:middle; margin:0 3px}
 
+  /* ---------- 秘密图鉴: 撞到一个就闪一枚徽章 ---------- */
+  #secretBadge{
+    position:fixed; left:50%; top:26%; z-index:905; pointer-events:none;
+    transform:translate(-50%,-50%) scale(.6); opacity:0;
+    background:#fbf7ec; border:2px solid; border-color:#fff #6f6f6f #6f6f6f #fff;
+    box-shadow:5px 5px 0 rgba(0,0,0,.2); padding:12px 20px 13px; text-align:center;
+    color:#2e2a22; max-width:78vw;
+  }
+  #secretBadge.show{animation:badgePop 2.4s ease-out forwards}
+  #secretBadge .sb-title{font-size:13px; color:#6d5f42; letter-spacing:2px}
+  #secretBadge .sb-name{font-size:22px; font-weight:bold; color:#3f5c33; margin-top:2px}
+  #secretBadge .sb-count{font-size:12.5px; color:#8a7d5f; margin-top:3px; font-family:Consolas,monospace}
+  @keyframes badgePop{
+    0%{opacity:0; transform:translate(-50%,-50%) scale(.6)}
+    12%{opacity:1; transform:translate(-50%,-50%) scale(1.06)}
+    20%{transform:translate(-50%,-50%) scale(1)}
+    80%{opacity:1; transform:translate(-50%,-50%) scale(1)}
+    100%{opacity:0; transform:translate(-50%,-58%) scale(.94)}
+  }
+  body.night #secretBadge{background:#1a2338; border-color:#3a4763 #101828 #101828 #3a4763; color:#c8cfdd}
+  body.night #secretBadge .sb-title{color:#7d8cab}
+  body.night #secretBadge .sb-name{color:#8fbf8f}
+  body.night #secretBadge .sb-count{color:#55618a}
+
   /* z-index 必须高过所有应用窗口(窗口从 260 起往上叠, 见 frontWindow / winTopZ),
      否则提示条只露出窗口底边下面那一截, 看起来像被窗口切了一半。 */
   #toast{position:fixed; left:50%; bottom:calc(var(--tb-h) + 10px + env(safe-area-inset-bottom)); z-index:900; max-width:78vw;
@@ -279,6 +315,16 @@
   #boatPet:hover{opacity:1}
   @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
   #boatPet.splash{animation:bob 3.2s ease-in-out infinite, hop .55s ease-out}
+
+  /* ---------- 跟屁猫: 跟着光标走的那只像素黑猫 ----------
+     它是 fixed 浮层, z-index 压在窗口之下(29), 免得挡住窗口里的字。
+     left/top 由 JS 写(像素风的猫只能落在整数格上, 不然会糊边)。 */
+  #catFollow{position:fixed; left:0; top:0; z-index:29; pointer-events:none; opacity:0;
+    transition:opacity .3s; image-rendering:pixelated}
+  #catFollow.on{opacity:.95}
+  #catFollow.meow{animation:catMeow .5s ease-out}
+  @keyframes catMeow{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-6px) scale(1.08, .94)}100%{transform:translateY(0) scale(1)}}
+  body.night #catFollow{filter:drop-shadow(0 0 4px rgba(143,191,143,.35))}
   @keyframes hop{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-14px) scale(1.18)}100%{transform:translateY(0) scale(1)}}
   #logo.rock{animation:rock .8s ease}
   @keyframes rock{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}45%{transform:rotate(6deg)}70%{transform:rotate(-4deg)}}
@@ -375,7 +421,16 @@
 
   /* ---------- 夜航模式 ---------- */
   body.night{background-color:#0d1322;
-    background-image:linear-gradient(rgba(140,170,230,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(140,170,230,.05) 1px, transparent 1px);
+    /* 夜航的壁纸面纱由 JS 算得更浓(见 wallVeilAlpha), 这里只换纸色 */
+    --paper-rgb:13 19 34;
+    background-image:
+      linear-gradient(rgba(140,170,230,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(140,170,230,.05) 1px, transparent 1px),
+      linear-gradient(rgb(var(--paper-rgb) / var(--wall-op)), rgb(var(--paper-rgb) / var(--wall-op))),
+      var(--wall-img);
+    background-size:22px 22px, 22px 22px, cover, var(--wall-size);
+    background-repeat:repeat, repeat, no-repeat, no-repeat;
+    background-attachment:fixed, fixed, fixed, fixed;
     color:#c8cfdd}
   body.night ::selection{background:#2f5a8f; color:#fff}
   /* 夜航滚动条要同时匹配: body自身 / body后代 / 根元素(body溢出传播到视口, 最右那根属于html) */
@@ -763,6 +818,28 @@
   .dw-item-date{font-family:Consolas,monospace; font-size:11px; color:#8a7d5f; margin-bottom:2px}
   .dw-item-text{font-size:13.5px; line-height:1.8; color:#2e2a22; word-break:break-word}
   .dw-item-text a{color:#2038a8}
+  /* ---------- 航海手账: 跟日记并排的两个页签 ---------- */
+  .dw-tabs{display:flex; gap:4px; margin-bottom:8px}
+  .dw-tab{flex:1 1 auto; min-height:26px; padding:3px 8px; cursor:pointer; font-family:inherit; font-size:13px;
+    background:#c9c9c9; border:2px solid; border-color:#fff #6f6f6f #6f6f6f #fff; color:#2e2a22}
+  .dw-tab.on{background:#7c9c66; color:#fff; border-color:#6f6f6f #fff #fff #6f6f6f}
+  .dw-log{display:none; max-height:44vh; overflow-y:auto; border:2px solid; border-color:#6f6f6f #fff #fff #6f6f6f;
+    background:#fbf7ec; padding:8px 10px}
+  .dw-log.on{display:block}
+  .lw-head{font-family:Consolas,monospace; font-size:13px; color:#3f5c33; margin-bottom:6px}
+  .lw-ms{list-style:none; margin:0 0 10px; padding:0}
+  .lw-ms li{display:flex; gap:6px; align-items:flex-start; padding:4px 0; border-bottom:1px dotted #c9bfa3;
+    font-size:13px; color:#2e2a22}
+  .lw-ms li b{font-family:Consolas,monospace; color:#3f5c33; white-space:nowrap}
+  .lw-ms li.locked{color:#8a7d5f}
+  .lw-tl{list-style:none; margin:0; padding:0}
+  .lw-tl li{display:block; width:100%; text-align:left; background:transparent; border:none; font-family:inherit;
+    padding:5px 4px; cursor:pointer; border-bottom:1px dotted #c9bfa3; color:#2e2a22}
+  .lw-tl li:hover{background:#e8e0cc}
+  .lw-tl .lw-tl-d{font-family:Consolas,monospace; font-size:13px; color:#8a7d5f}
+  .lw-tl .lw-tl-t{font-size:13px; word-break:break-word}
+  .lw-tag{display:inline-block; margin-left:4px; padding:0 4px; font-size:11px; background:#7c9c66; color:#fff}
+  .lw-empty{font-size:13px; color:#8a7d5f}
   body.night #diaryWin{background:#1a2338; border-color:#3a4763}
   body.night .dw-list{background:#101828; border-color:#101828 #3a4763 #3a4763 #101828}
   body.night .dw-date{color:#c8cfdd}
@@ -773,6 +850,18 @@
   body.night .dw-item-date{color:#7d8cab}
   body.night .dw-item-text{color:#c8cfdd}
   body.night .dw-item-text a{color:#7fb0f0}
+  body.night .dw-tab{background:#243050; border-color:#3a4763 #101828 #101828 #3a4763; color:#c8cfdd}
+  body.night .dw-tab.on{background:#8fbf8f; color:#101828; border-color:#101828 #3a4763 #3a4763 #101828}
+  body.night .dw-log{background:#0d1322; border-color:#101828 #3a4763 #3a4763 #101828}
+  body.night .lw-head{color:#8fbf8f}
+  body.night .lw-ms li{color:#c8cfdd; border-color:#243050}
+  body.night .lw-ms li b{color:#8fbf8f}
+  body.night .lw-ms li.locked{color:#7d8cab}
+  body.night .lw-tl li{color:#c8cfdd}
+  body.night .lw-tl li:hover{background:#243050}
+  body.night .lw-tl .lw-tl-d{color:#7d8cab}
+  body.night .lw-tag{background:#8fbf8f; color:#101828}
+  body.night .lw-empty{color:#7d8cab}
 
   /* ---------- 沙漏.EXE ---------- */
   #hgWin{position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:260; width:min(300px,90vw);
@@ -926,6 +1015,13 @@
   .set-opts label, .set-check{display:flex; align-items:center; gap:6px; font-size:13.5px; color:#2e2a22; cursor:pointer}
   .set-opts input, .set-check input{accent-color:#3d6fd0; width:14px; height:14px; margin:0}
   .set-note{margin-top:5px; font-size:11.5px; color:#8a7d5f}
+  /* 壁纸那两行: 单选按钮排成网格, 滑杆 + 数值 */
+  #setWall{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:4px 10px}
+  #setWall label{white-space:nowrap}
+  .set-opts.wall-op{display:flex; align-items:center; gap:10px; flex-wrap:nowrap}
+  .set-opts.wall-op input[type=range]{flex:1 1 auto; min-width:120px; accent-color:#3d6fd0; height:22px; margin:0}
+  .set-opts.wall-op .set-note{font-family:Consolas,monospace; font-size:13px; color:#4a3f2c; min-width:42px; text-align:right}
+  body.night .set-opts.wall-op .set-note{color:#c8cfdd}
   .sys-foot{padding:0 8px 8px; font-size:11px; color:#84775a; text-align:center}
   body.night #sysWin{background:#1a2338; border-color:#3a4763}
   body.night .sys-tab{background:#243050; border-color:#3a4763 #101828 #101828 #3a4763; color:#c8cfdd}
@@ -1081,6 +1177,13 @@
   .wc-go{flex:1; background:#3d6fd0; color:#fff; font-weight:bold}
   .wc-go:active{background:#355fa8}
   .wc-again{margin-top:9px; text-align:right}
+  .sb-grid{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:4px 6px; margin-top:8px}
+  .sb-cell{display:block; text-align:center; font-size:12.5px; line-height:1.5; padding:4px 3px;
+    background:#f2ecd9; border:1px solid #ddd3b8; color:#a09375; overflow:hidden;
+    text-overflow:ellipsis; white-space:nowrap}
+  .sb-cell.got{background:#e6efdc; border-color:#b7c9a4; color:#3f5c33}
+  body.night .sb-cell{background:#1c2740; border-color:#2c3854; color:#55618a}
+  body.night .sb-cell.got{background:#1b2947; border-color:#3a4763; color:#8fbf8f}
   .wc-again button{background:transparent; border:none; color:#0033cc; text-decoration:underline;
     cursor:pointer; font-family:inherit; font-size:12px; padding:0}
   body.night #welcomeWrap{background:rgba(5,8,18,.66)}
@@ -1713,6 +1816,10 @@
   .site-weather{min-height:100%; background:#1a1206; color:#ffb340; font-family:Consolas,monospace;
     padding:14px; font-size:13px; line-height:2}
   .wx-big{font-size:22px; color:#ffd166}
+  .wx-btn{font-family:Consolas,monospace; font-size:13px; color:#ffb340; background:#2a1c0a;
+    border:2px solid; border-color:#5c4520 #120b03 #120b03 #5c4520; padding:3px 10px; margin-right:6px;
+    cursor:pointer; min-height:26px}
+  .wx-btn:active{border-color:#120b03 #5c4520 #5c4520 #120b03; background:#3a2710}
   .site-news{min-height:100%; background:#f7f4ec; font-family:"SimSun",serif; color:#222; padding:16px 18px}
   .np-masthead{text-align:center; font-family:"KaiTi","楷体",serif; font-size:26px; letter-spacing:8px;
     border-bottom:3px double #333; padding-bottom:6px}
@@ -1851,6 +1958,7 @@
     .sd-power{animation:none}
     .bsod-cur{animation:none}
     body.konami #site, body.konami #boatPet{animation:none}
+    #secretBadge.show{animation:none; opacity:1; transform:translate(-50%,-50%)}
   }
 
   /* ---------- 漂流瓶 / 船舱日记 ---------- */
@@ -2515,7 +2623,8 @@ body.night #ttWin.stick-mode .tt-drop:active{border-color:#101828 #3a4763 #3a476
 /* ---------- 窄屏上, 手机壳开着就让桌面那套让位 ---------- */@media (max-width:760px){
   body.phone-shell #taskbar, body.phone-shell #startMenu, body.phone-shell #deckDock,
   body.phone-shell #boatPet, body.phone-shell #gullPet,
-  body.phone-shell #boatOdo{display:none !important}
+  body.phone-shell #boatOdo,
+  body.phone-shell #catFollow{display:none !important}
   body.phone-shell{--tb-h:0px}
   /* 主屏状态下正文先收起来 —— 站着的是壳, 不是页面。
      进了应用(phone-app)正文要露出来, 所以这一条要排除 phone-app。
@@ -2715,7 +2824,8 @@ body.night #ttWin.stick-mode .tt-drop:active{border-color:#101828 #3a4763 #3a476
   body:not(.phone-shell) #dynIsland,
   body:not(.phone-shell) #boatOdo,
   body:not(.phone-shell) #boatPet,
-  body:not(.phone-shell) #gullPet{display:none !important}
+  body:not(.phone-shell) #gullPet,
+  body:not(.phone-shell) #catFollow{display:none !important}
 
   /* ---------- 3. 触摸目标补齐 ----------
    * 体检取 min 边: 宽高都得 >= 40px, 窄一点都算不过。 */
@@ -2905,7 +3015,8 @@ body.night #ttWin.stick-mode .tt-drop:active{border-color:#101828 #3a4763 #3a476
   body:not(.phone-shell) #dynIsland,
   body:not(.phone-shell) #boatOdo,
   body:not(.phone-shell) #boatPet,
-  body:not(.phone-shell) #gullPet{display:none !important}
+  body:not(.phone-shell) #gullPet,
+  body:not(.phone-shell) #catFollow{display:none !important}
 
   /* 正文底部留够任务栏 + 音乐条 */
   body:not(.phone-shell).on{padding-bottom:calc(36px + 52px + 8px + env(safe-area-inset-bottom))}
@@ -3137,6 +3248,20 @@ body.night #ttWin.stick-mode .tt-drop:active{border-color:#101828 #3a4763 #3a476
   :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #diaryWin .dw-item-date{font-size:13px}
   :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #diaryWin .dw-item-text{font-size:13.5px}
   :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #diaryWin .diarywin-body{padding:8px}
+  /* 航海手账: 两个页签 + 时间线里的每一条都是能点的, 手指头够不着就白给 */
+  :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #diaryWin .dw-tab{
+    font-size:13.5px;
+    min-height:40px;
+  }
+  :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #diaryWin .lw-tl li{
+    min-height:40px;
+    padding:6px 4px;
+  }
+  :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #diaryWin .lw-head{font-size:13px}
+  :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #diaryWin .lw-ms li{font-size:13px}
+  :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #diaryWin .lw-tl .lw-tl-d{font-size:12.5px}
+  :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #diaryWin .lw-tl .lw-tl-t{font-size:13px}
+  :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #diaryWin .lw-tag{font-size:11.5px}
 
   /* ---------- 沙漏 ----------
    * 判据 1(触摸目标): 5 个预设键 38x26 + 2 个控制键 60x29 / 84x29 -> 全部 >= 40 */
@@ -3632,6 +3757,12 @@ body.night #ttWin.stick-mode .tt-drop:active{border-color:#101828 #3a4763 #3a476
     gap:6px;
     padding:6px 8px;
   }
+  /* 气象台那两颗按钮(重新观测/听预报)也得够手指头点 */
+  :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #browserWin .wx-btn{
+    min-height:40px;
+    font-size:13.5px;
+    padding:4px 12px;
+  }
   :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #browserWin .br-addr{
     min-width:100%;
     order:2;
@@ -3688,11 +3819,16 @@ body.night #ttWin.stick-mode .tt-drop:active{border-color:#101828 #3a4763 #3a476
     padding:4px 0;
     font-size:13.5px;
   }
-  /* 勾选框本身也放大一点(手指头粗, 14px 的小方块戳不准) */
-  :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #sysWin .set-opts input,
+  /* 勾选框本身也放大一点(手指头粗, 14px 的小方块戳不准)
+     注意: 滑杆(range)不能一起撑成 22x22, 它得留够高度才拖得动 */
+  :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #sysWin .set-opts input:not([type=range]),
   :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #sysWin .set-check input{
     width:22px;
     height:22px;
+  }
+  :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #sysWin .set-opts input[type=range]{
+    width:auto;
+    height:40px;
   }
   /* 判据 2(字号): .set-note 11.5px -> 13px */
   :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #sysWin .set-note{
@@ -5023,6 +5159,7 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
 
 <canvas id="boatPet" title="点一下试试"></canvas>
 <canvas id="gullPet" title="海鸥伙伴"></canvas>
+<canvas id="catFollow" width="32" height="32" aria-hidden="true"></canvas>
 <div id="boatOdo">航程 0 海里</div>
 
 <!-- ================= 相册灯箱 ================= -->
@@ -5068,6 +5205,7 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
 </div>
 
 <div id="toast"></div>
+<div id="secretBadge" aria-hidden="true"><div class="sb-title">发现秘密</div><div class="sb-name"></div><div class="sb-count"></div></div>
 
 <!-- ================= 任务栏 ================= -->
 <div id="taskbar">
@@ -5348,8 +5486,13 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
     <button class="tb-btn" id="diaryWinClose" title="关闭">✕</button>
   </div>
   <div class="diarywin-body">
+    <div class="dw-tabs">
+      <button class="dw-tab on" id="dwTabDiary" type="button">船舱日记</button>
+      <button class="dw-tab" id="dwTabLog" type="button">航海手账</button>
+    </div>
     <div class="dw-list" id="dwList"></div>
     <div class="dw-entries" id="dwEntries"></div>
+    <div class="dw-log" id="dwLog"></div>
   </div>
 </div>
 
@@ -5628,6 +5771,29 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
         <label class="set-check"><input type="checkbox" id="setPhoneShell"> 手机壳界面 <span class="set-note" style="display:inline">(窄屏上另起一套: 状态栏、弹簧板、底栏; 关掉就是老样子。)</span></label>
       </div>
 <!-- <<< 手机壳开关 <<< -->
+      <div class="set-row">
+        <div class="set-label">壁纸</div>
+        <div class="set-opts" id="setWall">
+          <label><input type="radio" name="wallpaper" value="">不换壁纸</label>
+          <label><input type="radio" name="wallpaper" value="campus">校门口</label>
+          <label><input type="radio" name="wallpaper" value="trip">出门那趟</label>
+          <label><input type="radio" name="wallpaper" value="photo">随手拍的</label>
+          <label><input type="radio" name="wallpaper" value="small">小东西</label>
+          <label><input type="radio" name="wallpaper" value="life">过日子</label>
+          <label><input type="radio" name="wallpaper" value="food">干饭</label>
+          <label><input type="radio" name="wallpaper" value="art">船长的画</label>
+          <label><input type="radio" name="wallpaper" value="sea">像素海</label>
+        </div>
+        <div class="set-note">壁纸压在最底下, 上面盖一层纸色的面纱 —— 面纱越浓, 壁纸越淡, 字永远压得住。</div>
+      </div>
+      <div class="set-row">
+        <div class="set-label">壁纸面纱浓度</div>
+        <div class="set-opts wall-op">
+          <input type="range" id="setWallOp" min="0" max="100" step="5" value="65" aria-label="壁纸面纱浓度">
+          <span class="set-note" id="setWallOpVal" style="display:inline;margin:0">65%</span>
+        </div>
+        <div class="set-note">数字越大, 壁纸越淡, 越不跟正文抢眼睛。想看清图就把浓度往左拉。</div>
+      </div>
 
     </div>
     <div class="sys-panel" id="sysPanelVisit"></div>
@@ -7354,7 +7520,20 @@ function foundSecret(id){
   arr.push(id);
   try{ localStorage.setItem('secretsFound', JSON.stringify(arr)); }catch(e){}
   var s = null; SECRETS.forEach(function(x){ if(x[0] === id) s = x; });
+  secretBadgeShow(s ? s[1] : id, arr.length, SECRETS.length);
   setTimeout(function(){ toast('发现秘密 ' + arr.length + '/' + SECRETS.length + ': ' + (s ? s[1] : id) + ' — 清单在游客信息里。'); }, 600);
+}
+/* 徽章: 撞到秘密时"叮"地闪一下, 写在屏幕中间 */
+function secretBadgeShow(name, got, total){
+  var b = $('#secretBadge');
+  if(!b) return;
+  b.querySelector('.sb-name').textContent = name;
+  b.querySelector('.sb-count').textContent = got + ' / ' + total;
+  b.classList.remove('show');
+  /* 强制重排, 让动画能连着再放一遍 */
+  void b.offsetWidth;
+  b.classList.add('show');
+  setTimeout(function(){ b.classList.remove('show'); }, 2500);
 }
 
 function getMiles(){ var v = 0; try{ v = parseInt(localStorage.getItem('boatMiles'), 10) || 0; }catch(e){} return v; }
@@ -7403,12 +7582,92 @@ $('#boatPet').addEventListener('click', function(){
   else if(m === 30) unlocked = '航程 30 海里! 一只海鸥落在了旁边。';
   else if(m === 60) unlocked = '航程 60 海里! 换上金帆, 招摇过海。';
   else if(m === 100){ unlocked = '航程 100 海里! 夜里也点起灯了。'; confetti(); }
+  /* 航海手账: 里程碑记一笔(手账里会亮起来) */
+  if(LW_MILESTONES){
+    LW_MILESTONES.forEach(function(x){
+      if(m >= x.m && lwMark(x.m)) unlocked = unlocked || ('航程 ' + x.m + ' 海里! 手账上记了一笔: ' + x.t + '。');
+    });
+  }
   refreshPet();
   toast(unlocked || '扑通! +1 海里');
   foundSecret('boat');
   setTimeout(function(){ boatBusy = false; }, 600);
 });
 refreshPet();
+
+/* ---------- 跟屁猫: 跟着光标走的那只像素黑猫 ----------
+   SPRITES.cat 一直没人用(气象台的 tips 里还写着「今日宜: 给像素猫梳毛」),
+   这儿把它请出来。
+   规则: 鼠标一动就跟上, 但慢半拍(每隔 45ms 追一步, 像素猫不该瞬移);
+   窄屏没有鼠标, 所以窄屏/手机壳下不出现。 */
+var catFollow = { cv:null, tx:0, ty:0, x:0, y:0, timer:0, on:false, drawn:false };
+function catFollowDraw(){
+  if(!catFollow.cv) return;
+  /* 复用 drawSprite: 它把画布尺寸设好并画一遍精灵(含夜航暗色板) */
+  drawSprite(catFollow.cv, 'cat', 1);
+  catFollow.cv.style.width = catFollow.cv.width + 'px';
+  catFollow.cv.style.height = catFollow.cv.height + 'px';
+}
+function catFollowInit(){
+  var cv = document.getElementById('catFollow');
+  if(!cv) return;
+  catFollow.cv = cv;
+  /* 猫要有一张夜航的暗色板, 不然夜里是一块亮砖 */
+  if(SPRITES.cat && !SPRITES.cat.nightPal){
+    SPRITES.cat.nightPal = { A:'#20242c', S:'#12161c', D:'#8f98a4', G:'#7fb04a', W:'#c9c2a4', P:'#a3676a', I:'#5b4150', E:'#1d2c19' };
+    SPRITES.cat.nightOut = '#0a0d12';
+    SPRITES.cat.nightShadow = '#05070a';
+  }
+  catFollow.drawn = true;
+  catFollowDraw();
+}
+function catFollowMove(x, y){
+  if(!catFollow.cv) return;
+  /* 窄屏没有鼠标, 手机壳下也别让它冒出来 */
+  if(window.innerWidth <= 760 || document.body.classList.contains('phone-shell')){ catFollowStop(); return; }
+  catFollow.tx = x; catFollow.ty = y;
+  if(!catFollow.on){
+    catFollow.on = true;
+    catFollow.cv.classList.add('on');
+    catFollow.x = x; catFollow.y = y;
+    /* 头一回露面就得站在光标旁边, 别让它从左上角"瞬移"过来 */
+    catFollowStep();
+  }
+  if(!catFollow.timer) catFollow.timer = setInterval(catFollowStep, 45);
+}
+function catFollowStep(){
+  if(!catFollow.on) return;
+  var dx = catFollow.tx - catFollow.x, dy = catFollow.ty - catFollow.y;
+  var dist = Math.abs(dx) + Math.abs(dy);
+  if(dist < 2){ catFollow.x = catFollow.tx; catFollow.y = catFollow.ty; }
+  else{
+    /* 一步最多 12 像素 —— 猫是"踱"过去的, 不是瞬移 */
+    var step = Math.min(12, dist);
+    catFollow.x += dx / dist * step;
+    catFollow.y += dy / dist * step;
+  }
+  var cv = catFollow.cv;
+  /* 猫的左上角对齐光标, 再往上偏一点, 免得挡住指针 */
+  cv.style.left = Math.round(catFollow.x - cv.width / 2) + 'px';
+  cv.style.top = Math.round(catFollow.y - cv.height - 6) + 'px';
+}
+function catFollowStop(){
+  if(!catFollow.on) return;
+  catFollow.on = false;
+  if(catFollow.cv) catFollow.cv.classList.remove('on');
+  if(catFollow.timer){ clearInterval(catFollow.timer); catFollow.timer = 0; }
+}
+function catFollowMeow(){
+  var cv = catFollow.cv;
+  if(!cv) return;
+  cv.classList.remove('meow'); void cv.offsetWidth; cv.classList.add('meow');
+  if(typeof sdBeep === 'function') sdBeep(660, 0.06);
+}
+document.addEventListener('mousemove', function(e){ catFollowMove(e.clientX, e.clientY); });
+document.addEventListener('mousedown', function(e){
+  if(e.target && e.target.closest && e.target.closest('#catFollow')) catFollowMeow();
+});
+catFollowInit();
 
 /* ---------- 每日签到: +5 海里, 连签 7 天有加成 ---------- */
 function checkin(){
@@ -7434,6 +7693,11 @@ function checkin(){
     localStorage.setItem('checkinTotal', String(total));
     localStorage.setItem('boatMiles', String(getMiles() + gain));
   }catch(e){}
+  /* 航海手账: 签到也可能在里程碑上跨过去, 一样记一笔 */
+  if(typeof LW_MILESTONES !== 'undefined'){
+    var nowMiles = getMiles() + gain;
+    LW_MILESTONES.forEach(function(x){ if(nowMiles >= x.m) lwMark(x.m); });
+  }
   refreshPet();
   toast('签到成功! +' + gain + ' 海里 — 连续 ' + streak + ' 天 · 累计 ' + total + ' 次。' + bonus);
   foundSecret('checkin');
@@ -7582,6 +7846,73 @@ function nightShould(){
   return h >= 19 || h < 6;
 }
 var nightOn = nightShould();
+/* ---------- 壁纸: 可换图 + 面纱浓度 ----------
+   壁纸只是 body 最底下那一层, 上面盖一层"纸色面纱"(--wall-op 控浓度),
+   面纱浓了壁纸就淡, 字永远压得住 —— 免得背景抢了正文的眼睛。
+   素材用仓库 docs 里的缩略图(th/ 是 480x360 的小图, 当背景够用, 也省流量)。
+   这一整块必须排在 applyNight() 第一次调用之前 —— applyNight 里会调 wallApply(),
+   排晚了 WALL_PRESETS 还没赋值, 那一行会把整个脚本掐断(教训 124)。 */
+var WALL_PRESETS = [
+  { k:'none',   label:'不换壁纸', img:'' },
+  { k:'campus', label:'校门口',   img:'docs/campus/th/gate-front.jpg' },
+  { k:'trip',   label:'出门那趟', img:'docs/trip/th/t-1.jpg' },
+  { k:'photo',  label:'随手拍的', img:'docs/photo/th/p-1.jpg' },
+  { k:'small',  label:'小东西',   img:'docs/small/th/s-1.jpg' },
+  { k:'life',   label:'过日子',   img:'docs/life/th/l-1.jpg' },
+  { k:'food',   label:'干饭',     img:'docs/food/th/f-1.jpg' },
+  { k:'art',    label:'船长的画', img:'docs/art/th/art-1.jpg' },
+  { k:'sea',    label:'像素海',   img:'' }   /* 像素海是纯 CSS 画的, 没图 */
+];
+/* 像素海: 不用图片, 用一层 CSS 渐变画格子海 —— 壁纸也遵守像素风 */
+function wallCssFor(k){
+  if(k === 'sea'){
+    return 'linear-gradient(0deg, #2b5a7a 0 6px, transparent 6px 14px),' +
+           'linear-gradient(90deg, #2b5a7a 0 6px, transparent 6px 14px),' +
+           'linear-gradient(180deg, #9fd0e8 0%, #6aa9c8 55%, #2b5a7a 100%)';
+  }
+  var p = wallPreset(k);
+  return p && p.img ? 'url("' + p.img + '")' : 'none';
+}
+function wallPreset(k){
+  for(var i = 0; i < WALL_PRESETS.length; i++) if(WALL_PRESETS[i].k === k) return WALL_PRESETS[i];
+  return WALL_PRESETS[0];
+}
+function wallGet(){
+  var k = '';
+  try{ k = localStorage.getItem('wallpaper') || ''; }catch(e){}
+  return k;
+}
+function wallGetOp(){
+  var v = 65;
+  try{ v = parseInt(localStorage.getItem('wallOpacity'), 10); }catch(e){}
+  if(isNaN(v)) v = 65;
+  if(v < 0) v = 0;
+  if(v > 100) v = 100;
+  return v;
+}
+/* 面纱浓度: 夜里自动再加一点 —— 照片在夜里更容易晃眼, 盖厚点字才不飘。
+   浓度 100 = 完全盖住壁纸(只剩纸色), 0 = 壁纸全透。 */
+function wallVeilAlpha(){
+  var op = wallGetOp() / 100;
+  if(document.body.classList.contains('night')) op = Math.min(1, op + 0.12);
+  return op.toFixed(2);
+}
+function wallApply(){
+  var k = wallGet();
+  var st = document.body.style;
+  st.setProperty('--wall-img', wallCssFor(k));
+  st.setProperty('--wall-op', wallVeilAlpha());
+  var el = document.getElementById('setWallOpVal');
+  if(el) el.textContent = wallGetOp() + '%';
+}
+function wallSyncUI(){
+  var k = wallGet();
+  $$('#setWall input').forEach(function(r){ r.checked = (r.value === k); });
+  var sl = document.getElementById('setWallOp');
+  if(sl) sl.value = wallGetOp();
+  var el = document.getElementById('setWallOpVal');
+  if(el) el.textContent = wallGetOp() + '%';
+}
 function applyNight(on){
   /* 全局和 body 上的 class 必须一起改 —— 有人只调 applyNight(true) 不改 nightOn 的话,
      画布里那些按 nightOn 取色的地方(比如甲板音乐的频谱柱)会继续用白天的亮色。 */
@@ -7593,7 +7924,12 @@ function applyNight(on){
   /* 频谱柱跟着换色。注意 applyNight 在页面开头就被调过一次,
      那会儿 dmVizCv 还没建出来, 所以得先问它一声。 */
   if(typeof dmVizFrame === 'function' && typeof dmVizCv !== 'undefined' && dmVizCv) dmVizFrame(0);
+  /* 壁纸面纱的浓度跟昼夜有关(夜里盖厚点), 换夜航要重新算一次 */
+  if(typeof wallApply === 'function') wallApply();
+  /* 跟屁猫的精灵板也要换(它有夜航暗色板) */
+  if(typeof catFollowDraw === 'function') catFollowDraw();
 }
+wallApply();
 applyNight(nightOn);
 $('#nightBtn').addEventListener('click', function(){
   nightOn = !nightOn;
@@ -7661,6 +7997,107 @@ function sdType(el, text, done){
     if(i < text.length) setTimeout(tick, 16);
     else if(done) done();
   })();
+}
+/* ---------- 海的声音 ----------
+   气象台那页能"听"了: 浪声是循环的白噪声(滤波后像浪),
+   浮标钟每隔一阵敲一下, 语音播报把风向浪高念出来。
+   全部走 sdBeep 那个总开关(sfxOn), 关了音效就一个都不响。 */
+var wxAudio = { ctx:null, wave:null, waveGain:null, bellTimer:0, waveOn:false };
+function wxAudioCtx(){
+  try{
+    if(localStorage.getItem('sfxOn') === 'off') return null;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    if(!wxAudio.ctx) wxAudio.ctx = new AC();
+    if(wxAudio.ctx.state === 'suspended' && wxAudio.ctx.resume) wxAudio.ctx.resume();
+    return wxAudio.ctx;
+  }catch(e){ return null; }
+}
+/* 浪: 白噪声 -> 低通(海浪是闷的) -> 慢慢起伏的音量 */
+function wxWaveStart(){
+  var ctx = wxAudioCtx();
+  if(!ctx || wxAudio.waveOn) return false;
+  try{
+    var len = Math.floor(ctx.sampleRate * 3);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for(var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.5;
+    var src = ctx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    var lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 0.6;
+    var g = ctx.createGain();
+    g.gain.value = 0;
+    /* 音量慢慢涨落, 像浪一波一波推过来 */
+    var t = ctx.currentTime;
+    for(var k = 0; k < 12; k++){
+      var tt = t + k * 0.25;
+      var v = 0.035 + 0.03 * Math.abs(Math.sin(k * 0.9));
+      g.gain.linearRampToValueAtTime(v, tt);
+    }
+    src.connect(lp); lp.connect(g); g.connect(ctx.destination);
+    src.start();
+    wxAudio.wave = src; wxAudio.waveGain = g; wxAudio.waveOn = true;
+    return true;
+  }catch(e){ return false; }
+}
+function wxWaveStop(){
+  if(!wxAudio.waveOn) return;
+  try{
+    var ctx = wxAudio.ctx;
+    if(ctx && wxAudio.waveGain){
+      var t = ctx.currentTime;
+      wxAudio.waveGain.gain.cancelScheduledValues(t);
+      wxAudio.waveGain.gain.setValueAtTime(wxAudio.waveGain.gain.value, t);
+      wxAudio.waveGain.gain.linearRampToValueAtTime(0, t + 0.4);
+    }
+    if(wxAudio.wave){ try{ wxAudio.wave.stop(ctx.currentTime + 0.5); }catch(e){} }
+  }catch(e){}
+  wxAudio.wave = null; wxAudio.waveGain = null; wxAudio.waveOn = false;
+}
+/* 浮标钟: 低沉的"叮", 一下一下 */
+function wxBell(){
+  var ctx = wxAudioCtx();
+  if(!ctx) return;
+  try{
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = 392;
+    g.gain.value = 0;
+    var t = ctx.currentTime;
+    g.gain.linearRampToValueAtTime(0.09, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + 1.2);
+  }catch(e){}
+}
+/* 语音播报: 浏览器没有这个 API 就安静地跳过 */
+function wxSpeak(text){
+  try{
+    if(!('speechSynthesis' in window)) return false;
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN'; u.rate = 0.95; u.pitch = 0.9; u.volume = 0.9;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+    return true;
+  }catch(e){ return false; }
+}
+/* 气象台页上「听预报」按钮: 浪声 + 钟 + 语音一起上 */
+function wxListen(){
+  var ctx = wxAudioCtx();
+  if(!ctx){ toast('这台机器的声卡不响(音效总开关可能是关的)。'); return; }
+  var txt = '航海气象台播报: ' + (wxLast || '海况平稳, 浪高零点三米, 东南风二级。');
+  var spoke = wxSpeak(txt);
+  wxBell();
+  var waved = wxWaveStart();
+  if(!waved && !spoke) toast('浪声没起来(音效总开关关着?)。');
+  else if(!spoke) toast('浪声起了(这台机器念不了话)。');
+  else toast('浪声、浮标钟、语音播报都上来了。');
+  wxBellTimer = setInterval(wxBell, 4200);
+}
+var wxLast = '';
+var wxBellTimer = 0;
+function wxBellStop(){
+  if(wxBellTimer){ clearInterval(wxBellTimer); wxBellTimer = 0; }
 }
 var sdBooting = false, sdFinish = null;
 function sdPowerOn(){
@@ -7890,6 +8327,84 @@ makeDraggable($('#solarWin'), $('#solarWin .titlebar'));
 makeDraggable($('#cubeWin'), $('#cubeWin .titlebar'));
 
 /* ---------- 日记.EXE: 按日期快速翻船舱日记 ---------- */
+/* 航海手账: 航程里程碑 + 日记时间线(点一条就跳到那天)
+   里程碑只有「里程 + 名字」, 不编日期 —— 日记里的日期必须是真的。 */
+var LW_MILESTONES = [
+  { m: 0,   t: '下水那天' },
+  { m: 10,  t: '挂上红帆' },
+  { m: 30,  t: '海鸥来串门' },
+  { m: 60,  t: '换上金帆' },
+  { m: 100, t: '桅杆挂起夜灯' }
+];
+var LW_DONE_KEY = 'logMilestones';
+function lwDone(){
+  var arr = [];
+  try{ arr = JSON.parse(localStorage.getItem(LW_DONE_KEY) || '[]'); }catch(e){ arr = []; }
+  if(!Array.isArray(arr)) arr = [];
+  return arr;
+}
+function lwMark(m){
+  var arr = lwDone();
+  if(arr.indexOf(m) >= 0) return false;
+  arr.push(m);
+  try{ localStorage.setItem(LW_DONE_KEY, JSON.stringify(arr)); }catch(e){}
+  return true;
+}
+function lwRender(){
+  var box = $('#dwLog');
+  if(!box) return;
+  var miles = getMiles();
+  var done = lwDone();
+  var html = '<div class="lw-head">航海手账 · 已航行 ' + miles + ' 海里</div>';
+  html += '<ul class="lw-ms">';
+  LW_MILESTONES.forEach(function(x){
+    var hit = miles >= x.m;
+    var known = done.indexOf(x.m) >= 0;
+    html += '<li class="' + (hit ? '' : 'locked') + '"><b>' + x.m + ' 海里</b><span>' + x.t +
+      (hit ? (known ? '' : ' · 已抵达') : ' · 未抵达') + '</span></li>';
+  });
+  html += '</ul>';
+  /* 日记时间线: 点一条, 那边就跳到那天 */
+  html += '<div class="lw-head">日记时间线 · ' + ENTRIES.length + ' 篇</div>';
+  if(!ENTRIES.length){
+    html += '<p class="lw-empty">还没有日记。</p>';
+  } else {
+    html += '<ul class="lw-tl">';
+    for(var i = ENTRIES.length - 1; i >= 0; i--){
+      var e = ENTRIES[i];
+      var txt = e.h.replace(/<[^>]*>/g, '');
+      if(txt.length > 22) txt = txt.slice(0, 22) + '…';
+      html += '<li data-i="' + i + '"><div class="lw-tl-d">' + e.d + '</div><div class="lw-tl-t">' + txt + '</div></li>';
+    }
+    html += '</ul>';
+  }
+  box.innerHTML = html;
+  $$('#dwLog .lw-tl li').forEach(function(li){
+    li.addEventListener('click', function(){
+      var i = +li.getAttribute('data-i');
+      var e = ENTRIES[i];
+      if(!e) return;
+      dwShowDiary();
+      dwPick(e.d);
+      toast('翻到 ' + e.d + ' 的日记。');
+    });
+  });
+}
+function dwShowDiary(){
+  $('#dwTabDiary').classList.add('on');
+  $('#dwTabLog').classList.remove('on');
+  $('#dwList').style.display = '';
+  $('#dwEntries').style.display = '';
+  $('#dwLog').classList.remove('on');
+}
+function dwShowLog(){
+  $('#dwTabDiary').classList.remove('on');
+  $('#dwTabLog').classList.add('on');
+  $('#dwList').style.display = 'none';
+  $('#dwEntries').style.display = 'none';
+  $('#dwLog').classList.add('on');
+  lwRender();
+}
 function diaryAppToggle(open){
   var w = $('#diaryWin');
   var will = (open === undefined) ? !w.classList.contains('open') : open;
@@ -7902,8 +8417,11 @@ function diaryAppToggle(open){
     var now = new Date();
     var today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
     dwPick(dwDates.indexOf(today) >= 0 ? today : dwDates[0]);
+    dwShowDiary();
   }
 }
+$('#dwTabDiary').addEventListener('click', dwShowDiary);
+$('#dwTabLog').addEventListener('click', dwShowLog);
 $('#tbDiary').addEventListener('click', function(){ diaryAppToggle(true); });
 $('#diaryWinClose').addEventListener('click', function(){ diaryAppToggle(false); });
 var dwDates = [];
@@ -8040,13 +8558,16 @@ var BR_SITES = [
       var waves = ['浪高 0.3 米 · 海面像镜子', '浪高 1.2 米 · 微浪, 适合发呆', '浪高 2.4 米 · 浪有点皮', '浪高 3.8 米 · 浪在发脾气', '浪高 0.8 米 · 风平浪静', '浪高 5.0 米 · 别出海, 听劝'];
       var tips = ['今日宜: 给像素猫梳毛', '今日宜: 修一个不重要的 bug', '今日宜: 吃零食看海', '今日宜: 重读一遍 README', '今日忌: 手滑删库', '今日宜: 早点睡'];
       var i = seed % 6;
+      var wxText = '海况播报: 风向' + dirs[i] + ', ' + waves[i] + ', 能见度' + (3 + seed % 7) + ' 海里, ' + tips[i] + '。';
+      wxLast = wxText;
       return '<div class="wx-big">◈ 航海气象台</div>' +
         '观测时间: ' + $('#nowTime').textContent + '<br>' +
         '风向风速: <span class="wx-big">' + dirs[i] + '</span><br>' +
         '海浪状况: ' + waves[i] + '<br>' +
         '能见度: ' + (3 + seed % 7) + ' 海里 · 水平随风<br>' +
         '航海建议: ' + tips[i] + '<br>' +
-        '<button class="wx-btn" data-br-refresh type="button">重新观测</button>(海的心情每半小时一变)';
+        '<button class="wx-btn" data-br-refresh type="button">重新观测</button>(海的心情每半小时一变)' +
+        '<button class="wx-btn" data-wx-listen type="button">听预报</button>(浪声、浮标钟, 还能念给你听)';
     }
   },
   { url:'news.lighthouse.cn', name:'灯塔日报', cls:'site-news',
@@ -8159,6 +8680,8 @@ function brToggle(open){
   if(will){
     frontWindow(w);
     if(brIdx < 0) brNavigate('www.xiaozhan.com');
+  } else {
+    wxBellStop(); wxWaveStop();   /* 浏览器一收, 浪声和浮标钟也得闭嘴 */
   }
 }
 $('#tbBr').addEventListener('click', function(){ brToggle(true); });
@@ -8208,6 +8731,7 @@ function brNavigate(input, fromHist){
     brRender(site, u);
     if(site && site.url === 'deepsea.void') foundSecret('deepsea');
     if(site && site.url === 'night.fm') foundSecret('nightfm');
+    if(!site || site.url !== 'weather.sea.cn'){ wxBellStop(); wxWaveStop(); }   /* 离开气象台, 声音跟着收 */
     $('#brUrl').value = site ? site.url : u;
     $('#brStatus').textContent = '完成';
     setTimeout(function(){ if(token === brToken) $('#brProg').style.width = '0'; }, 450);
@@ -8294,6 +8818,7 @@ $('#brView').addEventListener('click', function(e){
   var go = e.target.closest('[data-go]');
   if(go){ brNavigate(go.getAttribute('data-go')); return; }
   if(e.target.closest('[data-br-refresh]')){ brNavigate(brHist[brIdx], true); return; }
+  if(e.target.closest('[data-wx-listen]')){ wxListen(); return; }
   var tv = e.target.closest('[data-tv]');
   if(tv){
     var ti = +tv.getAttribute('data-tv');
@@ -9095,6 +9620,12 @@ function sysFill(){
         ? '<p class="set-note">已发现: ' + names.join(' · ') + ' — 剩下的在站里自己撞。</p>'
         : '<p class="set-note">一个秘密都还没撞到 — 这站里藏着 ' + SECRETS.length + ' 个, 挨个点过去总会有。</p>';
     })() +
+    /* 秘密图鉴: 撞到过的亮着, 没撞到的还是问号 */
+    '<div class="sb-grid">' + SECRETS.map(function(s){
+      var got = secretFound().indexOf(s[0]) >= 0;
+      return '<span class="sb-cell' + (got ? ' got' : '') + '" title="' + (got ? s[1] : '还没撞到') + '">' +
+        (got ? s[1] : '? ? ?') + '</span>';
+    }).join('') + '</div>' +
     '<p class="set-note">以上资料只存在你这台电脑的 localStorage 里, 不上传任何地方 — 船上不装监控。</p>' +
     '<div class="wc-again"><button id="tkOpen" type="button">领取像素船票 »</button> <button id="wcAgain" type="button">再看一遍欢迎信 »</button></div>';
 }
@@ -9113,6 +9644,7 @@ function sysSyncSettings(){
   var musicPref=true;try{musicPref=localStorage.getItem('autoplayMusic')!=='off';}catch(e){}
   var setMusicEl=document.getElementById('setMusic');if(setMusicEl)setMusicEl.checked=musicPref;
   $('#setNight').checked = nightOn;
+  wallSyncUI();
   /* 手机壳开关: 船长没表态(没存过)时, 勾选框显示"当前实际生效"的那一档 */
   var setPhoneEl=document.getElementById('setPhoneShell');
   if(setPhoneEl) setPhoneEl.checked = !!(window.PHONE_SHELL && window.PHONE_SHELL.on && window.PHONE_SHELL.on());
@@ -9123,6 +9655,20 @@ $$('#setSaver input').forEach(function(r){
     try{ localStorage.setItem('saverWait', r.value); }catch(e){}
     if(window.saverRefresh) window.saverRefresh();   /* 新时长马上生效 */
   });
+});
+/* 壁纸: 选图 + 调面纱浓度 */
+$$('#setWall input').forEach(function(r){
+  r.addEventListener('change', function(){
+    if(!r.checked) return;
+    try{ localStorage.setItem('wallpaper', r.value); }catch(e){}
+    wallApply();
+  });
+});
+$('#setWallOp').addEventListener('input', function(){
+  var v = parseInt(this.value, 10);
+  if(isNaN(v)) v = 65;
+  try{ localStorage.setItem('wallOpacity', String(v)); }catch(e){}
+  wallApply();
 });
 $('#setNight').addEventListener('change', function(){
   nightOn = this.checked;
@@ -10045,6 +10591,87 @@ function gdBindTools(){
       this.textContent = open ? '收起目录' : '目录';
     });
   }
+  var copyBtn = $('#gdCopyBtn');
+  if (copyBtn){
+    copyBtn.addEventListener('click', function(){ gdCopySheet(); });
+  }
+  var csvBtn = $('#gdCsvBtn');
+  if (csvBtn){
+    csvBtn.addEventListener('click', function(){ gdExportCsv(); });
+  }
+}
+/* ---------- 成绩单: 复制 / 导出 CSV ----------
+   船长想把成绩单贴到别处去。复制走剪贴板, CSV 走下载,
+   两条路都只给"成绩单本身"——不含口令, 不含密文。 */
+function gdSheetText(){
+  if (!GD_DET_DATA) return '';
+  var lines = [];
+  lines.push('船长大成绩单 · ' + GD_DET_DATA.exams.length + ' 场考试');
+  GD_DET_DATA.exams.forEach(function(ex, i){
+    var no = (i + 1 < 10 ? '0' : '') + (i + 1);
+    var head = no + ' ' + ex.name + ' (' + ex.date + ')  总分 ' + ex.total + ' · 班名 ' + ex.cls + ' · 校名 ' + ex.sch;
+    lines.push(head);
+    (ex.subs || []).forEach(function(s){
+      lines.push('   ' + s[0] + '  ' + s[1] + '  校名次 ' + s[2]);
+    });
+    if (ex.note) lines.push('   备注: ' + ex.note);
+  });
+  return lines.join('\n');
+}
+function gdCsvText(){
+  if (!GD_DET_DATA) return '';
+  var rows = ['场次,日期,总分,班名,校名,科目,分数,校名次'];
+  GD_DET_DATA.exams.forEach(function(ex){
+    var subs = ex.subs || [];
+    if (!subs.length){ rows.push([ex.name, ex.date, ex.total, ex.cls, ex.sch, '', '', ''].join(',')); return; }
+    subs.forEach(function(s){
+      rows.push([ex.name, ex.date, ex.total, ex.cls, ex.sch, s[0], s[1], s[2]].join(','));
+    });
+  });
+  return rows.join('\n');
+}
+function gdCopySheet(){
+  var text = gdSheetText();
+  if (!text){ toast('成绩单还没解锁呢。'); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      toast('成绩单复制好了——直接粘到别处去。');
+    }, function(){
+      gdCopyFallback(text);
+    });
+  } else gdCopyFallback(text);
+}
+function gdCopyFallback(text){
+  try{
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var okc = document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast(okc ? '成绩单复制好了——直接粘到别处去。' : '这台浏览器不让复制, 用「导出 CSV」吧。');
+  }catch(e){
+    toast('这台浏览器不让复制, 用「导出 CSV」吧。');
+  }
+}
+function gdExportCsv(){
+  var csv = gdCsvText();
+  if (!csv){ toast('成绩单还没解锁呢。'); return; }
+  try{
+    var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '成绩单.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    toast('成绩单导出好了——CSV 一份, 表格软件能直接开。');
+  }catch(e){
+    toast('导出没成功, 这台浏览器不让下文件。');
+  }
 }
 function gdRenderGrades(data){
   GD_DET_DATA = data;
@@ -10055,6 +10682,8 @@ function gdRenderGrades(data){
     '<div class="gd-top"><b>船长加密档案 · ' + data.exams.length + ' 场考试</b><button id="gdLock" type="button">锁定</button></div>' +
     '<div class="gd-tools"><input id="gdFind" type="search" autocomplete="off" spellcheck="false" placeholder="查场次 / 科目 / 分数">' +
       '<button id="gdTocBtn" type="button">目录</button>' +
+      '<button id="gdCopyBtn" type="button">复制成绩单</button>' +
+      '<button id="gdCsvBtn" type="button">导出 CSV</button>' +
       '<span class="gd-hitinfo" id="gdHitInfo">查场次/科目/分数都行</span></div>' +
     '<div class="gd-toc" id="gdToc"><ul class="gd-toclist" id="gdTocList"></ul></div>' +
     cards +
