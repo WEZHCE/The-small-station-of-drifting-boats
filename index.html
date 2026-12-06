@@ -17,18 +17,20 @@
     /* ---------- 壁纸层 ----------
        最底下那张图是壁纸, 上面盖一层"和纸同色的面纱"(浓度 = --wall-op),
        面纱越浓壁纸越淡 —— 这样字永远压得住, 不会晃眼。
-       --wall-img / --wall-size 由 JS 按选中的壁纸写进来(见 WALL_PRESETS)。 */
+       --wall-img 由 JS 按选中的壁纸写进来(见 WALL_PRESETS)。
+       四层从下往上: 壁纸 / 面纱 / 网格竖 / 网格横。
+       壁纸层必须用 cover —— 用 auto 的话图只按原尺寸贴左上角, 一角一小块(教训 125)。 */
     --paper-rgb:242 236 221;
     --wall-op:.65;
     --wall-img:none;
-    --wall-size:auto;
     background-color:#f2ecdd;
     background-image:
       linear-gradient(rgba(90,80,60,.05) 1px, transparent 1px),
       linear-gradient(90deg, rgba(90,80,60,.05) 1px, transparent 1px),
       linear-gradient(rgb(var(--paper-rgb) / var(--wall-op)), rgb(var(--paper-rgb) / var(--wall-op))),
       var(--wall-img);
-    background-size:22px 22px, 22px 22px, cover, var(--wall-size);
+    background-size:22px 22px, 22px 22px, cover, cover;
+    background-position:0 0, 0 0, center center, center center;
     background-repeat:repeat, repeat, no-repeat, no-repeat;
     background-attachment:fixed, fixed, fixed, fixed;
     color:#2e2a22;
@@ -428,7 +430,8 @@
       linear-gradient(90deg, rgba(140,170,230,.05) 1px, transparent 1px),
       linear-gradient(rgb(var(--paper-rgb) / var(--wall-op)), rgb(var(--paper-rgb) / var(--wall-op))),
       var(--wall-img);
-    background-size:22px 22px, 22px 22px, cover, var(--wall-size);
+    background-size:22px 22px, 22px 22px, cover, cover;
+    background-position:0 0, 0 0, center center, center center;
     background-repeat:repeat, repeat, no-repeat, no-repeat;
     background-attachment:fixed, fixed, fixed, fixed;
     color:#c8cfdd}
@@ -2270,15 +2273,24 @@ body.phone-shell #phoneShell{display:block}
     background-color:#f2ecdd;
     background-image:
       linear-gradient(rgba(90,80,60,.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(90,80,60,.05) 1px, transparent 1px);
-    background-size:22px 22px;
+      linear-gradient(90deg, rgba(90,80,60,.05) 1px, transparent 1px),
+      linear-gradient(rgb(var(--paper-rgb) / var(--wall-op)), rgb(var(--paper-rgb) / var(--wall-op))),
+      var(--wall-img);
+    background-size:22px 22px, 22px 22px, cover, cover;
+    background-position:0 0, 0 0, center center, center center;
+    background-repeat:repeat, repeat, no-repeat, no-repeat;
     color:#2e2a22; font-family:"SimSun","宋体",serif;
     -webkit-tap-highlight-color:transparent}
   body.night.phone-shell #phoneShell{
     background-color:#0d1322;
     background-image:
       linear-gradient(rgba(140,170,230,.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(140,170,230,.05) 1px, transparent 1px);
+      linear-gradient(90deg, rgba(140,170,230,.05) 1px, transparent 1px),
+      linear-gradient(rgb(var(--paper-rgb) / var(--wall-op)), rgb(var(--paper-rgb) / var(--wall-op))),
+      var(--wall-img);
+    background-size:22px 22px, 22px 22px, cover, cover;
+    background-position:0 0, 0 0, center center, center center;
+    background-repeat:repeat, repeat, no-repeat, no-repeat;
     color:#c8cfdd}
 }
 @media (min-width:761px){
@@ -2289,8 +2301,12 @@ body.phone-shell #phoneShell{display:block}
     background-color:#f2ecdd;
     background-image:
       linear-gradient(rgba(90,80,60,.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(90,80,60,.05) 1px, transparent 1px);
-    background-size:22px 22px;
+      linear-gradient(90deg, rgba(90,80,60,.05) 1px, transparent 1px),
+      linear-gradient(rgb(var(--paper-rgb) / var(--wall-op)), rgb(var(--paper-rgb) / var(--wall-op))),
+      var(--wall-img);
+    background-size:22px 22px, 22px 22px, cover, cover;
+    background-position:0 0, 0 0, center center, center center;
+    background-repeat:repeat, repeat, no-repeat, no-repeat;
     border:8px solid #2b2b2b; border-radius:0;
     box-shadow:8px 8px 0 rgba(43,38,28,.32);
     color:#2e2a22; font-family:"SimSun","宋体",serif;
@@ -2299,7 +2315,12 @@ body.phone-shell #phoneShell{display:block}
     background-color:#0d1322;
     background-image:
       linear-gradient(rgba(140,170,230,.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(140,170,230,.05) 1px, transparent 1px);
+      linear-gradient(90deg, rgba(140,170,230,.05) 1px, transparent 1px),
+      linear-gradient(rgb(var(--paper-rgb) / var(--wall-op)), rgb(var(--paper-rgb) / var(--wall-op))),
+      var(--wall-img);
+    background-size:22px 22px, 22px 22px, cover, cover;
+    background-position:0 0, 0 0, center center, center center;
+    background-repeat:repeat, repeat, no-repeat, no-repeat;
     border-color:#101828;
     box-shadow:8px 8px 0 rgba(0,0,0,.6);
     color:#c8cfdd}
@@ -7849,27 +7870,25 @@ var nightOn = nightShould();
 /* ---------- 壁纸: 可换图 + 面纱浓度 ----------
    壁纸只是 body 最底下那一层, 上面盖一层"纸色面纱"(--wall-op 控浓度),
    面纱浓了壁纸就淡, 字永远压得住 —— 免得背景抢了正文的眼睛。
-   素材用仓库 docs 里的缩略图(th/ 是 480x360 的小图, 当背景够用, 也省流量)。
+   素材是仓库 docs/wall/ 里专门裁好的 16:9 图(1920x1080, 底部相机水印已经切掉,
+   也没有拍到人 —— 站内相册当初就特意剔过带人的照片)。
    这一整块必须排在 applyNight() 第一次调用之前 —— applyNight 里会调 wallApply(),
    排晚了 WALL_PRESETS 还没赋值, 那一行会把整个脚本掐断(教训 124)。 */
 var WALL_PRESETS = [
   { k:'none',   label:'不换壁纸', img:'' },
-  { k:'campus', label:'校门口',   img:'docs/campus/th/gate-front.jpg' },
-  { k:'trip',   label:'出门那趟', img:'docs/trip/th/t-1.jpg' },
-  { k:'photo',  label:'随手拍的', img:'docs/photo/th/p-1.jpg' },
-  { k:'small',  label:'小东西',   img:'docs/small/th/s-1.jpg' },
-  { k:'life',   label:'过日子',   img:'docs/life/th/l-1.jpg' },
-  { k:'food',   label:'干饭',     img:'docs/food/th/f-1.jpg' },
-  { k:'art',    label:'船长的画', img:'docs/art/th/art-1.jpg' },
-  { k:'sea',    label:'像素海',   img:'' }   /* 像素海是纯 CSS 画的, 没图 */
+  { k:'campus', label:'校门口',   img:'docs/wall/campus.jpg' },
+  { k:'trip',   label:'出门那趟', img:'docs/wall/trip.jpg' },
+  { k:'photo',  label:'随手拍的', img:'docs/wall/photo.jpg' },
+  { k:'small',  label:'小东西',   img:'docs/wall/small.jpg' },
+  { k:'life',   label:'过日子',   img:'docs/wall/life.jpg' },
+  { k:'food',   label:'干饭',     img:'docs/wall/food.jpg' },
+  { k:'art',    label:'船长的画', img:'docs/wall/art.jpg' },
+  { k:'sea',    label:'像素海',   img:'docs/wall/sea.png' }
 ];
-/* 像素海: 不用图片, 用一层 CSS 渐变画格子海 —— 壁纸也遵守像素风 */
+/* 壁纸图就是图 —— 一张 url() 就完事, 铺满交给 background-size: cover。
+   之前像素海用三个逗号连起来的 linear-gradient, 结果被背景层语法当成三层,
+   尺寸全错位(教训 125); 现在像素海是真的像素图 docs/wall/sea.png。 */
 function wallCssFor(k){
-  if(k === 'sea'){
-    return 'linear-gradient(0deg, #2b5a7a 0 6px, transparent 6px 14px),' +
-           'linear-gradient(90deg, #2b5a7a 0 6px, transparent 6px 14px),' +
-           'linear-gradient(180deg, #9fd0e8 0%, #6aa9c8 55%, #2b5a7a 100%)';
-  }
   var p = wallPreset(k);
   return p && p.img ? 'url("' + p.img + '")' : 'none';
 }
