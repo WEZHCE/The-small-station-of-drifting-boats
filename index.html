@@ -1320,6 +1320,139 @@
   body.night #capState{color:#c8cfdd}
   body.night #csText em{color:#8d9cc0}
 
+  /* ---------- 课表弹窗: 灵动岛点开就能看整天的安排 ---------- */
+  /* 灵动岛原来只能显示"此刻在干什么"一句话, 想看今天一整天的课表得去猜。
+     现在点它弹一扇小窗: 今天这一天的每一段都排出来, 当前那段高亮,
+     还能翻到别的日子(昨天/明天/下周同一天)。 */
+  #csWin{position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:265;
+    width:min(420px,92vw); display:none}
+  #csWin.open{display:block}
+  #csWin .titlebar{cursor:move}
+  .cs-body{padding:10px 12px 12px; background:#fbf7ec; max-height:min(70vh,560px); overflow-y:auto;
+    -webkit-overflow-scrolling:touch; overscroll-behavior:contain}
+  body.night .cs-body{background:#1a2338}
+  .cs-daybar{display:flex; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap}
+  .cs-daybar button{font-family:Consolas,monospace; font-size:13px; min-height:30px; padding:3px 10px; cursor:pointer;
+    background:#e8e0cc; color:#4a3f2c; border:2px solid; border-color:#fff #a89d84 #a89d84 #fff}
+  .cs-daybar button:active{border-color:#a89d84 #fff #fff #a89d84}
+  .cs-daybar button:disabled{opacity:.5; cursor:default}
+  body.night .cs-daybar button{background:#243050; color:#c8cfdd; border-color:#3a4763 #101828 #101828 #3a4763}
+  body.night .cs-daybar button:active{border-color:#101828 #3a4763 #3a4763 #101828}
+  .cs-dayname{flex:1; min-width:0; font-family:Consolas,monospace; font-size:13px; color:#4a4335; text-align:right}
+  body.night .cs-dayname{color:#c8cfdd}
+  .cs-list{border:1px solid #c9bfa3; background:#f2ecdd}
+  body.night .cs-list{border-color:#3a4763; background:#101828}
+  .cs-row{display:grid; grid-template-columns:100px 1fr; gap:8px; padding:5px 8px; align-items:start;
+    border-bottom:1px solid #e2d9c2; font-size:13px}
+  body.night .cs-row{border-bottom-color:#1c2740}
+  .cs-row:last-child{border-bottom:none}
+  .cs-row.now{background:#f7efd8; box-shadow:inset 3px 0 0 #c98b2e}
+  body.night .cs-row.now{background:#1b2947; box-shadow:inset 3px 0 0 #c98b2e}
+  .cs-time{font-family:Consolas,monospace; font-size:12.5px; color:#6d5f42; white-space:nowrap}
+  body.night .cs-time{color:#8d9cc0}
+  .cs-what b{font-weight:bold; color:#2e2a22; display:block}
+  body.night .cs-what b{color:#d8e2f5}
+  .cs-what em{font-style:normal; color:#6d5f42; font-size:12.5px}
+  body.night .cs-what em{color:#8d9cc0}
+  .cs-tag{display:inline-block; font-family:Consolas,monospace; font-size:11px; padding:0 5px; margin-right:5px;
+    border:1px solid #b3a88c; color:#4a4335; background:#fbf7ec}
+  body.night .cs-tag{border-color:#3a4763; color:#c8cfdd; background:#1a2338}
+  .cs-empty{padding:14px 8px; text-align:center; font-size:13px; color:#6d5f42}
+  body.night .cs-empty{color:#8d9cc0}
+  .cs-foot{padding:8px 12px 10px; font-family:Consolas,monospace; font-size:11.5px; color:#6d5f42;
+    background:#c9c9c9; border-top:1px solid #9a9a9a}
+  body.night .cs-foot{background:#243050; border-top-color:#101828; color:#8d9cc0}
+  /* 灵动岛本身变成可点的 */
+  #dynIsland{cursor:pointer}
+  #dynIsland:hover{border-color:#8a7d5f}
+  body.night #dynIsland:hover{border-color:#55618a}
+  /* 窄屏: 弹窗靠上, 手指头点得着 */
+  @media (max-width:760px){
+    #csWin{top:6vh; transform:translate(-50%,0)}
+    .cs-body{padding:10px 8px 10px; max-height:min(64vh,520px)}
+    /* 窄屏: 时间那列 (00:00 - 06:00) 在 390 宽的机器上塞不下, 硬挤就贴到正文上。
+       改成上下两行: 时间一行, 事情一行。 */
+    .cs-row{grid-template-columns:1fr; gap:1px; padding:6px 8px; font-size:13.5px}
+    .cs-time{font-size:12.5px; color:#8a7d5f}
+    .cs-daybar button{min-height:40px; padding:4px 12px; font-size:14px}
+    .cs-time{font-size:13px}
+    .cs-what em{font-size:13px}
+  }
+
+  /* ---------- 壁纸预览窗: 顶栏那三个键点开了就能好好看壁纸 ---------- */
+  /* 原来主界面右上角那三个键(— / □ / ✕)是纯装饰, 点一下只弹一句话。
+     现在给它们真正的活儿:
+       ✕  收起主界面(进"全屏壁纸"模式, 只剩壁纸和一个小抽屉)
+       □  打开壁纸预览窗(九张图摆成一排, 点谁谁换上)
+       —  收起主界面但停在任务栏(半屏壁纸)
+     预览窗里每张图都现画出来, 不用等图片下载。 */
+  #wallWin{position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:266;
+    width:min(760px,94vw); display:none}
+  #wallWin.open{display:block}
+  #wallWin .titlebar{cursor:move}
+  .wp-body{padding:12px; background:#fbf7ec; max-height:min(76vh,620px); overflow-y:auto;
+    -webkit-overflow-scrolling:touch; overscroll-behavior:contain}
+  body.night .wp-body{background:#1a2338}
+  .wp-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:10px}
+  .wp-item{position:relative; padding:0; cursor:pointer; background:#e8e0cc; border:2px solid;
+    border-color:#fff #a89d84 #a89d84 #fff; display:block}
+  .wp-item:active{border-color:#a89d84 #fff #fff #a89d84}
+  .wp-item.on{border-color:#3f5c33 #2e4526 #2e4526 #3f5c33}
+  body.night .wp-item{background:#243050; border-color:#3a4763 #101828 #101828 #3a4763}
+  body.night .wp-item.on{border-color:#8fbf8f #6f9b5c #6f9b5c #8fbf8f}
+  .wp-thumb{display:block; width:100%; height:84px; object-fit:cover; image-rendering:pixelated;
+    background:#d8d0bc}
+  .wp-thumb.px{image-rendering:pixelated}
+  .wp-none{display:flex; align-items:center; justify-content:center; height:84px; font-size:13px;
+    color:#6d5f42; background:repeating-linear-gradient(45deg,#efe8d4 0 8px,#e6dfc9 8px 16px)}
+  body.night .wp-none{color:#8d9cc0; background:repeating-linear-gradient(45deg,#1a2338 0 8px,#141c2d 8px 16px)}
+  .wp-cap{display:block; font-family:Consolas,monospace; font-size:12.5px; color:#4a4335;
+    padding:4px 6px; text-align:left}
+  body.night .wp-cap{color:#c8cfdd}
+  .wp-item.on .wp-cap{font-weight:bold; color:#3f5c33}
+  body.night .wp-item.on .wp-cap{color:#8fbf8f}
+  .wp-opts{display:flex; align-items:center; gap:10px; margin-top:12px; padding-top:10px;
+    border-top:1px solid #c9bfa3; flex-wrap:wrap}
+  body.night .wp-opts{border-top-color:#3a4763}
+  .wp-opts label{font-family:Consolas,monospace; font-size:12.5px; color:#4a4335; white-space:nowrap}
+  body.night .wp-opts label{color:#c8cfdd}
+  .wp-opts input[type=range]{flex:1 1 auto; min-width:110px; accent-color:#3d6fd0; height:22px; margin:0}
+  .wp-opts .wp-val{font-family:Consolas,monospace; font-size:12.5px; color:#4a4335; min-width:40px; text-align:right}
+  body.night .wp-opts .wp-val{color:#c8cfdd}
+  .wp-foot{padding:8px 12px 10px; font-family:Consolas,monospace; font-size:11.5px; color:#6d5f42;
+    background:#c9c9c9; border-top:1px solid #9a9a9a}
+  body.night .wp-foot{background:#243050; border-top-color:#101828; color:#8d9cc0}
+  /* 全屏壁纸模式: 主界面收起来, 只留壁纸和一个能拉回来的小把手 */
+  /* opacity 必须加 !important —— body.on #site 那条 pageIn 动画是 both 填充,
+     动画的最后一帧(opacity:1)会盖掉普通的 opacity 声明, 界面就收不起来。 */
+  body.wall-only #site{opacity:0 !important; pointer-events:none}
+  /* 更彻底的一档: 连任务栏和左下角面板一起收, 只剩壁纸 */
+  body.wall-full #site,
+  body.wall-full #taskbar,
+  body.wall-full #deckDock,
+  body.wall-full #boatPet,
+  body.wall-full #boatOdo,
+  body.wall-full #gullPet{opacity:0 !important; pointer-events:none}
+  body.wall-full #wallHandle{display:flex; background:rgba(20,18,14,.6); color:#f2ecd9; border-color:#6f6a58}
+  body.night.wall-full #wallHandle{background:rgba(0,0,0,.55); color:#d8e2f5; border-color:#3a4763}
+  body.wall-only #wallHandle{display:flex}
+  #wallHandle{display:none; position:fixed; right:12px; top:12px; z-index:70; align-items:center; gap:6px;
+    padding:6px 11px; background:rgba(236,229,208,.85); border:1px solid #b3a88c; color:#4a4335;
+    font-family:Consolas,monospace; font-size:12.5px; cursor:pointer; box-shadow:3px 3px 0 rgba(43,38,28,.18)}
+  #wallHandle:hover{border-color:#8a7d5f}
+  body.night #wallHandle{background:rgba(22,30,48,.85); border-color:#2c3854; color:#c8cfdd;
+    box-shadow:3px 3px 0 rgba(0,0,0,.5)}
+  body.night #wallHandle:hover{border-color:#55618a}
+  @media (max-width:760px){
+    #wallWin{top:6vh; transform:translate(-50%,0)}
+    .wp-body{padding:10px 8px; max-height:min(66vh,540px)}
+    .wp-grid{grid-template-columns:repeat(auto-fill, minmax(110px,1fr)); gap:8px}
+    .wp-thumb, .wp-none{height:64px}
+    .wp-cap{font-size:12px}
+    .wp-opts input[type=range]{height:32px}
+    #wallHandle{min-height:40px; padding:8px 12px; font-size:13px}
+  }
+
   /* ---------- 倒数日.EXE: 节日与自定义倒数 ---------- */
   /* 2026-11-07: 改成两列排(节日多了, 一列得滚到天荒地老), 顺便把字和窗都放大一号 */
   #ddWin{position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:260; width:min(560px,94vw);
@@ -5103,9 +5236,9 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
     <div class="titlebar">
       <span class="tb-title" id="tbTitle" title="点一下, 或者按 ~ 键, 有别的货">船只悠悠的小站 — 记事本(未保存)</span>
       <span class="tb-btns">
-        <button class="tb-btn" id="tbMin" title="最小化">—</button>
-        <button class="tb-btn" id="tbMax" title="最大化">□</button>
-        <button class="tb-btn" id="tbClose" title="关闭">✕</button>
+        <button class="tb-btn" id="tbMin" title="收起正文 — 只留任务栏和左下角面板, 方便开别的">—</button>
+        <button class="tb-btn" id="tbMax" title="看看壁纸 — 九张图摆出来, 点谁换谁">□</button>
+        <button class="tb-btn" id="tbClose" title="全屏看壁纸 — 界面全收起来, 只剩照片">✕</button>
       </span>
     </div>
 
@@ -5282,12 +5415,46 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
   <span id="csDot"></span>
   <span id="csText">读取课表中……</span>
 </div>
-<div id="dynIsland" title="游客此刻的状态">
+<div id="dynIsland" title="游客此刻的状态 — 点一下看课表">
   <span id="dynDot"></span>
   <span id="dynText">正在苏醒……</span>
   <span id="dynMin">0 分</span>
 </div>
 </div>
+
+<!-- ================= 课表弹窗: 灵动岛点开 ================= -->
+<div id="csWin">
+  <div class="titlebar"><span class="tb-title" id="csWinTitle">课表.EXE — 今天的安排</span>
+    <button class="tb-btn" id="csWinClose" title="关闭">✕</button>
+  </div>
+  <div class="cs-body">
+    <div class="cs-daybar">
+      <button type="button" id="csPrevDay">◀ 前一天</button>
+      <button type="button" id="csToday">今天</button>
+      <button type="button" id="csNextDay">后一天 ▶</button>
+      <span class="cs-dayname" id="csDayName">—</span>
+    </div>
+    <div class="cs-list" id="csList"></div>
+  </div>
+  <div class="cs-foot" id="csFoot">—</div>
+</div>
+
+<!-- ================= 壁纸预览窗: 顶栏 □ 键 ================= -->
+<div id="wallWin">
+  <div class="titlebar"><span class="tb-title" id="wallWinTitle">壁纸.EXE — 看看这几张</span>
+    <button class="tb-btn" id="wallWinClose" title="关闭">✕</button>
+  </div>
+  <div class="wp-body">
+    <div class="wp-grid" id="wpGrid"></div>
+    <div class="wp-opts">
+      <label for="wpOp">面纱浓度</label>
+      <input type="range" id="wpOp" min="0" max="100" step="5" value="65" aria-label="壁纸面纱浓度">
+      <span class="wp-val" id="wpOpVal">65%</span>
+    </div>
+  </div>
+  <div class="wp-foot" id="wpFoot">点谁换谁 · 面纱越浓壁纸越淡 · 改动即时生效</div>
+</div>
+<div id="wallHandle" title="点我把界面拉回来">◀ 拉回界面</div>
 
 <div id="toast"></div>
 <div id="secretBadge" aria-hidden="true"><div class="sb-title">发现秘密</div><div class="sb-name"></div><div class="sb-count"></div></div>
@@ -7570,9 +7737,74 @@ $('#gbSearchInput').addEventListener('keydown', function(e){
 });
 
 /* ================= 窗口按钮 ================= */
-$('#tbClose').addEventListener('click', function(){ toast('点它也不会关掉的。我把它焊死了。'); });
-$('#tbMin').addEventListener('click', function(){ toast('想缩到任务栏? 没门！在这里我说的才算话。'); });
-$('#tbMax').addEventListener('click', function(){ toast('已经最大了。再大就出屏幕了。'); });
+/* 主界面右上角那三个键原来是纯装饰, 点一下只弹一句话("我把它焊死了")。
+   现在给它们真正的活儿(船长: "把主界面右上角的三个按键改成有真实作用的,
+   也方便看壁纸"):
+     —  收起正文 —— 页面内容缩起来, 任务栏和左下角面板都还在, 方便随时点开别的
+     □  壁纸预览窗 —— 九张图摆成一排, 点谁换谁, 底下能拖面纱浓度
+     ✕  全屏看壁纸 —— 界面全部收起来, 只剩壁纸; 右上角留一个把手能拉回来
+   窗口本体是空的(不是网站), 所以"关闭"就是"把正文收起来看壁纸"。 */
+function wallOnly(on){
+  document.body.classList.toggle('wall-only', !!on);
+  if(on) toast('界面收起来了 —— 看够了点右上角那个把手。');
+}
+function wallFull(on){
+  document.body.classList.toggle('wall-full', !!on);
+  if(on) toast('只剩壁纸了 —— 点右上角那个把手把界面叫回来。');
+}
+$('#tbClose').addEventListener('click', function(){ wallFull(true); });
+$('#tbMin').addEventListener('click', function(){ wallOnly(true); });
+$('#wallHandle').addEventListener('click', function(){ wallFull(false); wallOnly(false); });
+/* 壁纸预览窗 */
+function wallWinRender(){
+  var grid = $('#wpGrid');
+  var cur = wallGet();
+  var html = '';
+  WALL_PRESETS.forEach(function(p){
+    var on = (p.k === cur) ? ' on' : '';
+    if(p.k === 'none'){
+      html += '<button type="button" class="wp-item' + on + '" data-wall="' + p.k + '">' +
+        '<span class="wp-none">不换壁纸</span><span class="wp-cap">' + p.label + '</span></button>';
+    }else{
+      html += '<button type="button" class="wp-item' + on + '" data-wall="' + p.k + '">' +
+        '<img class="wp-thumb" src="' + p.img + '" alt="' + p.label + '" loading="lazy" decoding="async">' +
+        '<span class="wp-cap">' + p.label + '</span></button>';
+    }
+  });
+  grid.innerHTML = html;
+  $$('#wpGrid .wp-item').forEach(function(b){
+    b.addEventListener('click', function(){
+      try{ localStorage.setItem('wallpaper', b.getAttribute('data-wall')); }catch(e){}
+      wallApply();
+      wallWinRender();
+      wallSyncUI();
+      var p = wallPreset(b.getAttribute('data-wall'));
+      toast('换成「' + p.label + '」了。');
+    });
+  });
+  var sl = $('#wpOp');
+  if(sl) sl.value = wallGetOp();
+  var el = $('#wpOpVal');
+  if(el) el.textContent = wallGetOp() + '%';
+}
+function wallWinToggle(open){
+  var w = $('#wallWin');
+  var will = (open === undefined) ? !w.classList.contains('open') : open;
+  w.classList.toggle('open', will);
+  if(will){
+    frontWindow(w);
+    wallWinRender();
+  }
+}
+$('#tbMax').addEventListener('click', function(){ wallWinToggle(true); });
+$('#wallWinClose').addEventListener('click', function(){ wallWinToggle(false); });
+$('#wpOp').addEventListener('input', function(){
+  var v = parseInt(this.value, 10);
+  if(isNaN(v)) v = 65;
+  try{ localStorage.setItem('wallOpacity', String(v)); }catch(e){}
+  wallApply();
+  $('#wpOpVal').textContent = wallGetOp() + '%';
+});
 
 /* ================= 提示框 ================= */
 var toastTimer = null;
@@ -11517,6 +11749,103 @@ function csUpdate(){
 }
 setInterval(csUpdate, 30000);
 csUpdate();
+
+/* ---------- 课表弹窗: 灵动岛点开就能看整天的安排 ---------- */
+/* 灵动岛原来只说"此刻在干什么", 想看今天一整天的安排只能干瞪眼。
+   现在点它弹一扇小窗: 那一天的每一段都排出来, 当前那段高亮,
+   还能翻前一天/后一天。 */
+var csWinDay = null;        /* null = 今天 */
+function csHm(m){
+  var h = Math.floor(m / 60), mm = m % 60;
+  return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm;
+}
+function csDayLabel(d){
+  var wd = ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+  return (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 · ' + wd;
+}
+/* 取某一天的全部安排(按当天实际生效的课表: 放假/调休都对) */
+function csDaySegs(date){
+  var day = date.getDay(), ds = csDayStr(date), hol = csHoliday(ds), pool = CS_WEEK;
+  if(CS_MAKEUP.indexOf(ds) >= 0){       /* 调休补课: 假期也得上课 */
+    hol = null;
+    if(day === 0 || day === 6) day = 1;
+  }else if(hol){
+    pool = CS_OFF;
+  }
+  var out = [];
+  pool.forEach(function(seg){
+    if(seg[0] === null || seg[0] === day) out.push(seg);
+  });
+  /* 假期里的特别节目单插在对应时段 */
+  if(hol && hol.sp){
+    var sp = [null, hol.sp[0], hol.sp[1], '家', hol.name + '·' + hol.sp[2], hol.sp[3], hol.sp[4]];
+    out = out.filter(function(s){ return !(s[1] < hol.sp[1] && s[2] > hol.sp[0]); });
+    out.push(sp);
+    out.sort(function(a, b){ return a[1] - b[1]; });
+  }
+  return { segs: out, hol: hol, makeup: CS_MAKEUP.indexOf(ds) >= 0 };
+}
+function csWinRender(){
+  var date = csWinDay ? new Date(csWinDay.getTime()) : new Date();
+  var info = csDaySegs(date);
+  var now = new Date();
+  var isToday = csDayStr(date) === csDayStr(now);
+  var nowMin = now.getHours() * 60 + now.getMinutes();
+  /* 找当前那一段(只有看今天才算是"现在") */
+  var cur = null;
+  if(isToday){
+    info.segs.forEach(function(s){ if(nowMin >= s[1] && nowMin < s[2] && !cur) cur = s; });
+  }
+  $('#csDayName').textContent = csDayLabel(date);
+  var rows = '';
+  if(!info.segs.length){
+    rows = '<div class="cs-empty">这一天没有安排 —— 空白也是一种安排。</div>';
+  }else{
+    info.segs.forEach(function(s){
+      var on = cur && cur === s;
+      var tag = '';
+      if(info.hol && s[1] === info.hol.sp[0]) tag = '<span class="cs-tag">' + info.hol.name + '</span>';
+      else if(info.makeup) tag = '<span class="cs-tag">调休补课</span>';
+      rows += '<div class="cs-row' + (on ? ' now' : '') + '">' +
+        '<span class="cs-time">' + csHm(s[1]) + ' - ' + csHm(s[2]) + '</span>' +
+        '<span class="cs-what">' + tag + '<b>' + s[3] + ' · ' + s[4] + '</b>' +
+        '<em>(心情: ' + s[5] + ')</em></span></div>';
+    });
+  }
+  $('#csList').innerHTML = rows;
+  var foot = '共 ' + info.segs.length + ' 段安排';
+  if(info.hol) foot += ' · ' + info.hol.name;
+  else if(info.makeup) foot += ' · 调休补课日';
+  if(cur) foot += ' · 现在是 ' + cur[3] + ' · ' + cur[4];
+  $('#csFoot').textContent = foot;
+}
+function csWinToggle(open){
+  var w = $('#csWin');
+  var will = (open === undefined) ? !w.classList.contains('open') : open;
+  w.classList.toggle('open', will);
+  if(will){
+    frontWindow(w);
+    csWinRender();
+  }
+}
+$('#dynIsland').addEventListener('click', function(){ csWinToggle(true); });
+$('#csWinClose').addEventListener('click', function(){ csWinToggle(false); });
+$('#csToday').addEventListener('click', function(){ csWinDay = null; csWinRender(); });
+$('#csPrevDay').addEventListener('click', function(){
+  var d = csWinDay ? new Date(csWinDay.getTime()) : new Date();
+  d.setDate(d.getDate() - 1);
+  csWinDay = d; csWinRender();
+});
+$('#csNextDay').addEventListener('click', function(){
+  var d = csWinDay ? new Date(csWinDay.getTime()) : new Date();
+  d.setDate(d.getDate() + 1);
+  csWinDay = d; csWinRender();
+});
+/* 每分钟刷新一次当前那段的高亮(开着窗的时候) */
+setInterval(function(){
+  var w = $('#csWin');
+  if(w && w.classList.contains('open')) csWinRender();
+}, 60000);
 
 /* ---------- 剧透确认: help.chm 的门帘, 三个入口(任务栏/欢迎信/终端)都从这里过 ---------- */
 drawSprite($('#spoilerIcon'), 'warn', 3);
@@ -16554,7 +16883,10 @@ var PHONE_DOCK = ['site', 'game', 'cube', 'term'];
 /* 能被搬进全屏视图的窗口 */
 var PHONE_WINDOWS = ['term','helpWin','calcWin','mineWin','gameWin','g2048Win','ttWin','snakeWin','diaryWin',
   'hgWin','paintWin','solarWin','albumWin','ddWin','imgSearchWin','gradeWin','cubeWin','tmgrWin','browserWin',
-  'sysWin','noteWin','mypcWin','ticketWin','spoilerWin'];
+  'sysWin','noteWin','mypcWin','ticketWin','spoilerWin',
+  /* 课表弹窗(灵动岛点开)和壁纸预览窗(顶栏 □ 键)也得能被搬进全屏视图 ——
+     不登记的话, 壳接管整屏时它们还留在 body 上, 浮在壳上面, 关窗也回不去。 */
+  'csWin','wallWin'];
 
 /* 桌面那三块面板, 壳接管整屏时搬进壳里, 不接管时留在原地 */
 var CHROME_PARTS = ['#deckMusic', '#capState', '#dynIsland'];
@@ -18047,6 +18379,104 @@ else boot();
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+})();
+
+/* --- fix-wallwin.js --- */
+/* ========================================================================
+ * fix-wallwin.js —— 手机壳里也能用「课表弹窗」和「壁纸预览窗」
+ *
+ * 这两个新窗是给桌面做的(fixed 居中), 手机壳接管整屏之后它们会被壳盖住
+ * (壳接管时 body.phone-app, 壳自己接管整屏, 桌面那套浮窗还在壳后面)。
+ *
+ * 做法: 跟别的应用一个待遇 —— 壳接管时把它们搬进全屏视图 #phoneView。
+ *
+ * 坑(自己踩的):
+ *   PHONE_WINDOWS / enterView / leaveView / rememberHome / shellTakingOver
+ *   都在手机壳 JS 里, 而那个 JS 跟本文件在**同一个 <script> 块**里
+ *   (mobile/inject.cjs 把 fix-*.js 拼在 phone-shell.js 后面),
+ *   所以顶层 var / function 都是同一个作用域 —— 能直接用。
+ *   但 PHONE_WINDOWS 在 buildShell() 里就已经建好观察器了,
+ *   事后再往数组里塞名字, 观察器不会补上 —— 得自己再挂一个。
+ *
+ * 规矩: 源码不在仓库里(mobile/ 下), 改完跑 node mobile/inject.cjs
+ * ======================================================================== */
+(function(){
+  'use strict';
+
+  if(window.__wallWinShell) return;
+  window.__wallWinShell = true;
+
+  var EXTRA_WINDOWS = ['csWin', 'wallWin'];
+
+  /* 壳里的样式: 铺满整屏 + 身子自己滚 */
+  var CSS = [
+    'body.phone-app #phoneView > #csWin,',
+    'body.phone-app #phoneView > #wallWin{',
+    '  position:absolute !important; left:0 !important; right:0 !important;',
+    '  top:0 !important; bottom:0 !important; width:auto !important; max-width:none !important;',
+    '  max-height:none !important; height:auto !important; transform:none !important;',
+    '  margin:0 !important; border-radius:0; box-shadow:none;',
+    '  display:none; flex-direction:column; overflow:hidden;',
+    '}',
+    'body.phone-app #phoneView > #csWin.open,',
+    'body.phone-app #phoneView > #wallWin.open{display:flex !important}',
+    'body.phone-app #phoneView > #csWin > .titlebar,',
+    'body.phone-app #phoneView > #wallWin > .titlebar{position:sticky !important; top:0; z-index:3; flex:none}',
+    'body.phone-app #phoneView > #csWin > .cs-body,',
+    'body.phone-app #phoneView > #wallWin > .wp-body{',
+    '  flex:1 1 auto; min-height:0; overflow-y:auto !important; -webkit-overflow-scrolling:touch;',
+    '  overscroll-behavior:contain;',
+    '}',
+    'body.phone-app #phoneView > #csWin > .cs-foot,',
+    'body.phone-app #phoneView > #wallWin > .wp-foot{flex:none}'
+  ].join('\n');
+
+  function addStyle(){
+    var st = document.getElementById('__wallWinShellStyle');
+    if(st) return;
+    st = document.createElement('style');
+    st.id = '__wallWinShellStyle';
+    st.textContent = CSS;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function hook(){
+    if(typeof window.PHONE_WINDOWS === 'undefined' || !window.PHONE_WINDOWS) return;
+    if(typeof window.enterView !== 'function') return;   /* 壳还没起来 */
+    EXTRA_WINDOWS.forEach(function(id){
+      var el = document.getElementById(id);
+      if(!el) return;
+      /* 1) 登记进名单(壳切回接管时会统一搬) */
+      if(window.PHONE_WINDOWS.indexOf(id) < 0) window.PHONE_WINDOWS.push(id);
+      /* 2) 记住它原来在哪儿, 关窗后要搬回去 */
+      if(typeof window.rememberHome === 'function') window.rememberHome(el);
+      /* 3) 自己挂观察器 —— buildShell 早就跑完了, 它那份不会补 */
+      if(el.__pbWatched) return;
+      el.__pbWatched = true;
+      if(window.MutationObserver){
+        new MutationObserver(function(){
+          if(typeof window.shellTakingOver !== 'function' || !window.shellTakingOver()) return;
+          if(el.classList.contains('open')) window.enterView(el);
+          else window.leaveView(el);
+        }).observe(el, { attributes: true, attributeFilter: ['class'] });
+      }
+      /* 已经开着的话, 现在就搬进去 */
+      if(el.classList.contains('open') && typeof window.shellTakingOver === 'function' && window.shellTakingOver()){
+        try{ window.enterView(el); }catch(e){}
+      }
+    });
+  }
+
+  function init(){
+    addStyle();
+    hook();
+  }
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+  setTimeout(init, 300);
+  setTimeout(init, 1000);
+  setTimeout(init, 2500);
 })();
 
 /* --- fix-welcome-short.js --- */
