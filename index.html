@@ -7766,8 +7766,9 @@ function wallWinRender(){
       html += '<button type="button" class="wp-item' + on + '" data-wall="' + p.k + '">' +
         '<span class="wp-none">不换壁纸</span><span class="wp-cap">' + p.label + '</span></button>';
     }else{
+      /* 缩略图用小的(360px), 别拿原图 —— 九张原图一次拉 1.5MB, 打开这扇窗就卡住(教训 92) */
       html += '<button type="button" class="wp-item' + on + '" data-wall="' + p.k + '">' +
-        '<img class="wp-thumb" src="' + p.img + '" alt="' + p.label + '" loading="lazy" decoding="async">' +
+        '<img class="wp-thumb" src="' + (p.th || p.img) + '" alt="' + p.label + '" loading="lazy" decoding="async">' +
         '<span class="wp-cap">' + p.label + '</span></button>';
     }
   });
@@ -8171,15 +8172,15 @@ var nightOn = nightShould();
    这一整块必须排在 applyNight() 第一次调用之前 —— applyNight 里会调 wallApply(),
    排晚了 WALL_PRESETS 还没赋值, 那一行会把整个脚本掐断(教训 124)。 */
 var WALL_PRESETS = [
-  { k:'none',   label:'不换壁纸', img:'' },
-  { k:'campus', label:'校门口',   img:'docs/wall/campus.jpg' },
-  { k:'trip',   label:'出门那趟', img:'docs/wall/trip.jpg' },
-  { k:'photo',  label:'随手拍的', img:'docs/wall/photo.jpg' },
-  { k:'small',  label:'小东西',   img:'docs/wall/small.jpg' },
-  { k:'life',   label:'过日子',   img:'docs/wall/life.jpg' },
-  { k:'food',   label:'干饭',     img:'docs/wall/food.jpg' },
-  { k:'art',    label:'船长的画', img:'docs/wall/art.jpg' },
-  { k:'sea',    label:'像素海',   img:'docs/wall/sea.png' }
+  { k:'none',   label:'不换壁纸', img:'', th:'' },
+  { k:'campus', label:'校门口',   img:'docs/wall/campus.jpg', th:'docs/wall/th/campus.jpg' },
+  { k:'trip',   label:'出门那趟', img:'docs/wall/trip.jpg',   th:'docs/wall/th/trip.jpg' },
+  { k:'photo',  label:'随手拍的', img:'docs/wall/photo.jpg',  th:'docs/wall/th/photo.jpg' },
+  { k:'small',  label:'小东西',   img:'docs/wall/small.jpg',  th:'docs/wall/th/small.jpg' },
+  { k:'life',   label:'过日子',   img:'docs/wall/life.jpg',   th:'docs/wall/th/life.jpg' },
+  { k:'food',   label:'干饭',     img:'docs/wall/food.jpg',   th:'docs/wall/th/food.jpg' },
+  { k:'art',    label:'船长的画', img:'docs/wall/art.jpg',    th:'docs/wall/th/art.jpg' },
+  { k:'sea',    label:'像素海',   img:'docs/wall/sea.png',    th:'docs/wall/th/sea.jpg' }
 ];
 /* 壁纸图就是图 —— 一张 url() 就完事, 铺满交给 background-size: cover。
    之前像素海用三个逗号连起来的 linear-gradient, 结果被背景层语法当成三层,
