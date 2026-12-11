@@ -2114,6 +2114,35 @@
     .dm-ctrl{gap:3px}
     .dm-count{font-size:10px}
   }
+  /* ---------- 滚动链: 窗口里的滚动盒不许把滚轮漏给整页 ----------
+   * 病根(2026-12-11): 相册窗那块 .ab-view 是 overflow-y:auto 的滚动盒,
+   *   默认 overscroll-behavior:auto —— 盒子滚到底(或者压根没得滚)的时候,
+   *   滚轮事件顺着 DOM 往上"串"给整页, 页面在窗口背后自己动了。
+   *   船长报的就是这个: 在网格的空白格子上滚动, 有时滚相册、有时滚整页,
+   *   到底看盒子那一刻在哪儿 —— 所以是"有概率"。
+   *   (实测: 盒子在底部时往下滚, 相册 scrollTop 一动不动, 整页滚了 120px;
+   *    加 contain 之后两个都不滚, 才是对的行为。)
+   * 规矩: 应用窗口里的滚动盒一律 overscroll-behavior:contain ——
+   *   滚轮在窗口里就只管窗口, 整页不许跟着动。
+   *   页面自己那几块(#giscusBox / #site / #phoneHome)不加, 它们本来就该跟手。
+   */
+  .ab-view, .gd-body, .br-view, #termOut, .help-body, .wc-body,
+  .dw-list, .dw-entries, .dw-log, .dd-list, .is-results, .mp-preview,
+  .cb-hist, .tm-applist, .tm-proclist, .mine-body, .gm-body, .g2-body,
+  .tt-body, .sn-body, .cb-body, .lb-cmt, .dm-list, .solar-nav{
+    overscroll-behavior: contain}
+  /* 窄屏/手机壳里那批被改成 overflow-y:auto !important 的身子, 同样不许漏给整页 */
+  body.phone-app #phoneView > #albumWin > #albumWinView,
+  body.phone-app #phoneView > #gradeWin > .gd-body,
+  body.phone-app #phoneView > #browserWin > #brView,
+  body.phone-app #phoneView > #term > #termOut,
+  body.phone-app #phoneView > #diaryWin > .dw-entries,
+  body.phone-app #phoneView > #sysWin > .sys-body,
+  body.phone-app #phoneView > #tmgrWin > .tm-body,
+  body.phone-app #phoneView > #noteWin > #noteText,
+  body.phone-app #phoneView > #mypcWin > #mpPreview{
+    overscroll-behavior: contain !important}
+
 /* >>> 手机壳 CSS (mobile/inject.cjs 自动插入, 别手改) >>> */
 /* ========================================================================
  * 手机壳 · 远古 iPhone  +  触摸适配 (2026-11-06)
