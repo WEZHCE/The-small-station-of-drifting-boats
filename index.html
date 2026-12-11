@@ -1264,8 +1264,11 @@
   #capState{width:192px; min-height:30px; display:flex; align-items:center; gap:6px; padding:3px 9px; font-size:11.5px}
   #csDot{width:7px; height:7px; flex:none; animation:dmPulse 1.6s steps(2) infinite}
   #csText{flex:1; min-width:0; line-height:1.45}
-  #csText b{display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:normal}
-  #csText em{display:block; font-style:normal; color:#8a7d5f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  /* 标题和心情以前是 nowrap+ellipsis, 心情一长就被砍成「补番/游戏/装死三...」。
+     面板就 192px 宽, 可用文字 161px, 而最长的一句心情要 194px —— 注定要溢出。
+     改成能换行: 面板矮屏上多占一行, 但一个字都不少。 */
+  #csText b{display:block; font-weight:normal; white-space:normal; overflow-wrap:break-word}
+  #csText em{display:block; font-style:normal; color:#6d5f42; white-space:normal; overflow-wrap:break-word}
   .dm-head{display:flex; justify-content:space-between; align-items:baseline; font-size:11px;
     letter-spacing:2px; color:#b3a88c; margin-bottom:6px}
   .dm-head b{color:#3f5c33; letter-spacing:1px}
@@ -1315,7 +1318,7 @@
   body.night .dm-count, body.night #dynMin{color:#7d8cab}
   body.night #dynDot{background:#8fbf8f}
   body.night #capState{color:#c8cfdd}
-  body.night #csText em{color:#7d8cab}
+  body.night #csText em{color:#8d9cc0}
 
   /* ---------- 倒数日.EXE: 节日与自定义倒数 ---------- */
   /* 2026-11-07: 改成两列排(节日多了, 一列得滚到天荒地老), 顺便把字和窗都放大一号 */
@@ -4737,7 +4740,9 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
      上下边框占 2+2=4px —— 内容区剩 172-4 = 168px, 正好 6 行 × 28px
      (桌面档 .dm-item min-height:28px), 第七行一丝都不露, 也不露半行
      (船长指着的就是那半行)。写成 168 的话内容区只有 164px, 会露半行。
-     滚动条原来细得看不见, 现在给一条硬边的宽滚动条 —— 硬边, 不是圆角。 */
+     滚动条原来细得看不见, 现在给一条硬边的宽滚动条 —— 硬边, 不是圆角。
+
+     矮屏那档在下面「七」里写。 */
   #deckMusic .dm-list{
     max-height:172px;
     scrollbar-width:thin;
@@ -4763,6 +4768,36 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
   body.night #deckMusic .dm-list::-webkit-scrollbar{background:#0d1322; border-left-color:#3a4763}
   body.night #deckMusic .dm-list::-webkit-scrollbar-track{background:#0d1322}
   body.night #deckMusic .dm-list::-webkit-scrollbar-thumb{background:#3a4763; border-color:#5a688f #101828 #101828 #5a688f}
+
+  /* ---------- 七、矮屏(视口太矮): 甲板音乐先让位 ----------
+     左下角三块是 fixed 浮层, 从下往上摞。视口一矮, 整摞顶出屏幕上沿,
+     头一行「甲板音乐 MUSIC」先被切掉 —— 那才是真难看。
+     船长状态那块现在心情能换行了, 面板高一行, 摞起来更高, 歌单得更让位。
+
+     歌单高度按「整行数」分档, 每档都是 4 + 28×行数, 内容区正好整行, 一丝半行都不露:
+       172px → 6 行(默认)   116px → 4 行   88px → 3 行   60px → 2 行
+     之前试过一条公式 max(116px, min(172px, calc(100vh - 400px))) 连续取值,
+     结果算出 125px 这种零头, 内容 121px = 4.32 行 —— 半行就是这么来的。
+     (Chrome 还不认 CSS round(), 想靠它对齐行数也不行。)
+     改成分档的固定值, 断点跟探针 t-capdock.js 里的分档一一对应。 */
+  @media (max-height:571px){
+    #deckMusic .dm-list{max-height:116px}
+  }
+  @media (max-height:505px){
+    /* 收掉频谱画布和时长那行(纯装饰), 歌名和进度条留着;
+       控制键并成一行 [◀◀][▶][▶▶][循环], 歌数那格先收起来(它在面板头上另有出处)。
+       一共省下约 120px, 整摞面板才塞得进 505px 高的视口。 */
+    #deckMusic #dmViz, #deckMusic .dm-time{display:none}
+    #deckMusic .dm-list{max-height:88px}
+    #deckMusic .dm-ctrl{margin-top:2px}
+    #deckMusic #dmLoopBtn{grid-column:4; grid-row:1; width:auto; min-width:40px; padding:0 6px}
+    #deckMusic #dmCount{display:none}
+  }
+  /* 再矮一档: 歌单收到两行, 三块面板之间那点缝也收窄。 */
+  @media (max-height:439px){
+    #deckMusic .dm-list{max-height:60px}
+    #deckDock{gap:4px}
+  }
 }
 
 /* --- fix-music2-phone.css --- */
