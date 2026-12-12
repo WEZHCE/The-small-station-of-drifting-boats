@@ -1000,6 +1000,16 @@
     display:none; background:#c9c9c9; border:2px solid; border-color:#fff #6f6f6f #6f6f6f #fff; box-shadow:8px 8px 0 rgba(0,0,0,.25)}
   #sysWin.open{display:block}
   #sysWin .titlebar{cursor:move}
+  /* 窗太高怎么办: 身子自己滚, 标题条/页签/底栏钉住, 整扇窗不越过视口。
+     访客那一档最长 —— 资料表 + 秘密图鉴 + 说明, 一屏塞不下, 以前整扇窗
+     顶着视口上下两头都出界(船长说"界面太长")。 */
+  @media (min-width:761px){
+    #sysWin.open{display:flex; flex-direction:column; max-height:calc(100vh - 24px)}
+    #sysWin > .titlebar{flex:none}
+    #sysWin .sys-tabs{flex:none}
+    #sysWin .sys-body{flex:1 1 auto; overflow-y:auto; overscroll-behavior:contain}
+    #sysWin .sys-foot{flex:none}
+  }
   .sys-tabs{display:flex; gap:2px; padding:8px 8px 0}
   .sys-tab{padding:4px 16px; font-family:"SimHei","黑体",sans-serif; font-size:13px; color:#222; background:#c9c9c9;
     border:2px solid; border-color:#fff #6f6f6f #6f6f6f #fff; border-bottom:none; cursor:pointer; position:relative; top:2px}
@@ -1011,6 +1021,28 @@
   .sys-panel.on{display:block}
   .sys-panel .info-table{margin:2px 0 6px}
   .sys-panel .info-table th{width:76px}
+  /* 访客那一档是最长的一档(资料表 + 秘密图鉴 + 说明)。以前行距松、图鉴三列排六行,
+     整扇窗 780px 高, 在 764px 的视口里上下两头都出界(船长说"界面太长")。
+     现在压紧: 表格行距收紧, 图鉴改四列(五行), 窄屏上还是三列(名字不挤)。
+     注意: 用 #sysWin 提权重 —— .sb-grid 的基础规则写在后面, 同样式会被它盖掉。 */
+  .sys-panel .info-table{font-size:13px}
+  .sys-panel .info-table th, .sys-panel .info-table td{padding:4px 8px}
+  .sys-panel .info-table th{width:64px}
+  #sysWin .sb-grid{grid-template-columns:repeat(4, minmax(0,1fr))}
+  #sysWin .sb-cell{font-size:12px}
+  /* 表头那列字淡了(白天 4.19:1 / 夜航 5.7:1 都差一口气) —— 提亮到 5.4:1 以上 */
+  #sysWin .sys-panel .info-table th{color:#6d5f42}
+  body.night #sysWin .sys-panel .info-table th{color:#9fb0d4}
+  /* 说明行淡(白天 3.22:1) —— 这行字小, 得看得清 */
+  #sysWin .set-note{color:#6d5f42}
+  body.night #sysWin .set-note{color:#7d8cab}
+  /* 图鉴里没撞到的问号格: 淡到 4.17:1 —— 提一档 */
+  #sysWin .sb-cell{color:#6d5f42}
+  body.night #sysWin .sb-cell{color:#8d9cc0}
+  @media (max-width:760px){
+    #sysWin .sb-grid{grid-template-columns:repeat(3, minmax(0,1fr))}
+    #sysWin .sb-cell{font-size:12.5px}
+  }
   .set-row{padding:9px 2px 7px; border-bottom:1px dotted #c9bfa3}
   .set-row:last-child{border-bottom:none}
   .set-label{font-family:"SimHei","黑体",sans-serif; font-size:13.5px; color:#4a3f2c; margin-bottom:6px}
@@ -1182,10 +1214,10 @@
   .wc-again{margin-top:9px; text-align:right}
   .sb-grid{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:4px 6px; margin-top:8px}
   .sb-cell{display:block; text-align:center; font-size:12.5px; line-height:1.5; padding:4px 3px;
-    background:#f2ecd9; border:1px solid #ddd3b8; color:#a09375; overflow:hidden;
+    background:#f2ecd9; border:1px solid #ddd3b8; color:#7d6f52; overflow:hidden;
     text-overflow:ellipsis; white-space:nowrap}
   .sb-cell.got{background:#e6efdc; border-color:#b7c9a4; color:#3f5c33}
-  body.night .sb-cell{background:#1c2740; border-color:#2c3854; color:#55618a}
+  body.night .sb-cell{background:#1c2740; border-color:#2c3854; color:#8d9cc0}
   body.night .sb-cell.got{background:#1b2947; border-color:#3a4763; color:#8fbf8f}
   .wc-again button{background:transparent; border:none; color:#0033cc; text-decoration:underline;
     cursor:pointer; font-family:inherit; font-size:12px; padding:0}
