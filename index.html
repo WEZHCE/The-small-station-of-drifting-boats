@@ -1292,7 +1292,7 @@
   #deckMusic, #capState, #dynIsland{background:rgba(236,229,208,.72); color:#4a4335;
     font-family:Consolas,"Courier New",monospace; border:1px solid #b3a88c;
     box-shadow:3px 3px 0 rgba(43,38,28,.18)}
-  #deckMusic{width:192px; padding:8px 9px 9px}
+  #deckMusic{width:192px; padding:8px 9px 9px; position:relative}
   #capState{width:192px; min-height:30px; display:flex; align-items:center; gap:6px; padding:3px 9px; font-size:11.5px}
   #csDot{width:7px; height:7px; flex:none; animation:dmPulse 1.6s steps(2) infinite}
   #csText{flex:1; min-width:0; line-height:1.45}
@@ -1323,9 +1323,40 @@
     cursor:pointer; color:#4a3f2c; font-family:Consolas,monospace; font-size:10px; line-height:1; padding:0}
   .dm-btn:active{border-color:#a89d84 #fff #fff #a89d84}
   .dm-loop{width:auto; padding:0 6px; letter-spacing:1px}
-  /* 乱序档: 键上换个颜色, 一眼看出现在不是按顺序放的 */
-  .dm-btn.dm-mix{background:#f2d97c; color:#4a3d1e}
-  body.night .dm-btn.dm-mix{background:#3d4f7d; color:#fff}
+    /* ---------- 播放模式: 一个键循环着切, 看不见还有哪几档 ----------
+     船长的话: 「音乐播放模式显示不够人性化」。
+     毛病: 模式键上只有当前档的字, 另外三档藏在「再点一下」里 ——
+     想知道有什么选项, 得挨个点过去试。
+     改法: 点这个键弹一个小菜单, 四档全列出来, 每档配一句人话说明,
+     当前那档高亮; 点哪档就切哪档。键自己不再循环切。
+     键的底色跟旁边三个走带键一模一样(船长: 「贴图颜色不一样」) ——
+     当前是哪一档, 由菜单里那行高亮说了算, 不用把键涂成另一副样子。 */
+  .dm-mode-menu{
+    position:absolute; left:0; right:0; bottom:0; z-index:63;
+    display:none; padding:3px;
+    background:#fbf7ec; border:2px solid; border-color:#fff #6f6f6f #6f6f6f #fff;
+    box-shadow:3px 3px 0 rgba(43,38,28,.18);
+  }
+  .dm-mode-menu.open{display:block}
+  .dm-mode-menu .dm-mode-opt{
+    display:block; width:100%; text-align:left; min-height:40px;
+    padding:6px; background:transparent; border:none;
+    font-family:Consolas,"Courier New",monospace; font-size:13px; line-height:1.2;
+    color:#4a4335; cursor:pointer; white-space:nowrap;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .dm-mode-menu .dm-mode-opt b{font-weight:normal}
+  .dm-mode-menu .dm-mode-opt span{color:#6d5f42; margin-left:5px}
+  .dm-mode-menu .dm-mode-opt:hover{background:rgba(232,224,204,.55)}
+  .dm-mode-menu .dm-mode-opt.on{background:#f2d97c; color:#4a3d1e}
+  .dm-mode-menu .dm-mode-opt.on span{color:#4a3d1e}
+  body.night .dm-mode-menu{background:#161e30; border-color:#3a4763 #101828 #101828 #3a4763;
+    box-shadow:3px 3px 0 rgba(0,0,0,.5)}
+  body.night .dm-mode-menu .dm-mode-opt{color:#c8cfdd}
+  body.night .dm-mode-menu .dm-mode-opt span{color:#8d9cc0}
+  body.night .dm-mode-menu .dm-mode-opt:hover{background:rgba(36,48,80,.65)}
+  body.night .dm-mode-menu .dm-mode-opt.on{background:#3d4f7d; color:#fff}
+  body.night .dm-mode-menu .dm-mode-opt.on span{color:#fff}
   .dm-count{margin-left:auto; font-size:11px; color:#8a7d5f}
   #dynIsland{width:192px; height:30px;
     display:flex; align-items:center; gap:6px; padding:0 9px; font-size:11.5px}
@@ -2684,9 +2715,6 @@ body.night #pbMusic #deckMusic{background:#161e30; border-color:#3a4763; box-sha
 #pbMusic #deckMusic .dm-ctrl{margin:0; flex:none; gap:4px}
 #pbMusic #deckMusic .dm-btn{width:40px; height:40px; font-size:13px}
 #pbMusic #deckMusic .dm-loop{width:auto; padding:0 8px}
-/* 乱序档: 键上换个底色, 一眼看出现在不是在按顺序放(2026-12-12 加的第四档) */
-#pbMusic #deckMusic .dm-btn.dm-mix{background:#f2d97c; color:#4a3d1e}
-body.night #pbMusic #deckMusic .dm-btn.dm-mix{background:#3d4f7d; color:#fff}
 #pbMusic #deckMusic .dm-prog{position:absolute; left:0; right:0; top:0; height:4px; margin:0;
   border:none; background:rgba(90,80,60,.2)}
 #pbMusic #deckMusic .dm-prog i{background:#7c9c66}
@@ -3135,9 +3163,6 @@ body.night #ttWin.stick-mode .tt-drop:active{border-color:#101828 #3a4763 #3a476
   /* 音乐控制键: flex 压扁过, 得写死不许缩 */
   body:not(.phone-shell) .dm-btn{flex:none; width:40px; height:40px; font-size:13px}
   body:not(.phone-shell) .dm-loop{flex:none; width:auto; min-width:40px; padding:0 8px; font-size:13px}
-  /* 乱序档: 键上换个底色, 一眼看出现在不是在按顺序放(2026-12-12 加的第四档) */
-  body:not(.phone-shell) .dm-btn.dm-mix{background:#f2d97c; color:#4a3d1e}
-  body.night:not(.phone-shell) .dm-btn.dm-mix{background:#3d4f7d; color:#fff}
   body:not(.phone-shell) .dm-item{min-height:40px; font-size:13px}
   body:not(.phone-shell) .dm-time, body:not(.phone-shell) .dm-count{font-size:13px}
   body:not(.phone-shell) .dm-head, body:not(.phone-shell) .dm-head b, body:not(.phone-shell) .dm-head span{font-size:13px}
@@ -5562,8 +5587,16 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
     <button class="dm-btn" id="dmPrev" type="button" title="上一首">◀◀</button>
     <button class="dm-btn" id="dmPlay" type="button" title="播放 / 暂停">▶</button>
     <button class="dm-btn" id="dmNext" type="button" title="下一首">▶▶</button>
-    <button class="dm-btn dm-loop" id="dmLoopBtn" type="button" title="循环模式">循环</button>
+    <button class="dm-btn dm-loop" id="dmLoopBtn" type="button" title="播放模式"
+            aria-haspopup="true" aria-expanded="false">循环</button>
     <span class="dm-count" id="dmCount">0/0</span>
+  </div>
+  <!-- 播放模式菜单: 四档全列出来, 当前那档高亮。壳和 JS 一起改(铁律 8) -->
+  <div class="dm-mode-menu" id="dmModeMenu" role="menu" aria-label="播放模式">
+    <button type="button" class="dm-mode-opt" data-mode="all" role="menuitemradio" aria-checked="true"><b>列表循环</b><span>放完回头再放</span></button>
+    <button type="button" class="dm-mode-opt" data-mode="one" role="menuitemradio" aria-checked="false"><b>单曲循环</b><span>这一首一直放</span></button>
+    <button type="button" class="dm-mode-opt" data-mode="seq" role="menuitemradio" aria-checked="false"><b>顺序播放</b><span>放完一遍就停</span></button>
+    <button type="button" class="dm-mode-opt" data-mode="mix" role="menuitemradio" aria-checked="false"><b>乱序播放</b><span>打乱整张歌单</span></button>
   </div>
 </div>
 <div id="capState" title="船长状态监控 — 按课表与学生假期实时更新">
@@ -8226,6 +8259,7 @@ document.addEventListener('keydown', function(e){
   if(tag === 'INPUT' || tag === 'TEXTAREA') return;
   if(saverOn) return;   /* 屏保小游戏期间, 键盘归游戏 */
   if(gameAnyOpen()) return;   /* 游戏厅里的机器开着时, 方向键归机器, 别晃船 */
+  if(dmModeIsOpen()) return;  /* 播放模式菜单开着时, 方向键归菜单 */
   if(KEY_SET.indexOf(e.key) < 0) return;
   var now = Date.now();
   if(now - lastKeyT > 1400) keyStrokes = 0;
@@ -8658,6 +8692,7 @@ document.addEventListener('keydown', function(e){
   var tag = (e.target && e.target.tagName) || '';
   if(tag === 'INPUT' || tag === 'TEXTAREA') return;
   if(saverOn) return;   /* 屏保小游戏期间, 键盘归游戏 */
+  if(dmModeIsOpen()) return;   /* 播放模式菜单开着时, 键盘归菜单 */
   if(e.key === '`' || e.key === '~') termToggle();
 });
 function termPrint(s){
@@ -11700,27 +11735,99 @@ var dmLoop = 'all';
 var dmBag = [];
 var dmErrStreak = 0;
 var DM_LOOP_META = {
-  all: { label:'循环', title:'播放模式: 列表循环(点一下切到单曲循环)', full:'列表循环' },
-  one: { label:'单曲', title:'播放模式: 单曲循环(点一下切到顺序播放)', full:'单曲循环' },
-  seq: { label:'顺序', title:'播放模式: 顺序播放, 放完一遍就停(点一下切到乱序播放)', full:'顺序播放' },
-  mix: { label:'乱序', title:'播放模式: 乱序播放, 整张歌单打乱, 一首不落地放完再来一轮(点一下切回列表循环)', full:'乱序播放' }
+  all: { label:'循环', full:'列表循环', desc:'放完回头再放' },
+  one: { label:'单曲', full:'单曲循环', desc:'这一首一直放' },
+  seq: { label:'顺序', full:'顺序播放', desc:'放完一遍就停' },
+  mix: { label:'乱序', full:'乱序播放', desc:'打乱整张歌单' }
 };
+/* 菜单里那行当前档高亮 —— 键自己不再用另一副底色(船长: 「贴图颜色不一样」)。
+   菜单是壳的一部分(HTML 里那四行), 这里只负责高亮和接线。 */
+function dmModeSync(){
+  var opts = document.querySelectorAll('#dmModeMenu .dm-mode-opt');
+  for(var i = 0; i < opts.length; i++){
+    var on = opts[i].getAttribute('data-mode') === dmLoop;
+    opts[i].classList.toggle('on', on);
+    opts[i].setAttribute('aria-checked', on ? 'true' : 'false');
+  }
+}
 function dmApplyLoop(){
   var m = DM_LOOP_META[dmLoop];
   var btn = $('#dmLoopBtn');
-  btn.textContent = m.label;
-  btn.title = m.title;
-  btn.setAttribute('aria-label', m.title);
-  /* 乱序档给键换个底色 —— 一眼看出现在不是在按顺序放 */
-  btn.classList.toggle('dm-mix', dmLoop === 'mix');
+  btn.textContent = m.label + ' \u25bc';
+  btn.title = '播放模式: ' + m.full + ' \u2014\u2014 ' + m.desc + '(点开看另外几档)';
+  btn.setAttribute('aria-label', btn.title);
   try{ localStorage.setItem('dmLoop', dmLoop); }catch(e){}
+  dmModeSync();
 }
-$('#dmLoopBtn').addEventListener('click', function(){
-  dmLoop = dmLoop === 'all' ? 'one' : dmLoop === 'one' ? 'seq' : dmLoop === 'seq' ? 'mix' : 'all';
-  dmApplyLoop();
+/* 模式菜单: 贴着模式键的上沿弹出来。
+   键在面板底下(桌面那摞面板)还是在横条里(窄屏), 都用同一句算:
+   菜单底边离面板底边 = 面板底边 - 键的上沿 + 4px, 菜单往上长。
+   菜单是绝对定位, 不占地方 —— 面板高度一点不变(教训 132: 底下那摞浮层
+   一块变高, 出界的是另一头)。 */
+/* 切档: 点击和键盘走同一条路 */
+function dmModePick(m){
+  if(!DM_LOOP_META[m]) return;
+  dmLoop = m;
   if(dmLoop === 'mix') dmBagReset();
-  toast('播放模式: ' + DM_LOOP_META[dmLoop].full + '。');
+  dmApplyLoop();
+  dmModeOpen(false);
+  var btn = $('#dmLoopBtn');
+  if(btn && btn.focus) btn.focus();
+  toast('播放模式: ' + DM_LOOP_META[dmLoop].full + ' \u2014\u2014 ' + DM_LOOP_META[dmLoop].desc + '。');
+}
+/* 菜单开着没有? 给全局键盘彩蛋当判据 */
+function dmModeIsOpen(){
+  var menu = $('#dmModeMenu');
+  return !!(menu && menu.classList.contains('open'));
+}
+function dmModeOpen(open){
+  var menu = $('#dmModeMenu'), btn = $('#dmLoopBtn');
+  if(!menu || !btn) return;
+  var will = (open === undefined) ? !menu.classList.contains('open') : open;
+  menu.classList.toggle('open', will);
+  btn.setAttribute('aria-expanded', will ? 'true' : 'false');
+  if(!will) return;
+  dmModeSync();
+  var music = $('#deckMusic');
+  if(!music) return;
+  var mr = music.getBoundingClientRect(), br = btn.getBoundingClientRect();
+  menu.style.bottom = Math.max(0, Math.round(mr.bottom - br.top + 4)) + 'px';
+}
+$('#dmLoopBtn').addEventListener('click', function(e){
+  e.stopPropagation();
+  dmModeOpen();
 });
+$('#dmModeMenu').addEventListener('click', function(e){
+  var opt = e.target && e.target.closest ? e.target.closest('.dm-mode-opt') : null;
+  if(!opt) return;
+  e.stopPropagation();
+  dmModePick(opt.getAttribute('data-mode'));
+});
+/* 键盘也能用: 上下切档, 回车选中。
+   菜单开着的时候方向键归菜单 —— 连按五次方向键摇船的那个彩蛋得让路。 */
+$('#dmModeMenu').addEventListener('keydown', function(e){
+  var opts = Array.prototype.slice.call(this.querySelectorAll('.dm-mode-opt'));
+  var cur = -1;
+  for(var i = 0; i < opts.length; i++){
+    if(opts[i] === document.activeElement || opts[i].contains(document.activeElement)){ cur = i; break; }
+  }
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    e.preventDefault();
+    e.stopPropagation();
+    var next = cur < 0 ? 0 : (cur + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length;
+    opts[next].focus();
+    return;
+  }
+  if(e.key === 'Enter' || e.key === ' '){
+    if(cur < 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    dmModePick(opts[cur].getAttribute('data-mode'));
+  }
+});
+/* 点别处 / 按 Esc 都收起 */
+document.addEventListener('click', function(){ dmModeOpen(false); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') dmModeOpen(false); });
 try{
   var dmLoopSaved = localStorage.getItem('dmLoop');
   if(dmLoopSaved && DM_LOOP_META[dmLoopSaved]) dmLoop = dmLoopSaved;
@@ -16421,6 +16528,7 @@ document.addEventListener('keydown', function(e){
   var tag = (e.target && e.target.tagName) || '';
   if(tag === 'INPUT' || tag === 'TEXTAREA') return;
   if(saverOn) return;   /* 屏保/小游戏期间键盘不归它管 */
+  if(dmModeIsOpen()) return;   /* 播放模式菜单开着时, 键盘归菜单 */
   konBuf.push((e.key || '').toLowerCase());
   if(konBuf.length > KONAMI.length) konBuf.shift();
   if(konBuf.join(',') === KONAMI.join(',')){
@@ -16786,7 +16894,7 @@ var ENTRIES = [
     { d:'2026-12-12', h:'图库在图片搜索.EXE 里: 全站二百四十四张(二百三十八张照片加六张像素画)铺成一面墙, 上面一条筛选条, 十六个键按册子挑。墙上那二百多张小图是新配的一套, 一张两百像素, 共一点二兆——上次开壁纸窗一次拉了一点五兆原图, 打开就卡住, 本地有缓存看不出来。' },
     { d:'2026-12-12', h:'翻相册那会儿发现一件怪事: 在图库里点过一张, 回到相册窗再点另一张, 说的还是刚才那张。册子串了。现在相册窗一被点, 就先把当前册子抢回来。窄屏上十六个筛选键折成八行, 墙被挤没了——横着划本来就是设计。' },
     { d:'2026-12-12', h:'甲板音乐又进货了: 二十七首变五十九首。船长甩过来四十几个文件, 十一个跟库里已有的重了, 还有一个 desktop.ini 根本不是歌, 剩下三十二首都搬进船舱——《譬如我》、《世末积雨云》、《白鸟过河滩》、《权御天下》、《鳥の詩》、《泛泛人类不会祈祷》。' },
-    { d:'2026-12-12', h:'播放器那个键以前只管循环, 现在管整个播放顺序: 循环、单曲、顺序、乱序四档。乱序不是每首都随机(那叫随机重播), 是整张歌单洗好放进一个袋子, 一轮里每首都恰好轮到一次, 袋子空了再洗一袋。' },
+    { d:'2026-12-12', h:'播放器那个键以前只管循环, 现在管整个播放顺序: 循环、单曲、顺序、乱序四档。乱序不是每首都随机(那叫随机重播), 是整张歌单洗好放进一个袋子, 一轮里每首都恰好轮到一次。后来船长说那键看不全, 现在点开是个小菜单, 四档全列着, 每档一句人话, 当前那档黄底高亮, 点哪档切哪。' },
     { d:'2026-12-12', h:'顺手补了三件小事: 乱序模式下按「上一首」会退回刚才那首(按编号减一听着像没换歌); 某首歌加载不出来就自动换下一首, 连着五首都坏才停下; 点开歌单以后左下角那摞面板会顶出屏幕, 现在按视口算高度, 只露整首不露半行。' }
   ];
 var entryIdx = ENTRIES.length - 1;
