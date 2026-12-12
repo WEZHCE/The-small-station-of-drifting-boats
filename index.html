@@ -1323,6 +1323,9 @@
     cursor:pointer; color:#4a3f2c; font-family:Consolas,monospace; font-size:10px; line-height:1; padding:0}
   .dm-btn:active{border-color:#a89d84 #fff #fff #a89d84}
   .dm-loop{width:auto; padding:0 6px; letter-spacing:1px}
+  /* 乱序档: 键上换个颜色, 一眼看出现在不是按顺序放的 */
+  .dm-btn.dm-mix{background:#f2d97c; color:#4a3d1e}
+  body.night .dm-btn.dm-mix{background:#3d4f7d; color:#fff}
   .dm-count{margin-left:auto; font-size:11px; color:#8a7d5f}
   #dynIsland{width:192px; height:30px;
     display:flex; align-items:center; gap:6px; padding:0 9px; font-size:11.5px}
@@ -2668,6 +2671,9 @@ body.night #pbMusic #deckMusic{background:#161e30; border-color:#3a4763; box-sha
 #pbMusic #deckMusic .dm-ctrl{margin:0; flex:none; gap:4px}
 #pbMusic #deckMusic .dm-btn{width:40px; height:40px; font-size:13px}
 #pbMusic #deckMusic .dm-loop{width:auto; padding:0 8px}
+/* 乱序档: 键上换个底色, 一眼看出现在不是在按顺序放(2026-12-12 加的第四档) */
+#pbMusic #deckMusic .dm-btn.dm-mix{background:#f2d97c; color:#4a3d1e}
+body.night #pbMusic #deckMusic .dm-btn.dm-mix{background:#3d4f7d; color:#fff}
 #pbMusic #deckMusic .dm-prog{position:absolute; left:0; right:0; top:0; height:4px; margin:0;
   border:none; background:rgba(90,80,60,.2)}
 #pbMusic #deckMusic .dm-prog i{background:#7c9c66}
@@ -3116,6 +3122,9 @@ body.night #ttWin.stick-mode .tt-drop:active{border-color:#101828 #3a4763 #3a476
   /* 音乐控制键: flex 压扁过, 得写死不许缩 */
   body:not(.phone-shell) .dm-btn{flex:none; width:40px; height:40px; font-size:13px}
   body:not(.phone-shell) .dm-loop{flex:none; width:auto; min-width:40px; padding:0 8px; font-size:13px}
+  /* 乱序档: 键上换个底色, 一眼看出现在不是在按顺序放(2026-12-12 加的第四档) */
+  body:not(.phone-shell) .dm-btn.dm-mix{background:#f2d97c; color:#4a3d1e}
+  body.night:not(.phone-shell) .dm-btn.dm-mix{background:#3d4f7d; color:#fff}
   body:not(.phone-shell) .dm-item{min-height:40px; font-size:13px}
   body:not(.phone-shell) .dm-time, body:not(.phone-shell) .dm-count{font-size:13px}
   body:not(.phone-shell) .dm-head, body:not(.phone-shell) .dm-head b, body:not(.phone-shell) .dm-head span{font-size:13px}
@@ -8981,7 +8990,39 @@ var SONGS = [
   { name:'My Soul, Your Beats! · 《Angel Beats!》OP（PCS Anime 剧本级加长版）', src:'docs/music/song-24.mp3' },
   { name:'Last Diary · 《可塑性记忆》OP（PCS Anime 剧本级加长版）', src:'docs/music/song-25.mp3' },
   { name:'たばこ（烟草）· コレサワ', src:'docs/music/song-26.mp3' },
-  { name:'Heaven · 初识不知曲中意，再听已是曲中人', src:'docs/music/song-27.mp3' }
+  { name:'Heaven · 初识不知曲中意，再听已是曲中人', src:'docs/music/song-27.mp3' },
+  { name:'ハローセカイ · 初音ミク（DECO27）', src:'docs/music/song-28.mp3' },
+  { name:'爱言叶Ⅲ · 初音未来（DECO27）', src:'docs/music/song-29.mp3' },
+  { name:'孤零零工业革命 · 裏命', src:'docs/music/song-30.mp3' },
+  { name:'春嵐（春岚）· TOOBOE（john）', src:'docs/music/song-31.mp3' },
+  { name:'花骨朵 · 亚细亚旷世奇才洛天依', src:'docs/music/song-32.mp3' },
+  { name:'勾指起誓 · warma 翻唱', src:'docs/music/song-33.mp3' },
+  { name:'だから僕は音楽を辞めた · ヨルシカ', src:'docs/music/song-34.mp3' },
+  { name:'いますぐ輪廻（立刻轮回）· 初音ミク', src:'docs/music/song-35.mp3' },
+  { name:'光のすみか · 安田レイ（《琉璃的宝石》OP）', src:'docs/music/song-36.mp3' },
+  { name:'Explore · 初音未来（原创）', src:'docs/music/song-37.mp3' },
+  { name:'強がって生きてるさ · 重音テト（原创）', src:'docs/music/song-38.mp3' },
+  { name:'雨滴之歌 · 《少女终末旅行》', src:'docs/music/song-39.mp3' },
+  { name:'与花逝去的我 · 诗岸（原创）', src:'docs/music/song-40.mp3' },
+  { name:'夏祭 · 重音テト（PV）', src:'docs/music/song-41.mp3' },
+  { name:'拼凑的断音 · 初音ミク（とあ）', src:'docs/music/song-42.mp3' },
+  { name:'下等马 · 洛天依', src:'docs/music/song-43.mp3' },
+  { name:'世末积雨云 · 洛天依', src:'docs/music/song-44.mp3' },
+  { name:'人是猫 · 洛天依（原创）', src:'docs/music/song-45.mp3' },
+  { name:'权御天下 · 洛天依（古风原创曲）', src:'docs/music/song-46.mp3' },
+  { name:'自由落体 · 诗岸（原创）', src:'docs/music/song-47.mp3' },
+  { name:'鳥の詩 · 《AIR》主题曲（Hi-Res）', src:'docs/music/song-48.mp3' },
+  { name:'どおでもいいや · 花隈千冬', src:'docs/music/song-49.mp3' },
+  { name:'彼女は旅に出る · 鎖那', src:'docs/music/song-50.mp3' },
+  { name:'白鸟过河滩 · 洛天依（原创）', src:'docs/music/song-51.mp3' },
+  { name:'勾指起誓 · 洛天依（原创）', src:'docs/music/song-52.mp3' },
+  { name:'达拉崩吧 · 洛天依 / 言和（原创）', src:'docs/music/song-53.mp3' },
+  { name:'私は雨（我是雨）· 稲葉曇 / 歌愛ユキ', src:'docs/music/song-54.mp3' },
+  { name:'only my railgun · fripSide（《某科学的超电磁炮》OP）', src:'docs/music/song-55.mp3' },
+  { name:'自由落体 · 可可维嘉（人声本家）', src:'docs/music/song-56.mp3' },
+  { name:'泛泛人类不会祈祷 · warma（人声本家）', src:'docs/music/song-57.mp3' },
+  { name:'ドゥーマー（末日论者）· 洛天依', src:'docs/music/song-58.mp3' },
+  { name:'《譬如我》可那些没有天赋的人呢？· 洛天依（原创初投稿）', src:'docs/music/song-59.mp3' }
 ];
 var BR_SITES = [
   { url:'www.xiaozhan.com', name:'船只悠悠的小站', cls:'site-home',
@@ -11627,28 +11668,43 @@ makeDraggable($('#tmgrWin'), $('#tmgrWin .titlebar'));
 
 var dm = { idx:0, loadedIdx:-1, playing:false, actx:null, analyser:null, srcNode:null, raf:null, data:null, zeroFrames:0 };
 var dmAudio = null;
-/* 循环模式: all=列表循环 / one=单曲循环 / seq=顺序播放(放完就停), 记忆到本地 */
+/* 播放模式: 这个键以前只管"循环", 现在管整个播放顺序。
+   all=列表循环 / one=单曲循环 / seq=顺序播放(放完就停) / mix=乱序播放(整张歌单打乱)
+   记忆到本地。四个档在桌面 / 窄屏老界面 / 手机壳上是同一个键 —— 窄屏那条音乐带
+   只有这么宽, 塞不下第二个键, 所以模式是循环着切的, 键上的字就是当前档位。 */
 var dmLoop = 'all';
+/* 洗牌袋跟循环模式是一对: 乱序播放时袋里装着还没放过的歌。
+   这两个变量必须早于 dmBagReset() 的第一次调用声明 —— var 虽然会提升,
+   但赋值语句照样按位置跑, 晚一步的 `var dmBag = []` 会把刚洗好的袋子清空。 */
+var dmBag = [];
+var dmErrStreak = 0;
 var DM_LOOP_META = {
-  all: { label:'循环', title:'循环模式: 列表循环(点击切到单曲循环)', full:'列表循环' },
-  one: { label:'单曲', title:'循环模式: 单曲循环(点击切到顺序播放)', full:'单曲循环' },
-  seq: { label:'顺序', title:'循环模式: 顺序播放(点击切回列表循环)', full:'顺序播放' }
+  all: { label:'循环', title:'播放模式: 列表循环(点一下切到单曲循环)', full:'列表循环' },
+  one: { label:'单曲', title:'播放模式: 单曲循环(点一下切到顺序播放)', full:'单曲循环' },
+  seq: { label:'顺序', title:'播放模式: 顺序播放, 放完一遍就停(点一下切到乱序播放)', full:'顺序播放' },
+  mix: { label:'乱序', title:'播放模式: 乱序播放, 整张歌单打乱, 一首不落地放完再来一轮(点一下切回列表循环)', full:'乱序播放' }
 };
 function dmApplyLoop(){
   var m = DM_LOOP_META[dmLoop];
-  $('#dmLoopBtn').textContent = m.label;
-  $('#dmLoopBtn').title = m.title;
+  var btn = $('#dmLoopBtn');
+  btn.textContent = m.label;
+  btn.title = m.title;
+  btn.setAttribute('aria-label', m.title);
+  /* 乱序档给键换个底色 —— 一眼看出现在不是在按顺序放 */
+  btn.classList.toggle('dm-mix', dmLoop === 'mix');
   try{ localStorage.setItem('dmLoop', dmLoop); }catch(e){}
 }
 $('#dmLoopBtn').addEventListener('click', function(){
-  dmLoop = dmLoop === 'all' ? 'one' : dmLoop === 'one' ? 'seq' : 'all';
+  dmLoop = dmLoop === 'all' ? 'one' : dmLoop === 'one' ? 'seq' : dmLoop === 'seq' ? 'mix' : 'all';
   dmApplyLoop();
-  toast('循环模式: ' + DM_LOOP_META[dmLoop].full + '。');
+  if(dmLoop === 'mix') dmBagReset();
+  toast('播放模式: ' + DM_LOOP_META[dmLoop].full + '。');
 });
 try{
   var dmLoopSaved = localStorage.getItem('dmLoop');
-  if(dmLoopSaved === 'one' || dmLoopSaved === 'seq') dmLoop = dmLoopSaved;
+  if(dmLoopSaved && DM_LOOP_META[dmLoopSaved]) dmLoop = dmLoopSaved;
 }catch(e){}
+if(dmLoop === 'mix') dmBagReset();
 dmApplyLoop();
 function dmAudioEl(){
   if(!dmAudio){
@@ -11673,16 +11729,60 @@ function dmAudioEl(){
        页面自己不知道, 按钮还挂着 ❚❚、频谱还在跑 —— 所以这两个事件必须听,
        一切以音频元素自己的 paused 为准。 */
     dmAudio.addEventListener('play', function(){
+      dmErrStreak = 0;   /* 真的响起来了, 失败计数清零 */
       if(!dm.playing){ dm.playing = true; dmRender(); dmVizStart(); }
     });
     dmAudio.addEventListener('pause', function(){
       if(dm.playing){ dm.playing = false; dmRender(); if(dm.raf){ cancelAnimationFrame(dm.raf); dm.raf = null; } }
     });
     dmAudio.addEventListener('error', function(){
-      if(dm.playing){ dmPause(); toast('这首歌加载失败了, 换一首试试。'); }
+      /* 这首歌加载不出来 —— 别停在这儿干瞪眼, 换一首继续。
+         连着坏了好几首就老实停下, 不然一首坏歌能把整首歌单堵死。 */
+      if(dmErrStreak >= 5){ dmPause(); toast('连着几首都没加载出来, 先歇一会儿。'); return; }
+      dmErrStreak++;
+      toast('这首歌加载失败了, 换一首。');
+      dmNext();
     });
   }
   return dmAudio;
+}
+/* ---------- 乱序播放: 洗牌袋 ----------
+   一张歌单随机放, 但别放两遍才轮到没放过的 —— 那叫随机, 不叫乱序。
+   这里用"洗牌袋": 把所有下标洗好放进袋里(袋里装的是这一轮还没放过的),
+   每次取一首; 袋子空了再重新洗一袋, 于是每一轮里每首歌都恰好出现一次,
+   而顺序是乱的。 */
+function dmBagReset(){
+  dmBag = [];
+  for(var i = 0; i < SONGS.length; i++) dmBag.push(i);
+  /* Fisher-Yates 洗牌 */
+  for(var j = dmBag.length - 1; j > 0; j--){
+    var k = Math.floor(Math.random() * (j + 1));
+    var t = dmBag[j]; dmBag[j] = dmBag[k]; dmBag[k] = t;
+  }
+  dmBagMarkPlayed(dm.idx);   /* 正在放的这首算已经用过 */
+}
+/* 这首已经放过(正在放、或者被手动点走), 从袋子里拿掉 */
+function dmBagMarkPlayed(i){
+  var at = dmBag.indexOf(i);
+  if(at >= 0) dmBag.splice(at, 1);
+}
+/* 乱序模式下要往哪一首走 */
+function dmPickNextIdx(){
+  if(dmLoop !== 'mix') return (dm.idx + 1) % SONGS.length;
+  if(!dmBag.length) dmBagReset();
+  if(!dmBag.length) return -1;
+  var n = dmBag.shift();
+  /* 兜底: 万一取到正在放的那首, 换下一个 */
+  if(n === dm.idx && dmBag.length) n = dmBag.shift();
+  return n;
+}
+/* 上一首走历史 —— 乱序模式下"上一首"不能靠下标减一, 那会跳到歌单里的隔壁,
+   听着像没换歌。所以记一条历史, 按了就退回刚才那首。 */
+var dmHist = [];
+function dmHistPush(i){
+  if(dmHist.length && dmHist[dmHist.length - 1] === i) return;
+  dmHist.push(i);
+  if(dmHist.length > 50) dmHist.shift();
 }
 function dmRender(){
   $('#dmCount').textContent = SONGS.length ? (dm.idx + 1) + '/' + SONGS.length : '0/0';
@@ -11704,6 +11804,7 @@ function dmRender(){
 }
 function dmPick(i){
   if(i === dm.idx && dm.playing){ dmPause(); return; }   /* 点正在放的 = 暂停 */
+  dmHistPush(dm.idx);
   dm.idx = i;
   if(dm.playing){ dm.playing = false; dmStart(); } else dmRender();
 }
@@ -11733,6 +11834,8 @@ function dmStart(){
   if(!SONGS.length){ toast('歌单空着, 船长还没进货。'); return; }
   var a = dmAudioEl();
   if(dm.loadedIdx !== dm.idx){ a.src = SONGS[dm.idx].src; dm.loadedIdx = dm.idx; }
+  /* 乱序模式: 这一首算"用过"了, 从袋子里拿掉, 免得这一轮里再放一遍 */
+  if(dmLoop === 'mix') dmBagMarkPlayed(dm.idx);
   a.play().then(function(){
     dm.playing = true; dmRender(); dmVizStart();
     if(typeof brMusicSync === 'function') brMusicSync();   /* 电视台/电台页跟着亮"播出中" */
@@ -11749,17 +11852,72 @@ function dmPause(){
 function dmToggle(){ if(dm.playing) dmPause(); else dmStart(); }
 function dmNext(){
   if(!SONGS.length) return;
-  dm.idx = (dm.idx + 1) % SONGS.length;
+  var n = dmPickNextIdx();
+  if(n < 0) return;
+  dmHistPush(dm.idx);
+  dm.idx = n;
+  /* 注意: 这里不能把 dmErrStreak 清零 —— 加载失败时也是走 dmNext,
+     清零了就永远攒不到"连着坏五首"那个上限, 一首坏歌能把整张歌单堵死。
+     真正的清零放在音频"真的响起来"那一刻(play 事件)。 */
   if(dm.playing){ dm.playing = false; dmStart(); } else dmRender();
 }
 function dmPrev(){
   if(!SONGS.length) return;
-  dm.idx = (dm.idx - 1 + SONGS.length) % SONGS.length;
+  /* 有历史就退回刚才那首; 没有(刚开站就按上一首)才退回歌单里的上一首 */
+  var n = -1;
+  if(dmHist.length){
+    n = dmHist.pop();
+    /* 历史里那首要是正好是当前的, 说明是同一首, 往前再退一个 */
+    if(n === dm.idx && dmHist.length) n = dmHist.pop();
+  }
+  if(n < 0) n = (dm.idx - 1 + SONGS.length) % SONGS.length;
+  dm.idx = n;
   if(dm.playing){ dm.playing = false; dmStart(); } else dmRender();
 }
 $('#dmPlay').addEventListener('click', dmToggle);
 $('#dmNext').addEventListener('click', dmNext);
 $('#dmPrev').addEventListener('click', dmPrev);
+/* ---------- 歌单铺开时, 左下角整摞面板不许顶出屏幕上沿 ----------
+ * 病根: 点开「歌单」, .dm-list 的 max-height 从 172px 变成 min(52vh,420px) ——
+ *   歌单长了一截, 甲板音乐那块面板跟着长高。可 #deckDock 是 fixed + bottom 定位,
+ *   底边钉在任务栏上沿, 高的那头就顶出屏幕上沿 —— 「甲板音乐 MUSIC」那一行
+ *   被切在屏幕外(留证截图里看得见: 面板头顶出 24px)。
+ * 修法: 歌单铺开时按「视口还剩多少高度」给歌单算一个上限,
+ *   别的块(频谱、进度、时长、控制键、船长状态、灵动岛)高度都是定的,
+ *   拿剩下的全给歌单 —— 歌单自己滚, 整摞永远不出界。
+ *   跟系统属性窗那轮(封顶 + 身子自己滚)是同一个手法。 */
+function dmDockFit(){
+  var dock = $('#deckDock');
+  var list = $('#deckMusic .dm-list');
+  if(!dock || !list) return;
+  if(!document.body.classList.contains('dm-list-open')){
+    /* 收起时歌单高度回到桌面档那一档(172px), 别留下手写的高度 */
+    list.style.maxHeight = '';
+    return;
+  }
+  var tb = $('#taskbar');
+  var tbH = tb ? tb.getBoundingClientRect().height : 0;
+  /* 整摞面板能占的高度 = 视口 - 任务栏 - 底下那点空 - 顶上留一点 */
+  var stackCap = Math.max(120, window.innerHeight - tbH - 16);
+  /* 量"歌单以外的东西有多高": 把歌单临时压成 0, 量整摞的高度 ——
+     这样块间距、面板 padding、块自己的 margin 全算进去了, 不用手算。 */
+  var saved = list.style.maxHeight;
+  list.style.maxHeight = '0px';
+  var others = dock.getBoundingClientRect().height;
+  list.style.maxHeight = saved;
+  /* 剩下的全给歌单 —— 歌单自己滚, 整摞永远不出界 */
+  var room = stackCap - others - 4;
+  /* 高度得是整行的整数倍, 不然底边会露半行(教训 126):
+     全站是 border-box, max-height 算的是含边框的盒子 ——
+     上下边框占 4px, 内容区正好 n × 行高。行高实测, 不写死。 */
+  var item = list.querySelector('.dm-item');
+  var rowH = item ? item.getBoundingClientRect().height : 28;
+  if(!rowH) rowH = 28;
+  var rows = Math.max(2, Math.floor((room - 4) / rowH));
+  list.style.maxHeight = (4 + rows * rowH) + 'px';
+}
+if(document.body.classList.contains('dm-list-open')) dmDockFit();
+window.addEventListener('resize', function(){ setTimeout(dmDockFit, 120); });
 /* 像素频谱: 有 analyser 就跳真舞, 分析不出来就自己哼(假柱子也是柱子) */
 var dmVizCv = $('#dmViz'), dmVizCtx = dmVizCv.getContext('2d');
 function dmHookAnalyser(){
@@ -11811,6 +11969,9 @@ function dmShuffleStart(){
   if(!SONGS.length) return;
   dm.idx = Math.floor(Math.random() * SONGS.length);
   dm.loadedIdx = -1;
+  dmHist = [];
+  /* 开站就是乱序模式的话, 袋子得重洗一遍 —— 免得这一轮里那首已经放过两次 */
+  if(dmLoop === 'mix') dmBagReset();
   dmRender();
   dmStart();
 }
@@ -16468,12 +16629,12 @@ var ENTRIES = [
     { d:'2026-12-11', h:'修那条滚动链的时候差点被自己的探针骗了: 它只记「哪个元素收到了事件」, 三处落点全都正常, 看着完全没问题——事件确实收到了, 可滚动被浏览器交给了祖先。断言得写成「盒子位移加整页位移」两个数。' },
     { d:'2026-12-11', h:'左下角那块灵动岛点开现在弹一扇课表窗: 那一天每一段都排出来, 时间、地点、事情、心情四样都在, 当前正在干的那一段高亮着, 顶上三个键能翻到前一天、后一天、回到今天。放寒暑假会换成假期那套作息, 调休补课的日子按平常作息排。' },
     { d:'2026-12-11', h:'主界面右上角那三个键终于不是摆设了: 以前点「— □ ✕」只会弹一句"我把它焊死了"。现在 □ 弹壁纸窗, 九张壁纸摆成九宫格, 点谁换谁, 底下还能拖面纱浓度; — 收起正文; ✕ 全屏只剩壁纸, 右上角留个把手能叫回来。' },
-    { d:'2026-12-12', h:'拾贰到拾伍那四本相册腾空了。它们起名就含糊, 「相册 · 拾贰」谁也不知道是什么, 现在四本留成空位, 一百二十九张照片搬进一个新的图库。' },
-    { d:'2026-12-12', h:'照片搬走的时候册名一个字没改——册名是留言讨论串的钥匙, 改了仓库里那些老留言就全散了。新名字只是给人看的, 钥匙得留着。' },
-    { d:'2026-12-12', h:'图库在图片搜索.EXE 里: 全站二百四十四张(二百三十八张照片加六张像素画)铺成一面墙, 上面一条筛选条, 十六个键按册子挑。墙上点哪张进灯箱, 留言、单张下载、左右翻页跟相册里一模一样。' },
-    { d:'2026-12-12', h:'墙上那二百多张小图是新配的一套, 一张两百像素, 共一点二兆。上次开壁纸窗一次拉了一点五兆的原图, 打开那扇窗就卡住——本地有缓存看不出来, 线上才现原形。这次先备小图。' },
-    { d:'2026-12-12', h:'翻相册那会儿发现一件怪事: 在图库里点过一张, 回到相册窗再点另一张, 说的还是刚才那张。册子串了。现在相册窗一被点, 就先把当前册子抢回来。' },
-    { d:'2026-12-12', h:'窄屏上十六个筛选键折成八行, 墙被挤没了。横着划本来就是设计, 不是溢出; 角标五个字还吃掉半格宽, 缩成前两个字挪回图上角。' }
+    { d:'2026-12-12', h:'拾贰到拾伍那四本相册腾空了。它们起名就含糊, 「相册 · 拾贰」谁也不知道是什么, 现在四本留成空位, 一百二十九张照片搬进一个新的图库。册名一个字没改——册名是留言讨论串的钥匙, 改了仓库里那些老留言就全散了。' },
+    { d:'2026-12-12', h:'图库在图片搜索.EXE 里: 全站二百四十四张(二百三十八张照片加六张像素画)铺成一面墙, 上面一条筛选条, 十六个键按册子挑。墙上那二百多张小图是新配的一套, 一张两百像素, 共一点二兆——上次开壁纸窗一次拉了一点五兆原图, 打开就卡住, 本地有缓存看不出来。' },
+    { d:'2026-12-12', h:'翻相册那会儿发现一件怪事: 在图库里点过一张, 回到相册窗再点另一张, 说的还是刚才那张。册子串了。现在相册窗一被点, 就先把当前册子抢回来。窄屏上十六个筛选键折成八行, 墙被挤没了——横着划本来就是设计。' },
+    { d:'2026-12-12', h:'甲板音乐又进货了: 二十七首变五十九首。船长甩过来四十几个文件, 十一个跟库里已有的重了, 还有一个 desktop.ini 根本不是歌, 剩下三十二首都搬进船舱——《譬如我》、《世末积雨云》、《白鸟过河滩》、《权御天下》、《鳥の詩》、《泛泛人类不会祈祷》。' },
+    { d:'2026-12-12', h:'播放器那个键以前只管循环, 现在管整个播放顺序: 循环、单曲、顺序、乱序四档。乱序不是每首都随机(那叫随机重播), 是整张歌单洗好放进一个袋子, 一轮里每首都恰好轮到一次, 袋子空了再洗一袋。' },
+    { d:'2026-12-12', h:'顺手补了三件小事: 乱序模式下按「上一首」会退回刚才那首(按编号减一听着像没换歌); 某首歌加载不出来就自动换下一首, 连着五首都坏才停下; 点开歌单以后左下角那摞面板会顶出屏幕, 现在按视口算高度, 只露整首不露半行。' }
   ];
 var entryIdx = ENTRIES.length - 1;
 (function(){
@@ -18640,6 +18801,9 @@ else boot();
       if(open) centerCurrent();
       /* 收起/展开都要把滚动位置掰回整行 —— 不然底边总露半行 */
       snapList();
+      /* 歌单铺开时左下角整摞面板会长高一截, 让它按视口重新算高度,
+         免得高的那头顶出屏幕上沿(页面里那个 dmDockFit 干的活)。 */
+      try{ if(typeof window.dmDockFit === 'function') window.dmDockFit(); }catch(e){}
     });
     return true;
   }
@@ -18826,7 +18990,7 @@ else boot();
   var SHORT_ROWS = [
     '<b>游戏厅</b>四台: 扫雷 / 2048 / 俄罗斯方块 / 贪吃蛇',
     '<b>魔方.EXE</b>: 二阶三阶四阶都能拧, 还会自己解',
-    '<b>十五本相册</b>开了十一本, 全部照片还另有一个图库, 还有真实比例的太阳系',
+    '<b>十五本相册</b>开了十一本, 还有真实比例的太阳系',
     '<b>日记</b> / <b>终端</b> / <b>小站浏览器</b> / <b>任务管理器</b>',
     '甲板音乐 <span id="wcSongN">…</span> 首常年在放, 夜里自动熄灯',
     '全站藏着 <b id="wcSecretN">?</b> 个秘密, 没有提示, 撞不明白翻 <b>help.chm</b>'
