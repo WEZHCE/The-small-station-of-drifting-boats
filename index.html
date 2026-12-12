@@ -1869,6 +1869,19 @@
   .cb-timer{font-family:Consolas,monospace; font-size:18px; color:#3f5c33; font-weight:bold; margin-left:auto; min-width:80px; text-align:right}
   .cb-mv{display:grid; grid-template-columns:repeat(6,1fr); gap:4px; margin-top:8px}
   .cb-mv button{padding:7px 2px; font-family:Consolas,monospace; font-size:12.5px; text-align:center}
+  /* 走法键: 键面写「上/前/右…」(角色) + 世界字母 + 那面的颜色小块。
+     角色跟着当前视角走 —— 魔方一转, 屏幕上的"前面"就不是 F 了,
+     键得跟着换, 不然拧的就不是船长眼前那面(教训 134)。 */
+  .cb-mv .cb-mvb{display:flex; flex-direction:column; align-items:center; gap:1px; line-height:1.15}
+  .cb-mv .cb-mvb-role{font-family:"SimHei","黑体",sans-serif; font-size:12px; color:#6d5f42}
+  .cb-mv .cb-mvb-let{font-family:Consolas,monospace; font-size:14px; font-weight:bold}
+  .cb-mv .cb-mvb-chip{display:block; width:16px; height:5px; border:1px solid #999; background:#ccc}
+  .cb-mv .cb-mvb.inner .cb-mvb-role{font-size:11px}
+  .cb-mv .cb-mvb.inner .cb-mvb-let{font-weight:normal; font-size:13px}
+  .cb-movemap{font-size:12px; color:#6b5f45; margin-top:6px; font-family:Consolas,monospace}
+  body.night .cb-mv .cb-mvb-role{color:#8d9cc0}
+  body.night .cb-mv .cb-mvb-chip{border-color:#55618a}
+  body.night .cb-movemap{color:#7d8cab}
   .cb-best{font-size:12px; color:#8a7d5f; margin-top:8px}
   .cb-best b{color:#3f5c33; font-family:Consolas,monospace}
   .cb-spd{display:flex; align-items:center; gap:3px; margin-left:auto}
@@ -4512,6 +4525,13 @@ body.night #ttWin.stick-mode .tt-drop:active{border-color:#101828 #3a4763 #3a476
   body.phone-app #phoneView #cubeWin .cb-mv button{
     min-height:40px; padding:6px 2px; font-size:14px;
   }
+  /* 走法键现在是「角色字 + 世界字母 + 色块」三层, 角色字和色块别太小 */
+  body.phone-app #phoneView #cubeWin .cb-mvb .cb-mvb-role{font-size:13px}
+  body.phone-app #phoneView #cubeWin .cb-mvb .cb-mvb-let{font-size:15px}
+  body.phone-app #phoneView #cubeWin .cb-mvb .cb-mvb-chip{width:18px; height:6px}
+  body.phone-app #phoneView #cubeWin .cb-mvb.inner .cb-mvb-role{font-size:12px}
+  body.phone-app #phoneView #cubeWin .cb-mvb.inner .cb-mvb-let{font-size:13.5px}
+  body.phone-app #phoneView #cubeWin .cb-movemap{font-size:13px}
   body.phone-app #phoneView #cubeWin .cb-row button{min-height:40px}
   body.phone-app #phoneView #cubeWin .cb-hint{font-size:13px; line-height:1.7}
   body.phone-app #phoneView #cubeWin .cb-hist{max-height:54px; font-size:13px}
@@ -6088,6 +6108,7 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
       <button id="cbStep">⏭</button>
     </div>
     <div class="cb-mv" id="cbMoves"></div>
+    <div class="cb-movemap" id="cbMoveMap"></div>
     <div class="cb-best" id="cbBest"></div>
     <div class="cb-status" id="cbStatus"></div>
     <div class="cb-hist" id="cbHist"></div>
@@ -14895,6 +14916,8 @@ function cbDraw() {
   if (!cv || !CBS.cu) return;
   var ctx = cv.getContext('2d');
   if (!ctx) return;
+  /* 视角变了就把键上的字母换掉 —— 键要跟着"你现在看的方向"走 */
+  cbRefreshMoves();
   ctx.setTransform(CBS.dpr, 0, 0, CBS.dpr, 0, 0);
   var anims = [];
   if (CBS.anim) {
@@ -15165,6 +15188,7 @@ function cbSetN(n) {
   cbTouch.pending.length = 0;
   cbSyncPlayBtn();
   cbNewCube();
+  CB_MOVE_SIG = '';        /* 阶数变了, 键要重建 */
   cbBuildMoves();
   cbBestShow();
   var b2 = cbEl('cbB2'), b3 = cbEl('cbB3'), b4 = cbEl('cbB4');
@@ -15175,28 +15199,157 @@ function cbSetN(n) {
 }
 
 /* ---------- 走法按钮 ---------- */
+/* 键上的字母跟着**当前视角**走。
+ * 船长说「不能以朝向为正面进行对应操作」—— 他把魔方一转, 屏幕上的"前面"就不是 F 了,
+ * 键却还写着 F, 拧的就不是他眼前那面。跟标准记号(U/D/L/R/F/B 是死记号)是两回事:
+ * 这里要的是「你眼前这一面」。
+ *
+ * 办法: 从相机算出这一刻哪一面扮演"上/下/左/右/前/后", 键拧的就是那一面;
+ *       键上同时标出它此刻对应的世界字母(大写=外层, 小写=里层, 跟记号一个规矩),
+ *       旁边再给一块那面的颜色, 一眼看得懂。
+ * 顺带: 四阶的里层(r/u/l/d/f/b)是"跟某一面平行的那一层", 所以里层也跟着角色走。
+ * 认角色时两条规矩:
+ *   - "上" = 法线朝屏幕上方最多的那一面(唯一, 不会飘)
+ *   - "前" = 看得见的那两面里**屏幕上更靠左**的一面, "右" = 更靠右的一面
+ *     (等轴测角度下 F 和 R 一样正对相机, 只能靠左右分; 这跟画法一致: F 在左, R 在右)
+ */
+var CB_ROLES = ['U', 'D', 'L', 'R', 'F', 'B'];
+var CB_ROLE_CN = { U: '上', D: '下', L: '左', R: '右', F: '前', B: '后' };
+
+function cbFaceNormal(f) {
+  var fd = FACEDEF[f], n = [0, 0, 0];
+  n[fd[0]] = fd[1];
+  return n;
+}
+/* 相对的那一面(U↔D, L↔R, F↔B) */
+function cbOppFace(f) {
+  var fd = FACEDEF[f];
+  for (var i = 0; i < FACES.length; i++) {
+    var fd2 = FACEDEF[FACES[i]];
+    if (fd2[0] === fd[0] && fd2[1] === -fd[1]) return FACES[i];
+  }
+  return f;
+}
+/* 当前视角下, 六个角色各由哪一面扮演
+ *
+ * 认角色的两条规矩:
+ *   - "上" = **看得见的**那几面里, 法线朝屏幕上方最多的那一面。
+ *     **必须只看得见的**: 背对着相机的那一面(B)它的法线在屏幕上也朝上
+ *     (投影出来的方向不等于它露不露脸), 一不小心就会把"上"认成背面的那一面。
+ *   - "前" = 看得见的那两面里屏幕上**更靠左**的一面, "右" = 更靠右的一面。
+ *     (等轴测角度下 F 和 R 一样正对相机, 只能靠左右分; 这跟画法一致: F 在左, R 在右。)
+ * 剩下两个角色取对面: 左=右的反面, 后=前的反面。 */
+function cbViewRoles() {
+  var cam = cbCam(CBS.yaw, CBS.pitch);
+  var info = [];
+  for (var i = 0; i < FACES.length; i++) {
+    var f = FACES[i], n = cbFaceNormal(f);
+    info.push({
+      face: f,
+      s: n[0] * cam.rt[0] + n[1] * cam.rt[1] + n[2] * cam.rt[2],   /* 屏幕上朝右多少 */
+      u: n[0] * cam.up[0] + n[1] * cam.up[1] + n[2] * cam.up[2],   /* 屏幕上朝上多少 */
+      d: n[0] * cam.vd[0] + n[1] * cam.vd[1] + n[2] * cam.vd[2]    /* 朝向相机多少 */
+    });
+  }
+  /* 只在看得见的面里挑角色 —— 看不见的面不占"上/前/右" */
+  var vis = info.filter(function (x) { return x.d > 0.001; });
+  if (!vis.length) vis = info.slice();
+  var sides = vis.slice();
+  /* "上": 看得见的面里朝屏幕上方最多的那个 */
+  var up = sides.slice().sort(function (a, b) { return b.u - a.u; })[0].face;
+  var down = cbOppFace(up);
+  sides = sides.filter(function (x) { return x.face !== up && x.face !== down; });
+  var front, right;
+  if (sides.length >= 2) {
+    /* 屏幕上更靠左(s 小)的是"前", 更靠右的是"右" */
+    var srt = sides.slice().sort(function (a, b) { return a.s - b.s; });
+    front = srt[0].face;
+    right = srt[srt.length - 1].face;
+  } else if (sides.length === 1) {
+    /* 正对着一个面看: 那面是"前", "右"取剩下几面里最朝右的 */
+    front = sides[0].face;
+    var rest = info.filter(function (x) { return x.face !== up && x.face !== down && x.face !== front; });
+    rest.sort(function (a, b) { return b.s - a.s; });
+    right = rest[0].face;
+  } else {
+    /* 只看得见顶面(低头/抬头看): 剩下的挑最朝相机的, "右"取最朝右的 */
+    var rest2 = info.filter(function (x) { return x.face !== up && x.face !== down; });
+    rest2.sort(function (a, b) { return (b.d - a.d) || (a.s - b.s); });
+    front = rest2[0].face;
+    var rest3 = info.filter(function (x) { return x.face !== up && x.face !== down && x.face !== front; });
+    rest3.sort(function (a, b) { return b.s - a.s; });
+    right = rest3[0].face;
+  }
+  return { U: up, D: down, F: front, B: cbOppFace(front), R: right, L: cbOppFace(right) };
+}
+/* 一个键: 角色字 + 世界字母 + 颜色小块 */
+function cbMoveBtnHtml(role, prime, inner) {
+  return '<button type="button" class="cb-mvb' + (inner ? ' inner' : '') + '"' +
+    ' data-role="' + role + '" data-prime="' + (prime ? 1 : 0) + '" data-inner="' + (inner ? 1 : 0) + '"' +
+    ' title="' + CB_ROLE_CN[role] + '那一层">' +
+    '<span class="cb-mvb-role">' + CB_ROLE_CN[role] + '</span>' +
+    '<span class="cb-mvb-let">?</span>' +
+    '<i class="cb-mvb-chip"></i></button>';
+}
 function cbBuildMoves() {
   var box = cbEl('cbMoves');
   if (!box) return;
-  var faces = CBS.n === 4 ? ['U', 'D', 'L', 'R', 'F', 'B', 'u', 'd', 'l', 'r', 'f', 'b']
-                         : ['U', 'D', 'L', 'R', 'F', 'B'];
   var html = '';
-  for (var i = 0; i < faces.length; i++) {
-    var f = faces[i];
-    /* data-mv 里必须是 ASCII 单引号(39), 不能写 &prime; ——
-       那是 U+2032, 记号解析器的正则只认 ASCII, 会静默返回空动画层。 */
-    var pv = f + "'";
-    html += '<button type="button" data-mv="' + f + '">' + f + '</button>';
-    html += '<button type="button" data-mv="' + pv + '">' + f + '&prime;</button>';
+  for (var i = 0; i < CB_ROLES.length; i++) {
+    html += cbMoveBtnHtml(CB_ROLES[i], 0, 0);
+    html += cbMoveBtnHtml(CB_ROLES[i], 1, 0);
+  }
+  if (CBS.n === 4) {
+    for (var j = 0; j < CB_ROLES.length; j++) {
+      html += cbMoveBtnHtml(CB_ROLES[j], 0, 1);
+      html += cbMoveBtnHtml(CB_ROLES[j], 1, 1);
+    }
   }
   box.innerHTML = html;
   var btns = box.querySelectorAll('button');
   for (var k = 0; k < btns.length; k++) {
     btns[k].addEventListener('click', function () {
-      var mv = this.getAttribute('data-mv');
-      cbTurn(mv);
+      var role = this.getAttribute('data-role');
+      var prime = this.getAttribute('data-prime') === '1';
+      var inner = this.getAttribute('data-inner') === '1';
+      var map = cbViewRoles();
+      var f = map[role];
+      if (!f) return;
+      /* 里层: 跟那一面平行的内层, 记号就是那个面的小写 */
+      var tok = inner ? f.toLowerCase() : f;
+      cbTurn(tok + (prime ? "'" : ''));
+      cbSay('拧了 ' + tok + (prime ? "'" : '') + ' 面。');
     });
   }
+  cbRefreshMoves();
+}
+/* 视角变了, 键上的字母和颜色小块跟着换。
+ * 只在真的变了的时候才动 DOM —— 拖动视角时每帧都调, 不比对就是白忙。 */
+var CB_MOVE_SIG = '';
+function cbRefreshMoves() {
+  var map = cbViewRoles();
+  var sig = map.U + map.D + map.L + map.R + map.F + map.B;
+  if (sig === CB_MOVE_SIG) return false;
+  CB_MOVE_SIG = sig;
+  var box = cbEl('cbMoves');
+  if (box) {
+    var btns = box.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      var role = btns[i].getAttribute('data-role');
+      var inner = btns[i].getAttribute('data-inner') === '1';
+      var prime = btns[i].getAttribute('data-prime') === '1';
+      var f = map[role] || role;
+      var letter = inner ? f.toLowerCase() : f;
+      var chip = btns[i].querySelector('.cb-mvb-chip');
+      if (chip) chip.style.background = (document.body.classList.contains('night') ? CB_FCOLOR_NIGHT : CB_FCOLOR)[FCOLOR[f]] || '#cccccc';
+      var lt = btns[i].querySelector('.cb-mvb-let');
+      if (lt) lt.textContent = letter + (prime ? '′' : '');
+      btns[i].title = CB_ROLE_CN[role] + '那一层(现在这一面是 ' + letter + ')';
+    }
+  }
+  var el = cbEl('cbMoveMap');
+  if (el) el.textContent = '按现在看的方向: 上=' + map.U + ' · 前=' + map.F + ' · 右=' + map.R;
+  return true;
 }
 
 /* ---------- 手势: 拖动转视角 / 轻点拧一层 ---------- */
