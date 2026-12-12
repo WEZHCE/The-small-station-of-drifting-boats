@@ -1570,6 +1570,49 @@
     font-size:11.5px; color:#4a4335; line-height:1.5; margin-top:3px}
   .is-item mark{background:#f2d97c; color:#4a3d1e; padding:0 1px}
   .is-empty{color:#8a7d5f; font-size:12.5px; padding:12px 4px}
+  /* ---------- 图库模式的样式: 全站照片铺成一面墙 ---------- */
+  .is-modes{display:flex; gap:2px; margin:0 0 8px}
+  .is-mode{background:#c9c9c9; border:2px solid; border-color:#fff #6f6f6f #6f6f6f #fff;
+    padding:4px 16px; font-family:"SimHei","黑体",sans-serif; font-size:13px; cursor:pointer; color:#222}
+  .is-mode:active{border-color:#6f6f6f #fff #fff #6f6f6f}
+  .is-mode.on{background:#f2d97c; font-weight:bold; border-color:#6f6f6f #fff #fff #6f6f6f}
+  .is-libbar{display:none; flex-wrap:wrap; gap:5px; margin:0 0 8px}
+  .is-body.lib .is-libbar{display:flex}
+  /* 图库档: 窗口撑宽, 墙上多摆一列; 热标签那两行让位给墙 */
+  #imgSearchWin.lib{width:min(760px,94vw)}
+  #imgSearchWin.lib .is-tags{display:none}
+  #imgSearchWin.lib .is-lib{grid-template-columns:repeat(5,1fr)}
+  .is-src{background:#ece5d0; border:1px solid #b3a88c; padding:2px 9px; font-size:12px; color:#5c5340; cursor:pointer; font-family:inherit}
+  .is-src:hover{background:#f2d97c; border-color:#8a7d5f}
+  .is-src.on{background:#3f5c33; border-color:#2e4526; color:#f2ecd9}
+  .is-lib{grid-column:1 / -1; display:grid; grid-template-columns:repeat(4,1fr); gap:6px}
+  .is-libcell{position:relative; padding:0; border:1px solid #d5ccb4; background:#ddd3ba; cursor:pointer; overflow:hidden}
+  .is-libcell:hover{outline:2px solid #7c9c66; outline-offset:-2px}
+  .is-libcell img{display:block; width:100%; height:74px; object-fit:cover; background:#ddd3ba}
+  .is-libcell canvas{display:block; width:100%; height:74px; object-fit:contain; image-rendering:pixelated; background:#ddd3ba}
+  /* 图 + 下面一条(角标 + 标题): 角标不压在图上, 窄屏上也看得清 */
+  .is-libcell .is-libtxt{display:flex; align-items:center; gap:4px; padding:2px 4px;
+    background:#f2ecdd; border-top:1px solid #d5ccb4; min-width:0}
+  .is-libcell b{flex:1; min-width:0; font-size:11px; line-height:1.3;
+    font-family:"KaiTi","楷体",serif; color:#3f5c33; text-align:left; font-weight:normal;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .is-libcell i{flex:none; font-style:normal; font-size:10px; line-height:1.3;
+    color:#6d5f42; white-space:nowrap}
+  body.night .is-libcell .is-libtxt{background:#1e2a45; border-top-color:#2c3854}
+  body.night .is-libcell b{color:#8fbf8f}
+  body.night .is-libcell i{color:#9fb0cd}
+  .is-libnote{grid-column:1 / -1; font-size:11.5px; color:#8a7d5f; padding:2px 2px 0}
+  body.night .is-mode{background:#243050; border-color:#3a4763 #101828 #101828 #3a4763; color:#c8cfdd}
+  body.night .is-mode:active{border-color:#101828 #3a4763 #3a4763 #101828}
+  body.night .is-mode.on{background:#3d4f7d; color:#fff}
+  body.night .is-src{background:#1e2a45; border-color:#2c3854; color:#9fb0cd}
+  body.night .is-src:hover{background:#3d4f7d; color:#fff}
+  body.night .is-src.on{background:#2c3854; border-color:#3a4763; color:#c8cfdd}
+  body.night .is-libcell{border-color:#2c3854; background:#101828}
+  body.night .is-libcell:hover{outline-color:#4a7ab0}
+  body.night .is-libcell img{background:#101828}
+  body.night .is-libcell canvas{background:#101828}
+  body.night .is-libnote{color:#7d8cab}
   body.night #imgSearchWin{background:#1a2338; border-color:#3a4763}
   body.night .is-row input{background:#101828; color:#c8cfdd; border-color:#3a4763 #101828 #101828 #3a4763}
   body.night .is-row button{background:#243050; border-color:#3a4763 #101828 #101828 #3a4763; color:#c8cfdd}
@@ -1585,6 +1628,23 @@
   body.night .is-item .is-cap{color:#c8cfdd}
   body.night .is-item mark{background:#3d4f7d; color:#fff}
   body.night .is-empty{color:#7d8cab}
+  /* 图库: 窄屏上四列太挤, 改成三列, 图矮一点 */
+  @media (max-width:760px){
+    .is-lib, #imgSearchWin.lib .is-lib{grid-template-columns:repeat(3,1fr); gap:5px}
+    .is-libcell img{height:72px}
+    .is-mode{padding:4px 12px; font-size:12.5px}
+    .is-src{font-size:12px; padding:2px 8px}
+    /* 筛选条横着划: 十六个键折成八行会把墙挤没 —— 横着划是设计, 不是溢出(教训 71) */
+    .is-libbar{flex-wrap:nowrap; overflow-x:auto; padding-bottom:4px;
+      scrollbar-width:thin; -webkit-overflow-scrolling:touch}
+    .is-libbar .is-src{flex:none}
+    /* 窄屏: 角标回到图上的左上角(半透明小块), 标题独占下面一行 */
+    .is-libcell .is-libtxt{padding:2px 4px 3px}
+    .is-libcell b{width:100%; font-size:12px}
+    .is-libcell i{position:absolute; top:0; left:0; font-size:11px; padding:1px 4px;
+      background:rgba(20,17,11,.62); color:#f2ecd9; border-radius:0}
+    body.night .is-libcell i{background:rgba(6,10,20,.72); color:#c8cfdd}
+  }
 
   /* ---------- 成绩监控.EXE: 加密成绩档案 ---------- */
   #gradeWin{position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:260; width:min(660px,94vw);
@@ -3815,6 +3875,37 @@ body.night #ttWin.stick-mode .tt-drop:active{border-color:#101828 #3a4763 #3a476
   }
   body.night #imgSearchWin .is-tag{border-color:#2c3854}
 
+  /* ---------- 图库档(2026-12-12): 模式键 / 筛选键 / 墙上格子 ---------- */
+  /* 判据 1(触摸目标): 模式键 53x27 -> >= 40x40 */
+  :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #imgSearchWin .is-mode{
+    min-width:44px;
+    min-height:40px;
+    padding:4px 14px;
+    font-size:13px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  /* 判据 1(触摸目标): 筛选键 96x20 -> >= 40x40 */
+  :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #imgSearchWin .is-src{
+    min-width:40px;
+    min-height:40px;
+    padding:4px 10px;
+    font-size:13px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  /* 判据 2(字号): 格子标题 11px -> 12.5px, 角标 10px -> 11.5px */
+  :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #imgSearchWin .is-libcell b{
+    font-size:12.5px;
+    line-height:1.3;
+  }
+  :is(body:not(.phone-shell), body.phone-shell, body.phone-app) #imgSearchWin .is-libcell i{
+    font-size:12px;
+    line-height:1.3;
+  }
+
   /* ======================================================================
    * 五、成绩监控(加密档案)
    * ====================================================================== */
@@ -4476,6 +4567,9 @@ body.night #ttWin.stick-mode .tt-drop:active{border-color:#101828 #3a4763 #3a476
   body.phone-app #phoneView #imgSearchWin .is-results{
     flex:1 1 auto; min-height:0; overflow-y:auto !important;
   }
+  /* 图库档(2026-12-12): 模式键和筛选条都要钉住, 别把墙挤没了 */
+  body.phone-app #phoneView #imgSearchWin .is-modes{flex:none}
+  body.phone-app #phoneView #imgSearchWin .is-libbar{flex:none}
 
   /* ---------- 游戏厅: 四个机器入口 + 底下一行 ---------- */
   body.phone-app #phoneView > #gameWin > .gm-body{
@@ -5472,7 +5566,7 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
   <button id="tbPaint" type="button" title="画板.EXE — 一格一格画"><span class="tb-badge">画</span></button>
   <button id="tbSolar" type="button" title="太阳系.EXE — 真实比例"><span class="tb-badge">阳</span></button>
   <button id="tbCount" type="button" title="倒数日.EXE — 数着日子等什么"><span class="tb-badge">倒</span></button>
-  <button id="tbImg" type="button" title="图片搜索.EXE — 按内容和标签找图"><span class="tb-badge">搜</span></button>
+  <button id="tbImg" type="button" title="图片搜索.EXE — 按内容和标签找图, 另有全站图库"><span class="tb-badge">搜</span></button>
   <button id="tbGrade" type="button" title="成绩监控.EXE — 加密成绩档案"><span class="tb-badge">绩</span></button>
   <button id="tbCube" type="button" title="魔方.EXE — 二阶/三阶/四阶 建模还原"><span class="tb-badge">魔</span></button>
   <button id="tbTmgr" type="button" title="任务管理器.EXE — 640K 都在谁手里"><span class="tb-badge">任</span></button>
@@ -5523,7 +5617,8 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
       <li>左下角三块小面板: <b>甲板音乐</b>(<span id="hcSongN">…</span>首已上架——VOCALOID 加英文歌和动漫主题曲, 像素频谱跟着唱) + <b>船长状态</b>(课表+学生假期双驱动的状态灯, 法定节假日自动切放假模式, 地点/事情/心情实时更新) + <b>灵动岛</b>(实时报你此刻在干嘛, 顺便记你上船几分钟)</li>
       <li>站名 / 副标题 / 运行天数 / 各板块标题 / 便利贴 / 页脚时钟 — 挨个点过去, 全都有回应</li>
       <li>开始菜单里有<b>每日签到</b>: +5 海里, 连签 7 天翻倍; 游客信息里能领<b>像素船票</b>(可下载), 还有<b>秘密清单</b> — 全站藏着 18 个秘密, 撞到一个记一个</li>
-      <li>相册: 十五本板块相册(已开张十一本, 其余虚位以待), 点封面选中, 双击封面或点「翻开相册」在独立窗口里看全部图片; 图片点开放大, <b>← →</b> 切换, <b>Esc</b> 关闭; 大图左上角可<b>单张下载</b>, 相册窗口里能<b>整本打包带走</b>; 每张照片都能单独留言——点大图下面的「💬 这张的留言」就开一条属于它的讨论串, 登录 GitHub 就能写, 换照片会自动收起</li>
+      <li>相册: 十五本板块相册(已开张十一本, 其余四本空着), 点封面选中, 双击封面或点「翻开相册」在独立窗口里看全部图片; 图片点开放大, <b>← →</b> 切换, <b>Esc</b> 关闭; 大图左上角可<b>单张下载</b>, 相册窗口里能<b>整本打包带走</b>; 每张照片都能单独留言——点大图下面的「💬 这张的留言」就开一条属于它的讨论串, 登录 GitHub 就能写, 换照片会自动收起</li>
+      <li>图库: 任务栏的「图片搜索.EXE」有两档——<b>找图</b>按关键词和标签翻, <b>图库</b>把全站二百四十四张(照片 + 像素画)铺成一面墙, 上面一条筛选条能按册子挑; 墙上点哪张, 那张就进大灯箱, 留言和下载跟相册里的一样</li>
       <li>右下角小船: 点一下 +1 海里 — <b>10</b> 红帆 · <b>30</b> 海鸥 · <b>60</b> 金帆 · <b>100</b> 夜灯</li>
     </ul>
 
@@ -5855,13 +5950,18 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
   <div class="titlebar"><span class="tb-title">图片搜索.EXE — 按内容和标签找图</span>
     <button class="tb-btn" id="imgSearchClose" title="关闭">✕</button>
   </div>
-  <div class="is-body">
+  <div class="is-body" id="isBody">
+    <div class="is-modes">
+      <button class="is-mode on" id="isModeFind" type="button">找图</button>
+      <button class="is-mode" id="isModeLib" type="button">图库</button>
+    </div>
     <div class="is-row">
-      <input id="isInput" placeholder="输入关键词: 猫 / 操场 / 云 / 毕业 …" autocomplete="off" spellcheck="false">
+      <input id="isInput" placeholder="输入关键词: 猫 / 操场 / 云 / 毕业 … (切到「图库」能看全部照片)" autocomplete="off" spellcheck="false">
       <button id="isGo" type="button">搜一下</button>
     </div>
     <div class="is-tags" id="isTags"></div>
     <div class="is-hint" id="isHint"></div>
+    <div class="is-libbar" id="isLibBar"></div>
     <div class="is-results" id="isResults"></div>
   </div>
 </div>
@@ -7006,7 +7106,7 @@ var PHOTOS = [
   { s:'whale',      title:'鲸鱼',   cap:'喷潮的水柱是鲸鱼的问好, 肚皮比海面还亮。' },
   { s:'lighthouse', title:'灯塔',   cap:'光束扫过去, 夜里的船就知道岸在哪。' }
 ];
-/* ================= 相册: 十五本——十一本开馆, 四本虚位以待 ================= */
+/* ================= 相册: 十五本——十一本开馆, 四本空位(照片搬去图库了) ================= */
 var ALBUMS = [
   { name:'像素画集', desc:'一格一格画出来的六个小家伙。', kind:'sprite' },
   { name:'捣鼓token', desc:'AI 船员的燃料账本——配置、额度、账单, 和一些吓人的数字。', kw:'AI 模型 账单 代码 DeepSeek 用量 API 请求 消费 Harness 额度', kind:'img',
@@ -7158,7 +7258,16 @@ var ALBUMS = [
       { img:'docs/small/s-7.jpg', th:'docs/small/th/s-7.jpg', title:'笔与羽毛', cap:'黑笔、羽毛和演算纸凑在一起，都是桌面上顺手拿到的东西。' },
       { img:'docs/small/s-8.jpg', th:'docs/small/th/s-8.jpg', title:'纸模与小摆件', cap:'纸模型、笔和小摆件铺在桌上，手工课延长到了课间以后。' }
     ] },
-  { name:'相册 · 拾贰', desc:'操场、走廊、晚霞和空教室——一百多天里的校园，没有一张拍到人。', kw:'校园 操场 教室 宿舍 晚霞 跑道 空教室', kind:'img',
+  { name:'相册 · 拾贰', desc:'照片搬去图库了, 这本先空着。' },
+  { name:'相册 · 拾叁', desc:'照片搬去图库了, 这本先空着。' },
+  { name:'相册 · 拾肆', desc:'照片搬去图库了, 这本先空着。' },
+  { name:'相册 · 拾伍', desc:'照片搬去图库了, 这本先空着。' }
+];
+
+/* ---------- 图库的数据源: 四本空出来的相册, 129 张照片搬到这里 ---------- */
+/* book 字段是旧相册名 —— 每张照片的留言讨论串靠它当钥匙, 名字不能乱改(否则老留言会串到别的照片上) */
+var PICK_LIB = [
+  { name:'校园与操场', book:'相册 · 拾贰', kw:'校园 操场 教室 宿舍 晚霞 跑道 空教室 雾 雪 雨 旗杆 走廊 蓝墙 楼道 晚自习',
     photos:[
       { img:'docs/pick12/p12-01.jpg', th:'docs/pick12/th/p12-01.jpg', title:'水边的桥', cap:'太阳压在水面正上方，亮得人睁不开眼。旁边一道长长的桥架横过去，栏杆一段一段排着。' },
       { img:'docs/pick12/p12-02.jpg', th:'docs/pick12/th/p12-02.jpg', title:'湖边的石栏', cap:'湖边有个石栏围起来的平台，空荡荡地伸进水里。栏杆上挂着红布条，风把它们吹得有点乱。' },
@@ -7226,7 +7335,7 @@ var ALBUMS = [
       { img:'docs/pick12/p12-64.jpg', th:'docs/pick12/th/p12-64.jpg', title:'看台的楼梯', cap:'体育馆看台的楼梯一层层往上，钢结构在顶上一格一格排开，栏杆白得发亮。整座看台今天一个观众都没有。' },
       { img:'docs/pick12/p12-65.jpg', th:'docs/pick12/th/p12-65.jpg', title:'雨里的操场', cap:'雨后的操场红得发亮，篮球架一个一个泡在水里，整片天是灰的。下午十二点四十五分。' }
     ] },
-  { name:'相册 · 拾叁', desc:'书堆、试卷、折纸和一只小黄鸭——桌面视角的收藏。', kw:'书桌 试卷 笔记 折纸 玩偶 纸张', kind:'img',
+  { name:'桌面与笔记', book:'相册 · 拾叁', kw:'书桌 试卷 笔记 折纸 玩偶 纸张 魔方 相机 名单 黑板 宿舍 文具 插座 书架 卷子',
     photos:[
       { img:'docs/pick13/p13-01.jpg', th:'docs/pick13/th/p13-01.jpg', title:'书堆与小黄鸭', cap:'书、卷子、还有那只小黄鸭堆在架子上，床铺空着。宿舍最乱也最像家的一角。' },
       { img:'docs/pick13/p13-02.jpg', th:'docs/pick13/th/p13-02.jpg', title:'门口的小桌', cap:'宿舍门里一张小桌，塑料袋和绿壶挤在一起，旁边是张蓝色小凳。屋里没开灯，窗光在地上投出一块亮斑。' },
@@ -7275,7 +7384,7 @@ var ALBUMS = [
       { img:'docs/pick13/p13-45.jpg', th:'docs/pick13/th/p13-45.jpg', title:'插头和排插', cap:'排插上插着一个插头，旁边搭着一根松掉的线，线头套着黄色护套。十月三号晚上，顺手拍的。' },
       { img:'docs/pick13/p13-46.jpg', th:'docs/pick13/th/p13-46.jpg', title:'同一块黑板', cap:'同一块黑板，隔了四十九分钟又拍一张。粉笔的反光更亮一点，字一个字没变。' }
     ] },
-  { name:'相册 · 拾肆', desc:'托盘、面条、豆浆油条——一个人的食堂也要好好吃饭。', kw:'食堂 饭 托盘 面条 豆浆 油条', kind:'img',
+  { name:'食堂与餐桌', book:'相册 · 拾肆', kw:'食堂 饭 托盘 面条 豆浆 油条 实验室 电子秤 米饭 汤 盖饭 青菜 早饭',
     photos:[
       { img:'docs/pick14/p14-01.jpg', th:'docs/pick14/th/p14-01.jpg', title:'一碗清汤面', cap:'不锈钢碗里一碗清汤面，青菜化在汤里，筷子搭在碗沿上。汤很清，是食堂里最老实的那碗。' },
       { img:'docs/pick14/p14-02.jpg', th:'docs/pick14/th/p14-02.jpg', title:'红烧肉盖饭', cap:'红烧肉盖饭，酱色亮得发红，米饭上浇了满满一勺。十一月十三的中午，饭盒还是热的。' },
@@ -7287,7 +7396,7 @@ var ALBUMS = [
       { img:'docs/pick14/p14-08.jpg', th:'docs/pick14/th/p14-08.jpg', title:'电子秤', cap:'电子秤的显示屏亮着，黄色按钮在角落，侧面一个红色开关。称东西之前，它一直这么安静。' },
       { img:'docs/pick14/p14-09.jpg', th:'docs/pick14/th/p14-09.jpg', title:'米饭和青菜', cap:'一碗米饭，一碗带点绿的汤菜，筷子架在中间。九月二十四，中午十二点二十一。' }
     ] },
-  { name:'相册 · 拾伍', desc:'天光、远路和雨后的城市——出校门以后的世界。', kw:'天空 日落 公路 雨 城市 远路', kind:'img',
+  { name:'天光与远路', book:'相册 · 拾伍', kw:'天空 日落 公路 雨 城市 远路 晚霞 车流 桥 马路 雾 路灯 斑马线',
     photos:[
       { img:'docs/pick15/p15-01.jpg', th:'docs/pick15/th/p15-01.jpg', title:'傍晚的空路', cap:'傍晚的马路空得能听见风，路灯刚亮，路边一排树黑着。十月十号。' },
       { img:'docs/pick15/p15-02.jpg', th:'docs/pick15/th/p15-02.jpg', title:'斑马线', cap:'斑马线在暮色里一格一格排开，路灯刚亮那会儿还没人走。十月十号傍晚。' },
@@ -7301,6 +7410,8 @@ var ALBUMS = [
     ] }
 ];
 var albumSel = 0, curPhotos = PHOTOS;
+/* 当前灯箱在看哪本册子 —— 照片的留言讨论串靠它当钥匙, 名字不能乱改(改了老留言会串味) */
+var curBook = '像素画集';
 var lastCoverClick = { i: -1, t: 0 };   /* 双击判定: 单击会重建封面节点, 原生 dblclick 靠不住 */
 var barCur = $('#albumCurrent'), barBtn = $('#albumOpenBtn');
 function albumCount(a){
@@ -7311,7 +7422,7 @@ function albumWinOpen(){ return $('#albumWin').classList.contains('open'); }
 function updateAlbumBar(){
   var a = ALBUMS[albumSel];
   if(!a.kind){
-    barCur.textContent = '《' + a.name + '》还空着——等船长把新画搬进来。';
+    barCur.textContent = '《' + a.name + '》还空着——' + (a.desc || '等船长把新画搬进来。');
     barBtn.disabled = true;
     barBtn.textContent = '空舱';
   } else {
@@ -7362,7 +7473,7 @@ function renderAlbums(){
     cover.appendChild(name);
     var d = document.createElement('span');
     d.className = 'album-desc';
-    d.textContent = a.kind ? a.desc : '还空着, 等船长上货。';
+    d.textContent = a.desc ? a.desc : '还空着, 等船长上货。';
     cover.appendChild(d);
     cover.addEventListener('click', function(){
       var now = Date.now();
@@ -7372,7 +7483,7 @@ function renderAlbums(){
       albumSel = i;
       renderAlbums();
       if(dbl){   /* 双击封面 = 直接翻开 */
-        if(!ALBUMS[i].kind){ toast('这本还空着——等船长把新画搬进来。'); updateAlbumBar(); return; }
+        if(!ALBUMS[i].kind){ toast('《' + ALBUMS[i].name + '》' + (ALBUMS[i].desc || '还空着, 等船长上货。')); updateAlbumBar(); return; }
         albumWinToggle(true);
         return;
       }
@@ -7395,6 +7506,7 @@ function renderAlbumContent(){
     return;
   }
   curPhotos = a.kind === 'sprite' ? PHOTOS : a.photos;
+  curBook = a.name;
   box.innerHTML = '<div class="gallery" id="galleryGrid"></div>';
   var gal = $('#galleryGrid');
   curPhotos.forEach(function(p, i){
@@ -7434,6 +7546,13 @@ function lbShow(i){
 $('#albumWinView').addEventListener('click', function(e){
   var f = e.target.closest('.photo');
   if(!f) return;
+  /* 先把当前册子抢回来 —— 在图库里点过一张之后, curPhotos 还指着图库那本,
+     不抢回来的话这里的「第 N 张」会指到别本照片上去(教训 121 的同一类毛病) */
+  var aa = ALBUMS[albumSel];
+  if(aa){
+    curPhotos = aa.kind === 'sprite' ? PHOTOS : (aa.photos || []);
+    curBook = aa.name;
+  }
   lbShow(+f.dataset.idx);
   $('#lightbox').classList.add('open');
 });
@@ -7447,8 +7566,8 @@ $('.lb-next').addEventListener('click', function(){ lbCmtClose(); lbShow(lbIndex
    这里改成谁真想说点什么, 才给那一张开——看完关掉也不留痕迹。 */
 var lbCmtOpen = false, lbCmtTerm = '';
 function lbCmtTermOf(p, i){
-  /* 只用相册名 + 图片路径当钥匙: 标题和说明以后可能会改, 一改留言就串味了 */
-  var nm = (ALBUMS[albumSel] && ALBUMS[albumSel].name) || '相册';
+  /* 只用册名 + 图片路径当钥匙: 标题和说明以后可能会改, 一改留言就串味了 */
+  var nm = curBook || '相册';
   return '相册《' + nm + '》· ' + (p.img || p.s || ('第' + (i + 1) + '张'));
 }
 function lbCmtClose(){
@@ -7537,9 +7656,7 @@ function dlPhoto(p, albumName, idx){   /* 像素画现场渲染 PNG, 实图 fetc
     .catch(function(){ toast('本地预览抓不到原图 — 部署上线后就能带了。'); });
 }
 function lbAlbumName(){   /* 灯箱当前看的是哪本相册的图 */
-  if(curPhotos === PHOTOS) return '像素画集';
-  var a = ALBUMS.filter(function(x){ return x.kind === 'img' && x.photos === curPhotos; })[0];
-  return a ? a.name : '';
+  return curBook || '';
 }
 $('#lbDl').addEventListener('click', function(){
   var p = curPhotos[lbIndex];
@@ -8107,7 +8224,7 @@ $('#runDays').addEventListener('click', function(){
 var H2_LINES = {
   about: '家底全在这了, 没藏着。',
   now: '红点标过的日子, 船都出过海。',
-  gallery: '十五本相册, 已经开张十本。',
+  gallery: '十五本相册, 开张十一本, 剩下四本空着。',
   guestbook: '来都来了, 说两句?'
 };
 $$('.window h2').forEach(function(h){
@@ -8942,13 +9059,14 @@ var BR_SITES = [
       var rows = ALBUMS.map(function(a, i){
         return '<div class="ab-row' + (a.kind ? '' : ' empty') + '" data-ab="' + i + '">' +
           '<span class="ab-name">' + a.name + '</span>' +
-          '<span class="ab-count">' + (a.kind ? albumCount(a) + ' 张' : '虚位以待') + '</span>' +
+          '<span class="ab-count">' + (a.kind ? albumCount(a) + ' 张' : '照片在图库') + '</span>' +
           '<span class="ab-desc">' + (a.kind ? a.desc : '等船长上货。') + '</span></div>';
       }).join('');
       return '<div class="ab-head">船际相簿馆</div>' +
         '<div class="ab-sub">十五本相册的网上展厅 · 点开馆的那本, 相册.EXE 替你翻到第一张</div>' +
         rows +
-        '<div class="ab-note">※ 这里只挂号, 看画在 相册.EXE 里; 空着的几本别硬点, 点了也只有海风。</div>';
+        '<div class="ab-note">※ 这里只挂号, 看画在 相册.EXE 里; 空着的几本别硬点, 点了也只有海风。</div>' +
+        '<div class="ab-note">※ 拾贰~拾伍 那四本的照片搬去图库了 —— 想看全部照片, 打开 任务栏 的 图片搜索.EXE, 切到「图库」档。</div>';
     }
   },
   { url:'bottles.ship.cn', name:'漂流瓶邮局', cls:'site-bottle',
@@ -9149,7 +9267,7 @@ $('#brView').addEventListener('click', function(e){
   var ab = e.target.closest('[data-ab]');
   if(ab){
     var ai = +ab.getAttribute('data-ab');
-    if(!ALBUMS[ai].kind){ toast('这本还空着——等船长把新画搬进来。'); return; }
+    if(!ALBUMS[ai].kind){ toast('《' + ALBUMS[ai].name + '》' + (ALBUMS[ai].desc || '还空着, 等船长上货。')); return; }
     albumSel = ai;
     renderAlbums();
     albumWinToggle(true);
@@ -10108,7 +10226,7 @@ makeDraggable($('#noteWin'), $('#noteWin .titlebar'));
 var MYPC_ITEMS = [
   { n:'船票.TXT', g:'TXT', act:'ticket', prev:function(){ return '一张船票的存根:\n第 ' + visitN + ' 次登船 · 航程 ' + getMiles() + ' 海里。\n(想要正式的? 游客信息里能领一张像素船票。)'; } },
   { n:'宜忌黄历.DB', g:'DB', act:'', prev:'宜: 点右下角的时钟\n忌: 全信\n(黄历由本站友情编造, 时钟那里每天两签。)' },
-  { n:'相册', g:'DIR', act:'gallery', prev:'十五本相册, 十一本开馆。\n校门、操场、像素猫和船长的画, 都在里面。\n大图能单张下载, 整本也能打包带走。' },
+  { n:'相册', g:'DIR', act:'gallery', prev:'十五本相册, 十一本开馆。\n校门、操场、像素猫和船长的画, 都在里面。\n大图能单张下载, 整本也能打包带走。\n全部照片另有图库, 在任务栏的图片搜索里。' },
   { n:'日记', g:'DIR', act:'diary', prev:'船舱日记 — 近况和日记记在同一本账上,\n红点标过的日子, 船都出过海。' },
   { n:'甲板音乐', g:'DIR', act:'', prev: songCountCn() + '首常年在放: VOCALOID、英文歌、动漫主题曲。\n左下角那块黑盒就是机房。' },
   { n:'帮助.chm', g:'CHM', act:'help', prev:'全站彩蛋的官方外挂。\n翻开前有一道剧透门帘 — 自己撞见的和看答案的, 差一条海峡。' },
@@ -10486,23 +10604,44 @@ $('#ddList').addEventListener('click', function(e){
 });
 ddRender();
 
-/* ---------- 图片搜索.EXE: 按内容和标签找图 ---------- */
-/* 每张图的检索文本 = 相册名 + 相册简介 + 标题 + 配文; 关键词全命中才算找到 */
+/* ---------- 图片搜索.EXE: 按内容和标签找图 + 全站图库 ---------- */
+/* 每张图的检索文本 = 所属册名 + 关键词 + 标题 + 配文; 关键词全命中才算找到 */
+/* 图库那四本(校园与操场/桌面与笔记/食堂与餐桌/天光与远路)是后来从相册里搬出来的,
+   它们没有 ALBUMS 序号, 所以用 lib 分支单独记一本"虚拟相册" —— 灯箱和留言都靠它定位 */
 var IMG_INDEX = [];
 ALBUMS.forEach(function(a, ai){
   if(a.kind === 'sprite'){
     PHOTOS.forEach(function(p, pi){
-      IMG_INDEX.push({ album:ai, idx:pi, sprite:p.s, title:p.title, cap:p.cap,
+      IMG_INDEX.push({ album:ai, idx:pi, sprite:p.s, img:null, title:p.title, cap:p.cap, src:a.name,
         text:(a.name + ' 像素画 手绘 ' + p.title + ' ' + p.cap).toLowerCase() });
     });
   } else if(a.photos){
     a.photos.forEach(function(p, pi){
-      IMG_INDEX.push({ album:ai, idx:pi, sprite:null, title:p.title, cap:p.cap,
+      IMG_INDEX.push({ album:ai, idx:pi, sprite:null, img:p.img, title:p.title, cap:p.cap, src:a.name,
         text:(a.name + ' ' + (a.kw || '') + ' ' + p.title + ' ' + p.cap).toLowerCase() });
     });
   }
 });
+/* 图库里的四本: album = -1, lib 记第几本, idx 记第几张 */
+var LIB_GROUPS = PICK_LIB.map(function(g, gi){
+  return { name:g.name, book:g.book, kw:g.kw, n:g.photos.length, gi:gi };
+});
+PICK_LIB.forEach(function(g, gi){
+  g.photos.forEach(function(p, pi){
+    IMG_INDEX.push({ album:-1, lib:gi, idx:pi, sprite:null, img:p.img, title:p.title, cap:p.cap, src:g.name,
+      text:(g.name + ' ' + g.book + ' ' + (g.kw || '') + ' ' + p.title + ' ' + p.cap).toLowerCase() });
+  });
+});
+/* 全站一共多少张: 相册里的 + 图库里的 */
+var IMG_TOTAL = IMG_INDEX.length;
 var IS_TAGS = ['猫', '狗', '鲸鱼', '云', '操场', '教室', '毕业', '雨', '玩偶', '雪王', 'token', '灯笼', '魔方', '沙漏', '羽毛', '食堂', '面条', 'DeepSeek', '额度'];
+/* 找图结果里的小图: 相册里的用相册自带的 th, 图库里的用 docs/gallery-th/ 那套 200 像素小图 */
+function isFindThumb(it){
+  if(it.sprite) return '';
+  if(it.album < 0) return 'docs/gallery-th/' + it.img.replace(/^docs\//, '').replace(/\//g, '-').replace(/\.\w+$/, '.jpg');
+  var p = ALBUMS[it.album].photos[it.idx];
+  return p.th || p.img;
+}
 function isMark(s, kws){
   var out = s;
   kws.forEach(function(k){
@@ -10512,34 +10651,36 @@ function isMark(s, kws){
   });
   return out;
 }
+var IS_MODE = 'find';        /* find=找图  lib=图库 */
+var IS_SRC = 'all';          /* 图库模式里当前按哪本筛 */
 function isSearch(q){
   var kws = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   var box = $('#isResults');
+  if(IS_MODE === 'lib'){ isRenderLib(kws); return; }
   if(!kws.length){
-    $('#isHint').textContent = '共 ' + IMG_INDEX.length + ' 张图待检——输入关键词, 或点上面的标签。';
+    $('#isHint').textContent = '共 ' + IMG_TOTAL + ' 张图待检——输入关键词, 或点上面的标签。';
     box.innerHTML = '';
     return;
   }
   var hits = IMG_INDEX.filter(function(it){
     return kws.every(function(k){ return it.text.indexOf(k) >= 0; });
   });
-  $('#isHint').textContent = '「' + q.trim() + '」命中 ' + hits.length + ' / ' + IMG_INDEX.length + ' 张。';
+  $('#isHint').textContent = '「' + q.trim() + '」命中 ' + hits.length + ' / ' + IMG_TOTAL + ' 张。';
   if(!hits.length){
     box.innerHTML = '<div class="is-empty">没翻到——换个词试试, 比如 ' + IS_TAGS[Math.floor(Math.random() * IS_TAGS.length)] + '。</div>';
     return;
   }
   box.innerHTML = '';
   hits.forEach(function(it){
-    var a = ALBUMS[it.album];
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'is-item';
     var media = it.sprite
       ? '<canvas class="is-thumb" width="96" height="96" data-is-sprite="' + it.sprite + '"></canvas>'
-      : '<img class="is-thumb" src="' + (a.photos[it.idx].th || a.photos[it.idx].img) + '" alt="' + it.title + '" loading="lazy" decoding="async">';
+      : '<img class="is-thumb" src="' + isFindThumb(it) + '" alt="' + it.title + '" loading="lazy" decoding="async">';
     b.innerHTML = media +
       '<b>' + isMark(it.title, kws) + '</b>' +
-      '<span class="is-from">' + a.name + ' · 第 ' + (it.idx + 1) + ' 张</span>' +
+      '<span class="is-from">' + it.src + ' · 第 ' + (it.idx + 1) + ' 张</span>' +
       '<span class="is-cap">' + isMark(it.cap, kws) + '</span>';
     b.addEventListener('click', function(){ isRun(it); });
     box.appendChild(b);
@@ -10547,6 +10688,10 @@ function isSearch(q){
   $$('#isResults canvas[data-is-sprite]').forEach(function(cv){ drawSprite(cv, cv.dataset.isSprite, 6); });
 }
 function isRun(it){
+  if(it.album < 0){          /* 图库里的照片: 不进相册窗, 直接开灯箱 */
+    isRunLib(it);
+    return;
+  }
   albumSel = it.album;
   renderAlbums();
   updateAlbumBar();
@@ -10570,10 +10715,128 @@ function imgSearchToggle(open){
         $('#isTags').appendChild(b);
       });
     }
-    $('#isHint').textContent = '共 ' + IMG_INDEX.length + ' 张图待检——输入关键词, 或点标签。';
+    if(IS_MODE === 'lib') isRenderLib([]);
+    else $('#isHint').textContent = '共 ' + IMG_TOTAL + ' 张图待检——输入关键词, 或点标签。';
     if(window.innerWidth > 760) $('#isInput').focus();
   }
 }
+/* ---------- 图库模式: 全站照片铺成一面墙 ---------- */
+/* 墙上的每一格 = 一张照片; 角上那行小字是它来自哪本册子。
+   点哪一格, 那张照片就进灯箱 —— 留言、单张下载都跟相册里的一样。
+   墙上所有格子都用 docs/gallery-th/ 那套 200 像素小图, 一次铺完也不沉。 */
+var IS_LIB_QUERY = [];
+function isParseQ(q){
+  return String(q || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+}
+function isLibCells(){
+  var out = [];
+  /* 图库那四本先上墙(它们是新搬来的), 相册里的排在后面 */
+  var order = IMG_INDEX.filter(function(it){ return it.album < 0; })
+    .concat(IMG_INDEX.filter(function(it){ return it.album >= 0; }));
+  order.forEach(function(it){
+    if(IS_SRC !== 'all' && it.src !== IS_SRC) return;
+    for(var k = 0; k < IS_LIB_QUERY.length; k++){ if(it.text.indexOf(IS_LIB_QUERY[k]) < 0) return; }
+    out.push(it);
+  });
+  return out;
+}
+function isLibThumb(it){
+  if(it.sprite) return '';   /* 像素画是画布画的, 没有文件 */
+  return 'docs/gallery-th/' + it.img.replace(/^docs\//, '').replace(/\//g, '-').replace(/\.\w+$/, '.jpg');
+}
+function isRenderLib(kws){
+  IS_LIB_QUERY = (kws || []).map(function(k){ return String(k).toLowerCase(); });
+  var box = $('#isResults');
+  var cells = isLibCells();
+  var pics = IMG_INDEX.filter(function(it){ return !it.sprite; }).length;
+  var all = IMG_INDEX.length;
+  var name = IS_SRC === 'all' ? '全部' : IS_SRC;
+  var qtxt = $('#isInput').value.trim();
+  $('#isHint').textContent = qtxt
+    ? ('「' + qtxt + '」在「' + name + '」里翻到 ' + cells.length + ' 张 / 共 ' + all + ' 张。')
+    : ('图库共 ' + all + ' 张(' + pics + ' 张照片 + ' + (all - pics) + ' 张像素画)' +
+       (IS_SRC === 'all' ? ', 现在铺着全部' : ', 现在筛着「' + name + '」') + '。');
+  box.innerHTML = '';
+  var wrap = document.createElement('div');
+  wrap.className = 'is-lib';
+  cells.forEach(function(it){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'is-libcell';
+    var media = it.sprite
+      ? '<canvas data-is-sprite="' + it.sprite + '" width="96" height="96"></canvas>'
+      : '<img src="' + isLibThumb(it) + '" alt="' + it.title + '" loading="lazy" decoding="async">';
+    /* 窄屏上角标只留前两个字(「校园」「桌面」「食堂」「天光」)——
+       五个字会把格子的宽度吃掉, 标题就只剩省略号了 */
+    var tag = (window.innerWidth <= 760) ? it.src.slice(0, 2) : it.src;
+    b.innerHTML = media + '<span class="is-libtxt"><i>' + tag + '</i><b>' + it.title + '</b></span>';
+    b.addEventListener('click', function(){ isRunLib(it); });
+    wrap.appendChild(b);
+  });
+  if(!cells.length){
+    var e = document.createElement('div');
+    e.className = 'is-libnote';
+    e.textContent = '这面墙现在是空的——换个词, 或者把筛选条上的「全部」点上。';
+    wrap.appendChild(e);
+  }
+  box.appendChild(wrap);
+  $$('#isResults canvas[data-is-sprite]').forEach(function(cv){ drawSprite(cv, cv.dataset.isSprite, 6); });
+}
+/* 来源筛选条: 全部 + 图库那四本 + 相册里一本本开着的册子 */
+function isLibSrc(){
+  var names = ['all'];
+  LIB_GROUPS.forEach(function(g){ names.push(g.name); });
+  ALBUMS.forEach(function(a){ if(a.kind) names.push(a.name); });
+  return names;
+}
+function isSrcCount(n){
+  if(n === 'all') return IMG_INDEX.length;
+  return IMG_INDEX.filter(function(it){ return it.src === n; }).length;
+}
+function isRenderSrc(){
+  var bar = $('#isLibBar');
+  bar.innerHTML = '';
+  isLibSrc().forEach(function(n){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'is-src' + (n === IS_SRC ? ' on' : '');
+    b.textContent = (n === 'all' ? '全部' : n) + ' ' + isSrcCount(n);
+    /* 点一下只换高亮, 不整条重建 —— 重建会把刚点的这个按钮换成新节点, 手感上像"没点上" */
+    b.addEventListener('click', function(){
+      IS_SRC = n;
+      $$('#isLibBar .is-src').forEach(function(x){ x.classList.toggle('on', x === b); });
+      isRenderLib(IS_LIB_QUERY);
+    });
+    bar.appendChild(b);
+  });
+}
+/* 图库里的格子点开: 直接进灯箱, 不去动相册窗 */
+function isRunLib(it){
+  if(it.sprite){
+    curPhotos = PHOTOS; curBook = '像素画集';
+  } else if(it.album < 0){
+    curPhotos = PICK_LIB[it.lib].photos; curBook = PICK_LIB[it.lib].book;
+  } else {
+    curPhotos = ALBUMS[it.album].photos; curBook = ALBUMS[it.album].name;
+  }
+  lbShow(it.idx);
+  $('#lightbox').classList.add('open');
+}
+function isSetMode(m){
+  IS_MODE = m;
+  $('#isBody').classList.toggle('lib', m === 'lib');
+  $('#imgSearchWin').classList.toggle('lib', m === 'lib');
+  $('#isModeFind').classList.toggle('on', m === 'find');
+  $('#isModeLib').classList.toggle('on', m === 'lib');
+  if(m === 'lib'){
+    if(!$('#isLibBar').children.length) isRenderSrc();
+    isRenderLib(isParseQ($('#isInput').value));
+  } else {
+    isSearch($('#isInput').value);
+  }
+}
+$('#isModeFind').addEventListener('click', function(){ isSetMode('find'); });
+$('#isModeLib').addEventListener('click', function(){ isSetMode('lib'); });
 $('#tbImg').addEventListener('click', function(){ imgSearchToggle(true); });
 $('#imgSearchClose').addEventListener('click', function(){ imgSearchToggle(false); });
 $('#isGo').addEventListener('click', function(){ isSearch($('#isInput').value); });
@@ -18510,7 +18773,7 @@ else boot();
   var SHORT_ROWS = [
     '<b>游戏厅</b>四台: 扫雷 / 2048 / 俄罗斯方块 / 贪吃蛇',
     '<b>魔方.EXE</b>: 二阶三阶四阶都能拧, 还会自己解',
-    '<b>十五本相册</b>开了十一本, 还有真实比例的太阳系',
+    '<b>十五本相册</b>开了十一本, 全部照片还另有一个图库, 还有真实比例的太阳系',
     '<b>日记</b> / <b>终端</b> / <b>小站浏览器</b> / <b>任务管理器</b>',
     '甲板音乐 <span id="wcSongN">…</span> 首常年在放, 夜里自动熄灯',
     '全站藏着 <b id="wcSecretN">?</b> 个秘密, 没有提示, 撞不明白翻 <b>help.chm</b>'
