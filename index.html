@@ -415,9 +415,9 @@
   #nightBtn{cursor:pointer; background:transparent; border:none; font-size:13px; font-family:inherit; color:#222; padding:0}
   #trayClock{font-family:Consolas,"Courier New",monospace; font-size:12px; cursor:pointer}
   /* 快捷启动区: 统一银色凸起底, 徽标统一任务栏灰(夜航整条任务栏换深色) */
-  #tbCmd, #tbHelp, #tbCalc, #tbGame, #tbDiary, #tbBr, #tbHg, #tbPaint, #tbSolar, #tbCount, #tbImg, #tbGrade, #tbCube, #tbTmgr, #tbNote, #tbMypc{height:26px; display:flex; align-items:center; justify-content:center;
+  #tbCmd, #tbHelp, #tbCalc, #tbGame, #tbDiary, #tbBr, #tbHg, #tbPaint, #tbSolar, #tbCount, #tbImg, #tbGrade, #tbCube, #tbTmgr, #tbNote, #tbMypc, #tbSecret{height:26px; display:flex; align-items:center; justify-content:center;
     background:#c9c9c9; border:2px solid; border-color:#fff #6f6f6f #6f6f6f #fff; cursor:pointer; padding:0 4px}
-  #tbCmd:active, #tbHelp:active, #tbCalc:active, #tbGame:active, #tbDiary:active, #tbBr:active, #tbHg:active, #tbPaint:active, #tbSolar:active, #tbCount:active, #tbImg:active, #tbGrade:active, #tbCube:active, #tbTmgr:active, #tbNote:active, #tbMypc:active{border-color:#6f6f6f #fff #fff #6f6f6f}
+  #tbCmd:active, #tbHelp:active, #tbCalc:active, #tbGame:active, #tbDiary:active, #tbBr:active, #tbHg:active, #tbPaint:active, #tbSolar:active, #tbCount:active, #tbImg:active, #tbGrade:active, #tbCube:active, #tbTmgr:active, #tbNote:active, #tbMypc:active, #tbSecret:active{border-color:#6f6f6f #fff #fff #6f6f6f}
   .tb-badge{min-width:22px; height:16px; display:flex; align-items:center; justify-content:center;
     font:bold 10px/14px Consolas,monospace; color:#333}
 
@@ -573,9 +573,9 @@
   body.night #taskbar{background:#1a2338; border-top-color:#3a4763}
   body.night #startBtn{background:#243050; border-color:#3a4763 #101828 #101828 #3a4763; color:#c8cfdd}
   body.night #startBtn:active{border-color:#101828 #3a4763 #3a4763 #101828}
-  body.night #tbCmd, body.night #tbHelp, body.night #tbCalc, body.night #tbGame, body.night #tbDiary, body.night #tbBr, body.night #tbHg, body.night #tbPaint, body.night #tbSolar, body.night #tbCount, body.night #tbImg, body.night #tbGrade, body.night #tbCube, body.night #tbTmgr, body.night #tbNote, body.night #tbMypc{
+  body.night #tbCmd, body.night #tbHelp, body.night #tbCalc, body.night #tbGame, body.night #tbDiary, body.night #tbBr, body.night #tbHg, body.night #tbPaint, body.night #tbSolar, body.night #tbCount, body.night #tbImg, body.night #tbGrade, body.night #tbCube, body.night #tbTmgr, body.night #tbNote, body.night #tbMypc, body.night #tbSecret{
     background:#243050; border-color:#3a4763 #101828 #101828 #3a4763}
-  body.night #tbCmd:active, body.night #tbHelp:active, body.night #tbCalc:active, body.night #tbGame:active, body.night #tbDiary:active, body.night #tbBr:active, body.night #tbHg:active, body.night #tbPaint:active, body.night #tbSolar:active, body.night #tbCount:active, body.night #tbImg:active, body.night #tbGrade:active, body.night #tbCube:active, body.night #tbTmgr:active, body.night #tbNote:active, body.night #tbMypc:active{
+  body.night #tbCmd:active, body.night #tbHelp:active, body.night #tbCalc:active, body.night #tbGame:active, body.night #tbDiary:active, body.night #tbBr:active, body.night #tbHg:active, body.night #tbPaint:active, body.night #tbSolar:active, body.night #tbCount:active, body.night #tbImg:active, body.night #tbGrade:active, body.night #tbCube:active, body.night #tbTmgr:active, body.night #tbNote:active, body.night #tbMypc:active, body.night #tbSecret:active{
     border-color:#101828 #3a4763 #3a4763 #101828}
   body.night .tb-badge{color:#c8cfdd}
   body.night #tray{background:#243050; border-color:#101828 #3a4763 #3a4763 #101828; color:#c8cfdd}
@@ -1445,6 +1445,62 @@
     .cs-what em{font-size:13px}
   }
 
+  /* ---------- 秘密图鉴.EXE: 一格一个彩蛋, 底下弹小窗讲详情 ---------- */
+  /* 船长: 「做一个单独的界面, 解锁后会有彩蛋的详细说明。还要有点击彩蛋(界面底下会有一个小弹窗)」
+     这一页: 撞到过的彩蛋亮着, 名字和说明都写出来; 没撞到的是问号, 名字藏着。
+     点哪一格, 底下那一条就换成这一格的详情(小弹窗)。 */
+  #secretWin{position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:266;
+    width:min(560px,94vw); display:none}
+  #secretWin.open{display:block}
+  #secretWin .titlebar{cursor:move}
+  .sec-body{padding:10px 12px; background:#fbf7ec; max-height:min(58vh,460px); overflow-y:auto;
+    -webkit-overflow-scrolling:touch; overscroll-behavior:contain}
+  body.night .sec-body{background:#1a2338}
+  .sec-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(148px,1fr)); gap:6px}
+  .sec-cell{display:flex; flex-direction:column; align-items:flex-start; gap:3px;
+    min-height:52px; padding:7px 8px; text-align:left; cursor:pointer;
+    background:#e8e0cc; color:#4a3f2c; border:2px solid; border-color:#fff #a89d84 #a89d84 #fff;
+    font-family:Consolas,"Courier New",monospace; font-size:13px; line-height:1.25;
+    -webkit-tap-highlight-color:transparent}
+  .sec-cell:active{border-color:#a89d84 #fff #fff #a89d84}
+  .sec-cell b{font-weight:normal; font-size:13px}
+  .sec-cell i{font-style:normal; font-size:11px; color:#8a7d5f}
+  .sec-cell.locked{background:#d8cfb6; color:#8a7d5f}
+  .sec-cell.locked b{color:#8a7d5f}
+  .sec-cell.got{background:#f2d97c; color:#4a3d1e}
+  .sec-cell.got i{color:#6d5f42}
+  .sec-cell.sel{box-shadow:inset 0 0 0 2px #3f5c33}
+  body.night .sec-cell{background:#243050; color:#c8cfdd; border-color:#3a4763 #101828 #101828 #3a4763}
+  body.night .sec-cell:active{border-color:#101828 #3a4763 #3a4763 #101828}
+  body.night .sec-cell i{color:#7d8cab}
+  body.night .sec-cell.locked{background:#1b2540; color:#6d7a94}
+  body.night .sec-cell.locked b{color:#6d7a94}
+  body.night .sec-cell.got{background:#3d4f7d; color:#fff}
+  body.night .sec-cell.got i{color:#c8cfdd}
+  body.night .sec-cell.sel{box-shadow:inset 0 0 0 2px #8fbf8f}
+  /* 底下那个小弹窗: 点一格就换一段话 */
+  .sec-foot{padding:8px 12px 10px; font-family:Consolas,"Courier New",monospace; font-size:12px;
+    line-height:1.5; color:#4a4335; background:#c9c9c9; border-top:1px solid #9a9a9a}
+  body.night .sec-foot{background:#243050; border-top-color:#101828; color:#c8cfdd}
+  .sec-foot b{font-weight:normal; color:#3f5c33}
+  body.night .sec-foot b{color:#8fbf8f}
+  .sec-foot .sec-hint{color:#8a7d5f}
+  body.night .sec-foot .sec-hint{color:#7d8cab}
+  /* 系统属性里那个「打开秘密图鉴」按钮 */
+  .sec-open-btn{min-height:40px; padding:4px 12px; cursor:pointer;
+    background:#c9c9c9; color:#222; border:2px solid; border-color:#fff #6f6f6f #6f6f6f #fff;
+    font-family:Consolas,"Courier New",monospace; font-size:13px}
+  .sec-open-btn:active{border-color:#6f6f6f #fff #fff #6f6f6f}
+  body.night .sec-open-btn{background:#243050; color:#c8cfdd; border-color:#3a4763 #101828 #101828 #3a4763}
+  body.night .sec-open-btn:active{border-color:#101828 #3a4763 #3a4763 #101828}
+  @media (max-width:760px){
+    #secretWin{top:6vh; transform:translate(-50%,0)}
+    .sec-body{padding:8px 8px 10px; max-height:min(56vh,440px)}
+    .sec-grid{grid-template-columns:repeat(auto-fill, minmax(132px,1fr)); gap:5px}
+    .sec-cell{min-height:56px; font-size:13px}
+    .sec-foot{font-size:13px}
+  }
+
   /* ---------- 壁纸预览窗: 顶栏那三个键点开了就能好好看壁纸 ---------- */
   /* 原来主界面右上角那三个键(— / □ / ✕)是纯装饰, 点一下只弹一句话。
      现在给它们真正的活儿:
@@ -2304,7 +2360,7 @@
     #term, #helpWin, #diaryWin, #paintWin, #solarWin, #sysWin, #albumWin, #ddWin, #imgSearchWin, #gradeWin, #cubeWin, #tmgrWin, #noteWin, #mypcWin, #ticketWin,
     #mineWin, #gameWin, #g2048Win, #ttWin, #snakeWin{top:6vh; transform:translate(-50%,0)}
     #taskbar{gap:4px}
-    #tbCmd, #tbHelp, #tbCalc, #tbGame, #tbDiary, #tbBr, #tbHg, #tbPaint, #tbSolar, #tbCount, #tbImg, #tbGrade, #tbCube, #tbTmgr, #tbNote, #tbMypc{padding:0 2px}
+    #tbCmd, #tbHelp, #tbCalc, #tbGame, #tbDiary, #tbBr, #tbHg, #tbPaint, #tbSolar, #tbCount, #tbImg, #tbGrade, #tbCube, #tbTmgr, #tbNote, #tbMypc, #tbSecret{padding:0 2px}
     #tray{padding:0 6px}
     /* 魔方在手机上: 手指头比鼠标粗, 按钮得留够 40px 才不会点错。
        12 个走法按钮在窄屏上排 6 列还是 4 列, 4 列每格更宽, 好按一点。 */
@@ -2375,7 +2431,7 @@
      620px 才刚好一行放下, 所以提前在这里折行(原来卡在 480px, 481~615px 这段是漏网的)。 */
   @media (max-width:620px){
     #taskbar{flex-wrap:wrap; height:auto; padding:3px 4px calc(3px + env(safe-area-inset-bottom)); row-gap:3px; gap:3px}
-    #tbCmd, #tbHelp, #tbCalc, #tbGame, #tbDiary, #tbBr, #tbHg, #tbPaint, #tbSolar, #tbCount, #tbImg, #tbGrade, #tbCube, #tbTmgr, #tbNote, #tbMypc{padding:0 5px}
+    #tbCmd, #tbHelp, #tbCalc, #tbGame, #tbDiary, #tbBr, #tbHg, #tbPaint, #tbSolar, #tbCount, #tbImg, #tbGrade, #tbCube, #tbTmgr, #tbNote, #tbMypc, #tbSecret{padding:0 5px}
   }
   @media (max-width:480px){
     #trayClock{display:none}
@@ -2449,7 +2505,7 @@
   #tray #nightBtn{min-width:44px; min-height:40px; font-size:13px}
   #trayClock{font-size:13px}
   #tbCmd, #tbHelp, #tbCalc, #tbGame, #tbDiary, #tbBr, #tbHg, #tbPaint,
-  #tbSolar, #tbCount, #tbImg, #tbGrade, #tbCube, #tbTmgr, #tbNote, #tbMypc{
+  #tbSolar, #tbCount, #tbImg, #tbGrade, #tbCube, #tbTmgr, #tbNote, #tbMypc, #tbSecret{
     min-width:44px; min-height:40px; padding:0 6px}
   .tb-badge{font:bold 13px/18px Consolas,monospace; min-width:26px; height:20px}
   #startMenu button{min-height:40px; font-size:14px}
@@ -2531,7 +2587,7 @@
   .tb-btn{width:28px; height:28px; font-size:12px}
   /* 任务栏那排应用键: 26px 高还是偏矮, 垫到 28px */
   #tbCmd, #tbHelp, #tbCalc, #tbGame, #tbDiary, #tbBr, #tbHg, #tbPaint,
-  #tbSolar, #tbCount, #tbImg, #tbGrade, #tbCube, #tbTmgr, #tbNote, #tbMypc{
+  #tbSolar, #tbCount, #tbImg, #tbGrade, #tbCube, #tbTmgr, #tbNote, #tbMypc, #tbSecret{
     min-height:28px}
   #calPrev, #calNext{width:30px; height:28px; font-size:13px}
   #diaryPrev, #diaryNext{width:30px; height:28px; font-size:13px}
@@ -5610,6 +5666,16 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
 </div>
 </div>
 
+<!-- ================= 秘密图鉴.EXE ================= -->
+<!-- 船长: 「做一个单独的界面, 解锁后会有彩蛋的详细说明。还要有点击彩蛋(界面底下会有一个小弹窗)」 -->
+<div id="secretWin">
+  <div class="titlebar"><span class="tb-title" id="secretWinTitle">秘密图鉴.EXE — 这艘船藏起来的东西</span>
+    <button class="tb-btn" id="secretWinClose" title="关闭">✕</button>
+  </div>
+  <div class="sec-body" id="secretBody"></div>
+  <div class="sec-foot" id="secretFoot">点一格看看详情。</div>
+</div>
+
 <!-- ================= 课表弹窗: 灵动岛点开 ================= -->
 <div id="csWin">
   <div class="titlebar"><span class="tb-title" id="csWinTitle">课表.EXE — 今天的安排</span>
@@ -5666,6 +5732,7 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
   <button id="tbTmgr" type="button" title="任务管理器.EXE — 640K 都在谁手里"><span class="tb-badge">任</span></button>
   <button id="tbNote" type="button" title="记事本.EXE — 自动保存的草稿纸"><span class="tb-badge">记</span></button>
   <button id="tbMypc" type="button" title="我的电脑 — C:\ 小站"><span class="tb-badge">脑</span></button>
+  <button id="tbSecret" type="button" title="秘密图鉴.EXE — 这艘船藏起来的东西"><span class="tb-badge">秘</span></button>
   <div id="tray">
     <button id="nightBtn" type="button" title="夜航灯: 点我开关(19:00~6:00 自动点)">点灯</button>
     <span id="trayClock" title="点一下看宜忌">--:--</span>
@@ -5726,6 +5793,7 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
       <li><b>e 小站浏览器</b> — 船际网络认证站点: 复古主页 / 船舱BBS / 气象台 / 灯塔日报 / 舰载电视台(点谁谁开唱) / 海妖软件站(安装即打开) / 船际相簿馆(点一本相册.EXE替你翻) / 漂流瓶邮局; 乱输网址有老式 404, 输 deepsea 有惊喜, 夜里还有一台电台不播节目单</li>
       <li><b>漏 沙漏.EXE</b> — 像素沙漏倒计时, 沙粒真实掉落; 1/3/5/10/25 分钟, 写作业开 25 分钟正好</li>
       <li><b>画 画板.EXE</b> — 24×24 像素画板: 画笔/油漆桶/橡皮/撤销, 画完点"下载 PNG"打包带走</li>
+      <li><b>秘 秘密图鉴.EXE</b> — 这艘船藏起来的东西都在这一页: 撞到过的亮着, 没撞到的是问号; 点一格, 底下就有一段说明, 讲这东西怎么撞到的</li>
       <li><b>阳 太阳系.EXE</b> — 真实比例+真实周期: 左侧星球列表点谁去谁, 拖动平移, 滚轮缩放, 点行星看资料; 找不到地球? 先缩小看全家福, 再凑近</li>
       <li><b>倒 倒数日.EXE</b> — 内置节日与纪念日倒数(含农历, 还会自动追最近的周五) + 自定义事件可写详细说明, 谁的日子近谁排前面</li>
       <li><b>搜 图片搜索.EXE</b> — 按内容和标签找图: 输入"猫/操场/云/毕业"这类关键词, 或直接点标签; 点结果原图大图看</li>
@@ -8034,13 +8102,97 @@ function toast(msg){
 /* 右下角的小船: 点它溅水花, 顺便积累航程(存 localStorage, 里程碑解锁皮肤) */
 /* ---------- 秘密清单: 全站 18 个彩蛋, 撞到就记, 游客信息里看账 ---------- */
 var SECRETS = [
-  ['term', '深夜终端'], ['konami', '上上下下的约定'], ['wave', '呼风唤雨'],
-  ['logo', '双击的彩带'], ['name', '点歪的招牌'], ['sub', '副标题抽奖机'],
-  ['sticky', '便利贴黄历'], ['clock', '时钟里的宜忌'], ['boat', '一船之主'],
-  ['bsod', '640K 幸存者'], ['deepsea', '深海来电'], ['nightfm', '夜班电台听众'],
-  ['bottle', '捞瓶人'], ['checkin', '忠实旅客'], ['game', '星际船长'],
-  ['ticket', '持票乘客'], ['notepad', '留言的船长'], ['mypc', '舱内探员']
+  ['term', '深夜终端', '按 ~ 键(或者点任务栏那个 C:\\_ 牌子), 半夜的船里会有人回应你。在那里敲 help, 它会把自己会的都告诉你。'],
+  ['konami', '上上下下的约定', '老玩家的暗号: ↑↑↓↓←→←→BA。输对了整条船会转成彩虹色, 再输一遍收起来。有些游戏比这老。'],
+  ['wave', '呼风唤雨', '连按五次方向键或者 WASD, 船会晃起来, 像遇到风浪。它还会跟你说: 扶稳了。'],
+  ['logo', '双击的彩带', '双击左上角那艘小船, 过节的时候它会给你撒彩带。单击只会晃一下 —— 双击得快点。'],
+  ['name', '点歪的招牌', '点一下站名「船只悠悠的小站」, 招牌会被你点歪。它有三条名字, 每次一条, 都不带标点符号。'],
+  ['sub', '副标题抽奖机', '点那句「船晃, 但没翻过。」, 它每次给你换一句新的 —— 同一艘船, 每天一句心情。'],
+  ['sticky', '便利贴黄历', '正文的便利贴上写着今日宜忌。点它, 它会当场给你掷一次 —— 宜什么忌什么, 都是编的。'],
+  ['clock', '时钟里的宜忌', '点右下角那个时间, 黄历就摊开了。规矩是: 宜摸鱼, 忌加班, 忌改需求。'],
+  ['boat', '一船之主', '点右下角那艘小船, 它会溅起水花, 航程也算你一海里。航程攒够了, 船会换颜色: 红帆、金帆, 最后亮起夜灯。'],
+  ['bsod', '640K 幸存者', '同时开四个应用, 这台 640K 的老机器就绷不住了 —— 蓝屏。恭喜你, 你把它按死了。'],
+  ['deepsea', '深海来电', '在小站浏览器里打开 deepsea.void, 深海那头有人给你回信。信号很差, 但确实有人在。'],
+  ['nightfm', '夜班电台听众', '打开 night.fm, 深夜的电台正在直播。守着不动, 它会跟你说一句只给夜班听众听的话。'],
+  ['bottle', '捞瓶人', '从海里捞起一只漂流瓶, 里头是陌生人留的字。捞到的瓶子可以放回海里, 让它去找下一个人。'],
+  ['checkin', '忠实旅客', '在开始菜单里每日签到。签一次算一海里, 连着签会多给一点 —— 航线连着走才快。'],
+  ['game', '星际船长', '在游戏厅里打赢一局 2048, 够到 2048 那格。海上最难的不是风浪, 是把数字堆到那么大。'],
+  ['ticket', '持票乘客', '在欢迎信里领一张像素船票。这张票能看你的航程、签到记录, 还能看你到底发现了几个彩蛋。'],
+  ['notepad', '留言的船长', '在记事本里留一句话, 哪怕只是「在」。它会自己存下来 —— 关窗、断网都不会丢。'],
+  ['mypc', '舱内探员', '打开「我的电脑」, 把舱里翻一遍。你会看见这艘船的家底: 歌单、壁纸、相册、秘密清单。'],
+  /* ---- 2026-12-13 新加的五个 ---- */
+  ['mine', '扫雷老兵', '在扫雷里把一整盘雷都标出来, 活到最后。那个笑脸变成 8) 的瞬间, 你就不只是运气好。'],
+  ['cube', '魔方归位', '把魔方打乱之后按「还原」, 让它自己转回原样。三阶、二阶、四阶都算 —— 四阶那个可不好算。'],
+  ['paint', '第一笔', '在画板里落下第一笔。二十四乘二十四的小格子, 从空白到有东西, 就差你这一下。'],
+  ['snake', '长到二十节', '在贪吃蛇里把自己养到二十节那么长。船够长才载得下人, 对吧。'],
+  ['grade', '档案的主人', '用口令解开成绩监控里那份加密档案。那里面是你自己 —— 不想让人看见也由你, 但毕竟是你自己的。']
 ];
+/* 读一条彩蛋: 老结构是 [id, 名字] 两元组, 新结构多一段说明 ——
+   两种都得能读(别让老数据把新界面撑坏)。 */
+function secretMeta(x){
+  return { id: x[0], name: x[1], desc: x[2] || '' };
+}
+/* ---------- 秘密图鉴.EXE: 一格一个彩蛋, 点一格底下弹详情 ---------- */
+var secSel = null;
+function secretWinRender(){
+  var body = $('#secretBody');
+  if(!body) return;
+  var got = secretFound();
+  var html = '<div class="sec-grid">';
+  SECRETS.forEach(function(x){
+    var m = secretMeta(x);
+    var has = got.indexOf(m.id) >= 0;
+    var cls = 'sec-cell' + (has ? ' got' : ' locked') + (secSel === m.id ? ' sel' : '');
+    html += '<button type="button" class="' + cls + '" data-sec="' + m.id + '">' +
+      '<b>' + (has ? m.name : '? ? ?') + '</b>' +
+      '<i>' + (has ? '已解锁' : '还没撞到') + '</i></button>';
+  });
+  html += '</div>';
+  body.innerHTML = html;
+  /* $$ 是数组版的 querySelectorAll —— 直接 $('#...').forEach 会炸 */
+  $$('#secretBody .sec-cell').forEach(function(b){
+    b.addEventListener('click', function(){ secretWinPick(b.getAttribute('data-sec')); });
+  });
+  secretWinFoot();
+}
+/* 点一格: 底下那一条小弹窗换成这一条的详情 */
+function secretWinPick(id){
+  secSel = id;
+  secretWinRender();
+  secretWinFoot();
+}
+function secretWinFoot(){
+  var f = $('#secretFoot');
+  if(!f) return;
+  var got = secretFound();
+  if(!secSel){
+    f.innerHTML = '已发现 <b>' + got.length + ' / ' + SECRETS.length + '</b> —— 点一格看看详情。' +
+      '<span class="sec-hint"> 没撞到的那些, 名字就藏着; 怎么撞到, 说明里写着。</span>';
+    return;
+  }
+  var meta = null;
+  SECRETS.forEach(function(x){ if(x[0] === secSel) meta = secretMeta(x); });
+  if(!meta){ f.innerHTML = '<span class="sec-hint">这一格不见了。</span>'; return; }
+  var has = got.indexOf(meta.id) >= 0;
+  if(!has){
+    f.innerHTML = '<b>? ? ?</b> <span class="sec-hint">还没撞到 —— 名字和说明都先收着。' +
+      '这艘船里还有 ' + (SECRETS.length - got.length) + ' 个等着你。</span>';
+    return;
+  }
+  f.innerHTML = '<b>' + meta.name + '</b> —— ' + meta.desc;
+}
+function secretWinToggle(open){
+  var w = $('#secretWin');
+  if(!w) return;
+  var will = (open === undefined) ? !w.classList.contains('open') : open;
+  w.classList.toggle('open', will);
+  if(will){
+    frontWindow(w);
+    secretWinRender();
+  }
+}
+$('#secretWinClose').addEventListener('click', function(){ secretWinToggle(false); });
+
 function secretFound(){
   try{ return JSON.parse(localStorage.getItem('secretsFound') || '[]'); }catch(e){ return []; }
 }
@@ -9684,6 +9836,7 @@ ptCv.addEventListener('pointerdown', function(e){
   e.preventDefault();
   ptPushUndo();
   ptDrawing = true;
+  foundSecret('paint');   /* 第一笔: 二十四乘二十四, 从空白到有东西 */
   try{ ptCv.setPointerCapture(e.pointerId); }catch(err){}
   if(ptTool === 'fill'){ ptFlood(i); ptRender(); return; }
   ptDot(i); ptLast = i;
@@ -10042,7 +10195,8 @@ var BSOD_APPS = [
   ['#imgSearchWin', imgSearchToggle, '图片搜索'], ['#gradeWin', gradeToggle, '成绩监控'],
   ['#tmgrWin', tmgrToggle, '任务管理器'], ['#noteWin', noteToggle, '记事本'], ['#mypcWin', mypcToggle, '我的电脑'],
   ['#gameWin', gameToggle, '游戏厅'], ['#g2048Win', g2Toggle, '2048'], ['#ttWin', ttToggle, '俄罗斯方块'],
-  ['#snakeWin', snToggle, '贪吃蛇'], ['#cubeWin', cubeToggle, '魔方']
+  ['#snakeWin', snToggle, '贪吃蛇'], ['#cubeWin', cubeToggle, '魔方'],
+  ['#secretWin', secretWinToggle, '秘密图鉴']
 ];
 var bsodArmed = true;
 function bsodOpenCount(){
@@ -10173,6 +10327,7 @@ function sysFill(){
     sysRow('来路', from) +
     sysRow('网络', navigator.onLine ? '在线' : '离线') +
     sysRow('秘密清单', secretFound().length + ' / ' + SECRETS.length + ' 已发现') +
+    '<p class="set-note"><button type="button" id="secOpenBtn" class="sec-open-btn">打开秘密图鉴.EXE »</button></p>' +
     '</table>' +
     (function(){
       var names = secretFound().map(function(id){
@@ -10286,6 +10441,8 @@ $('#welcomeWrap').addEventListener('click', function(e){ if(e.target === this) h
 $('#sysPanelVisit').addEventListener('click', function(e){
   if(e.target.closest('#wcAgain')){ smClose(); sysToggle(false); showWelcome(); }
   if(e.target.closest('#tkOpen')){ smClose(); sysToggle(false); openTicket(); }
+  /* 「打开秘密图鉴.EXE」—— 点一下就弹那扇窗 */
+  if(e.target.closest('#secOpenBtn')){ secretWinToggle(true); }
 });
 
 /* ---------- 记事本.EXE: 自动保存的草稿纸 ---------- */
@@ -10398,6 +10555,7 @@ function mpAct(act){
   if(act === 'sys'){ mypcToggle(false); sysToggle(true, 'sys'); return; }
 }
 $('#tbMypc').addEventListener('click', function(){ mypcToggle(true); });
+$('#tbSecret').addEventListener('click', function(){ secretWinToggle(true); });
 $('#mypcClose').addEventListener('click', function(){ mypcToggle(false); });
 makeDraggable($('#mypcWin'), $('#mypcWin .titlebar'));
 
@@ -11420,6 +11578,7 @@ function gdTryUnlock(){
   var data = gdDecrypt(pass);
   if (!data) { toast('口令不对——再想想那个日子。'); $('#gdPass').select(); return; }
   toast('解锁成功, 欢迎回来。');
+  foundSecret('grade');   /* 档案的主人: 那份加密档案里是你自己 */
   gdRenderGrades(data);
 }
 function gradeToggle(open){
@@ -11734,6 +11893,18 @@ var dmLoop = 'all';
    但赋值语句照样按位置跑, 晚一步的 `var dmBag = []` 会把刚洗好的袋子清空。 */
 var dmBag = [];
 var dmErrStreak = 0;
+/* ---------- 连播意图(dmWantPlay) ----------
+   「正在放」跟「想让它接着放」不是一回事。
+   浏览器放完一首时**先派发 pause(元素停了), 再派发 ended** ——
+   而 pause 的处理器会把 dm.playing 按成 false, 于是 ended 里调 dmNext() 时
+   看到「没在放」, 就只渲染不播下一首 —— 连播就断在这儿。
+   (实测线上: pause 事件在 dmNext() 之前 1 毫秒到, dmNext 时 dm.playing 已是 false。)
+   所以另立一个 dmWantPlay: 只有**用户主动**暂停(dmPause)才清掉它;
+   自然放完、换歌、失败重试都不清 —— 连播意图一直在, 就一直往下接。 */
+var dmWantPlay = false;
+/* 换歌时上一首的 play() promise 回调可能晚到, 把新一轮的状态写坏 ——
+   用一个代号(generation)认账: 不是当前这一轮的回调一律作废。 */
+var dmGen = 0;
 var DM_LOOP_META = {
   all: { label:'循环', full:'列表循环', desc:'放完回头再放' },
   one: { label:'单曲', full:'单曲循环', desc:'这一首一直放' },
@@ -11844,7 +12015,7 @@ function dmAudioEl(){
         return;
       }
       if(dmLoop === 'seq' && dm.idx >= SONGS.length - 1){
-        dmPause();
+        dmPause();   /* 顺序模式放完一遍就停 —— dmPause 会把连播意图一并清掉 */
         dmAudio.currentTime = 0;
         toast('顺序播放到头了, 歌单放完一遍。');
         return;
@@ -11866,7 +12037,7 @@ function dmAudioEl(){
     dmAudio.addEventListener('error', function(){
       /* 这首歌加载不出来 —— 别停在这儿干瞪眼, 换一首继续。
          连着坏了好几首就老实停下, 不然一首坏歌能把整首歌单堵死。 */
-      if(dmErrStreak >= 5){ dmPause(); toast('连着几首都没加载出来, 先歇一会儿。'); return; }
+      if(dmErrStreak >= 5){ dmPause(); toast('连着几首都没加载出来, 先歇一会儿。'); return; }   /* dmPause 清连播意图 */
       dmErrStreak++;
       toast('这首歌加载失败了, 换一首。');
       dmNext();
@@ -11934,7 +12105,8 @@ function dmPick(i){
   if(i === dm.idx && dm.playing){ dmPause(); return; }   /* 点正在放的 = 暂停 */
   dmHistPush(dm.idx);
   dm.idx = i;
-  if(dm.playing){ dm.playing = false; dmStart(); } else dmRender();
+  /* 判据是「想让它接着放」, 不是「此刻正在放」—— 自然放完时 dm.playing 已经是 false */
+  if(dmWantPlay){ dm.playing = false; dmStart(); } else dmRender();
 }
 /* 进度条: 按秒刷新(不逐帧抖 DOM), 点哪里跳哪里 */
 var dmLastSec = -1;
@@ -11964,13 +12136,23 @@ function dmStart(){
   if(dm.loadedIdx !== dm.idx){ a.src = SONGS[dm.idx].src; dm.loadedIdx = dm.idx; }
   /* 乱序模式: 这一首算"用过"了, 从袋子里拿掉, 免得这一轮里再放一遍 */
   if(dmLoop === 'mix') dmBagMarkPlayed(dm.idx);
+  /* 连播意图: 只要没被用户按停, 就一直想往下放 */
+  dmWantPlay = true;
+  var gen = ++dmGen;
   a.play().then(function(){
+    if(gen !== dmGen) return;   /* 已经换歌了, 这次回调作废 */
     dm.playing = true; dmRender(); dmVizStart();
     if(typeof brMusicSync === 'function') brMusicSync();   /* 电视台/电台页跟着亮"播出中" */
-  }).catch(function(){ toast('这首歌没加载出来, 稍后再试。'); });
+  }).catch(function(e){
+    if(gen !== dmGen) return;
+    /* 换 src 时浏览器会把上一次的 play() 判成 AbortError —— 那不是"这首歌坏了", 不必吓唬船长 */
+    if(e && e.name === 'AbortError') return;
+    toast('这首歌没加载出来, 稍后再试。');
+  });
 }
 function dmPause(){
   dm.playing = false;
+  dmWantPlay = false;   /* 用户主动按停 —— 连播意图到此为止 */
   if(dmAudio) dmAudio.pause();
   if(dm.raf){ cancelAnimationFrame(dm.raf); dm.raf = null; }
   dmVizFrame(0);   /* 定格成待机的矮柱 */
@@ -11987,7 +12169,8 @@ function dmNext(){
   /* 注意: 这里不能把 dmErrStreak 清零 —— 加载失败时也是走 dmNext,
      清零了就永远攒不到"连着坏五首"那个上限, 一首坏歌能把整张歌单堵死。
      真正的清零放在音频"真的响起来"那一刻(play 事件)。 */
-  if(dm.playing){ dm.playing = false; dmStart(); } else dmRender();
+  /* 判据是「想让它接着放」, 不是「此刻正在放」—— 自然放完时 dm.playing 已经是 false */
+  if(dmWantPlay){ dm.playing = false; dmStart(); } else dmRender();
 }
 function dmPrev(){
   if(!SONGS.length) return;
@@ -12000,7 +12183,8 @@ function dmPrev(){
   }
   if(n < 0) n = (dm.idx - 1 + SONGS.length) % SONGS.length;
   dm.idx = n;
-  if(dm.playing){ dm.playing = false; dmStart(); } else dmRender();
+  /* 判据是「想让它接着放」, 不是「此刻正在放」—— 自然放完时 dm.playing 已经是 false */
+  if(dmWantPlay){ dm.playing = false; dmStart(); } else dmRender();
 }
 $('#dmPlay').addEventListener('click', dmToggle);
 $('#dmNext').addEventListener('click', dmNext);
@@ -12122,6 +12306,8 @@ if(SONGS.length){
     dmShuffleStart();
     if(!dm.playing) dmArmGesture();
   }
+  /* 开站就 autoplay 被浏览器拦下的话, 意图还在(想放), 只是没响起来 ——
+     等船长第一次点一下屏幕, 手势兜底会把它接上。 */
 }
 /* ---------- 左下角双黑盒 · 灵动岛: 游客此刻在干嘛 ---------- */
 var dynLastText = '', dynT0 = Date.now(), dynLastActive = Date.now(), dynLastInput = 0;
@@ -12456,6 +12642,9 @@ document.addEventListener('keydown', function(e){
   if(e.key === 'Escape' && $('#spoilerWin').classList.contains('open')) $('#spoilerWin').classList.remove('open');
 });
 makeDraggable($('#spoilerWin'), $('#spoilerWin .titlebar'));
+/* 课表窗也该能搬 —— 船长说「课表不能拖动」。 */
+makeDraggable($('#csWin'), $('#csWin .titlebar'));
+makeDraggable($('#secretWin'), $('#secretWin .titlebar'));
 /* ---------- 计算器 ---------- */
 function calcToggle(open){
   var w = $('#calcWin');
@@ -12661,6 +12850,7 @@ function mineReveal(i){
   if(mOpenCount >= M_SIZE * M_SIZE - M_MINES){
     mState = 'win';
     clearInterval(mTimer);
+    foundSecret('mine');   /* 扫雷老兵: 一整盘雷都标出来了 */
     mCells.forEach(function(cc, n){ if(cc.mine && !cc.flag){ cc.flag = true; mFlags++; minePaint(n); } });
     mineCountShow();
     $('#mineFace').textContent = '8)';
@@ -15218,6 +15408,7 @@ function cbSolve() {
     CBS.playing = true;
     CBS.paused = false;
     cbSyncPlayBtn();
+    foundSecret('cube');   /* 魔方归位: 让它自己转回原样 */
     cbSay('解法 ' + sol.length + ' 步 (' + dt + 'ms), 开始还原。');
     cbTickQueue();
   });
@@ -15244,6 +15435,7 @@ function cbSolve4() {
     CBS.playing = true;
     CBS.paused = false;
     cbSyncPlayBtn();
+    foundSecret('cube');   /* 魔方归位: 四阶也算 */
     cbSay('四阶解法 ' + sol.length + ' 步 (' + dt + 'ms), 开始还原。');
     cbTickQueue();
   }, 30);
@@ -16442,6 +16634,8 @@ function snStep(){
   if(snFood && head.x === snFood.x && head.y === snFood.y){
     snScore += 10;
     $('#snScore').textContent = '得分 ' + snScore;
+    /* 长到二十节就算「长到二十节」—— 船够长才载得下人 */
+    if(snSnake.length >= 20) foundSecret('snake');
     snFood = snPlaceFood();
     if(snScore % 50 === 0 && snSpeed > 70){
       snSpeed -= 10;
@@ -16895,7 +17089,10 @@ var ENTRIES = [
     { d:'2026-12-12', h:'翻相册那会儿发现一件怪事: 在图库里点过一张, 回到相册窗再点另一张, 说的还是刚才那张。册子串了。现在相册窗一被点, 就先把当前册子抢回来。窄屏上十六个筛选键折成八行, 墙被挤没了——横着划本来就是设计。' },
     { d:'2026-12-12', h:'甲板音乐又进货了: 二十七首变五十九首。船长甩过来四十几个文件, 十一个跟库里已有的重了, 还有一个 desktop.ini 根本不是歌, 剩下三十二首都搬进船舱——《譬如我》、《世末积雨云》、《白鸟过河滩》、《权御天下》、《鳥の詩》、《泛泛人类不会祈祷》。' },
     { d:'2026-12-12', h:'播放器那个键以前只管循环, 现在管整个播放顺序: 循环、单曲、顺序、乱序四档。乱序不是每首都随机(那叫随机重播), 是整张歌单洗好放进一个袋子, 一轮里每首都恰好轮到一次。后来船长说那键看不全, 现在点开是个小菜单, 四档全列着, 每档一句人话, 当前那档黄底高亮, 点哪档切哪。' },
-    { d:'2026-12-12', h:'顺手补了三件小事: 乱序模式下按「上一首」会退回刚才那首(按编号减一听着像没换歌); 某首歌加载不出来就自动换下一首, 连着五首都坏才停下; 点开歌单以后左下角那摞面板会顶出屏幕, 现在按视口算高度, 只露整首不露半行。' }
+    { d:'2026-12-12', h:'顺手补了三件小事: 乱序模式下按「上一首」会退回刚才那首(按编号减一听着像没换歌); 某首歌加载不出来就自动换下一首, 连着五首都坏才停下; 点开歌单以后左下角那摞面板会顶出屏幕, 现在按视口算高度, 只露整首不露半行。' },
+    { d:'2026-12-13', h:'甲板音乐会自己接下一首了。以前一首放完就停在那儿, 得手动按下一首——病根是浏览器放完时先派发 pause 再派发 ended, 那个 pause 把状态按成了「没在放」。现在把「正在放」和「想接着放」拆成两件事, 只有船长自己按停, 连播的念头才断。' },
+    { d:'2026-12-13', h:'秘密图鉴.EXE 单独成了一扇窗: 二十三格, 一格一个彩蛋, 撞过的亮着写名字, 没撞到的是问号; 点哪一格, 底下就弹一段说明, 讲这东西怎么撞到的。这轮还加了五个新彩蛋: 扫雷标完整盘、魔方按还原、画板第一笔、贪吃蛇养到二十节、解开成绩档案。' },
+    { d:'2026-12-13', h:'灵动岛点开的课表窗以前搬不动——别的窗都挂了拖动的钩子, 就它漏了。现在能拖到顺手的位置。' }
   ];
 var entryIdx = ENTRIES.length - 1;
 (function(){
@@ -17442,6 +17639,29 @@ var PHONE_SPRITES = {
       '................',
     ]
   },
+  phAppSecret: {
+    out: '#3a2f22',
+    shadow: null,
+    pal: { N:'#6b4a2a', W:'#fff3cf', K:'#26201a', G:'#8fce63', Y:'#f2d97c' },
+    rows: [
+      '..NNNNNNNNNNNN..',
+      '.NWWWWWWWWWWWWN.',
+      'NWKKKKKKKKKKKKWN',
+      'NWKWWWWWWWWWWKWN',
+      'NWKWKKKKKKKKWKWN',
+      'NWKWWWWWWWWWWKWN',
+      'NWKWKKKKKKKKWKWN',
+      'NWKWWWWWWWWWWKWN',
+      'NWKWKKKKKKKKWKWN',
+      'NWKWWWWWWWWWWKWN',
+      'NWKWWWWWWWWWWKWN',
+      'NWKWKKKKKKKKWKWN',
+      'NWKWWWWWWWWWWKWN',
+      'NWKWKKKKKKKKWKWN',
+      'NWKWWWWWWWWWWKWN',
+      '.NNNNNNNNNNNNNN.',
+    ]
+  },
   phAppPc: {
     out: '#3a2f22',
     shadow: null,
@@ -17611,6 +17831,7 @@ var PHONE_APPS = [
   { k:'cube',    ic:'phAppCube',    lb:'魔方',   tgt:'cubeWin', open:function(){ if(typeof cubeToggle === 'function') cubeToggle(true); } },
   { k:'task',    ic:'phAppTask',    lb:'任务管理', tgt:'tmgrWin', open:function(){ if(typeof tmgrToggle === 'function') tmgrToggle(true); } },
   { k:'note',    ic:'phAppNote',    lb:'记事本', tgt:'noteWin', open:function(){ if(typeof noteToggle === 'function') noteToggle(true); } },
+  { k:'secret',  ic:'phAppSecret',  lb:'秘密',   tgt:'secretWin', open:function(){ if(typeof secretWinToggle === 'function') secretWinToggle(true); } },
   { k:'pc',      ic:'phAppPc',      lb:'我的电脑', tgt:'mypcWin', open:function(){ if(typeof mypcToggle === 'function') mypcToggle(true); } },
   { k:'sys',     ic:'phAppSys',     lb:'系统设置', tgt:'sysWin', open:function(){ if(typeof sysToggle === 'function') sysToggle(true, 'set'); } },
   { k:'sign',    ic:'phAppSign',    lb:'每日签到', open:function(){ if(typeof checkin === 'function') checkin(); } },
@@ -19148,12 +19369,13 @@ else boot();
   if(window.__wallWinShell) return;
   window.__wallWinShell = true;
 
-  var EXTRA_WINDOWS = ['csWin', 'wallWin'];
+  var EXTRA_WINDOWS = ['csWin', 'wallWin', 'secretWin'];
 
   /* 壳里的样式: 铺满整屏 + 身子自己滚 */
   var CSS = [
     'body.phone-app #phoneView > #csWin,',
-    'body.phone-app #phoneView > #wallWin{',
+    'body.phone-app #phoneView > #wallWin,',
+    'body.phone-app #phoneView > #secretWin{',
     '  position:absolute !important; left:0 !important; right:0 !important;',
     '  top:0 !important; bottom:0 !important; width:auto !important; max-width:none !important;',
     '  max-height:none !important; height:auto !important; transform:none !important;',
@@ -19161,15 +19383,19 @@ else boot();
     '  display:none; flex-direction:column; overflow:hidden;',
     '}',
     'body.phone-app #phoneView > #csWin.open,',
-    'body.phone-app #phoneView > #wallWin.open{display:flex !important}',
+    'body.phone-app #phoneView > #wallWin.open,',
+    'body.phone-app #phoneView > #secretWin.open{display:flex !important}',
     'body.phone-app #phoneView > #csWin > .titlebar,',
-    'body.phone-app #phoneView > #wallWin > .titlebar{position:sticky !important; top:0; z-index:3; flex:none}',
+    'body.phone-app #phoneView > #wallWin > .titlebar,',
+    'body.phone-app #phoneView > #secretWin > .titlebar{position:sticky !important; top:0; z-index:3; flex:none}',
     'body.phone-app #phoneView > #csWin > .cs-body,',
+    'body.phone-app #phoneView > #secretWin > .sec-body,',
     'body.phone-app #phoneView > #wallWin > .wp-body{',
     '  flex:1 1 auto; min-height:0; overflow-y:auto !important; -webkit-overflow-scrolling:touch;',
     '  overscroll-behavior:contain;',
     '}',
     'body.phone-app #phoneView > #csWin > .cs-foot,',
+    'body.phone-app #phoneView > #secretWin > .sec-foot,',
     'body.phone-app #phoneView > #wallWin > .wp-foot{flex:none}'
   ].join('\n');
 
