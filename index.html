@@ -1311,13 +1311,32 @@
   .dm-time{font-size:10.5px; color:#8a7d5f; margin-top:3px; text-align:right}
   .dm-list{margin-top:6px; max-height:104px; overflow-y:auto; background:rgba(247,242,227,.5);
     border:2px solid; border-color:#a89d84 #fff #fff #a89d84}
-  .dm-item{display:block; width:100%; text-align:left; padding:3px 7px; background:transparent; border:none;
+  .dm-item{display:flex; align-items:center; width:100%; text-align:left; padding:3px 7px; background:transparent; border:none;
     font-family:inherit; font-size:11.5px; color:#4a4335; cursor:pointer;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    white-space:nowrap; overflow:hidden}
   .dm-item:hover{background:rgba(232,224,204,.55)}
   .dm-item.on{background:#f2d97c; color:#4a3d1e; font-weight:bold}
-  .dm-item i{font-style:normal; margin-right:5px; color:#8a7d5f}
+  .dm-item i{font-style:normal; flex:none; margin-right:5px; color:#8a7d5f}
   .dm-item.on i{color:#4a3d1e}
+    /* ---------- 歌名横向滚动 (2026-12-19) ----------
+     * 船长的抱怨: 「给歌曲名加上简单滚动功能, 要不然看不全歌名」
+     * 长歌名以前被 text-overflow:ellipsis 直接砍掉 —— 歌名是找歌的关键。
+     * 三层: 行(flex) = [编号] [裁剪盒 .dm-nm] [内层 .dm-nm-t]
+     *   裁剪盒负责裁, 内层装着字; 字比盒子宽多少就把内层推多远,
+     *   推 100% 正好是「多出来的那一截」, 尾巴就露出来了。 */
+  .dm-nm{display:block; flex:1 1 auto; min-width:0;
+    overflow:hidden; white-space:nowrap}
+  .dm-nm-t{display:block; white-space:nowrap}
+  .dm-nm-t.dm-marquee{animation:dmNameScroll 10s linear infinite}
+    /* 一直在滚, 到尾巴停一下再跳回开头重来 ——
+       开头那一下必须就动(不然看着像坏了), 停在尾巴才不刺眼。 */
+  @keyframes dmNameScroll{0%{transform:translateX(0)} 80%{transform:translateX(-100%)} 100%{transform:translateX(-100%)}}
+    /* 划出视口的那几行先按住 —— 暂停的动画不烧 CPU,
+       划回来时接着从原来那个位置往下滚, 不用从头再来 */
+  .dm-nm-t.dm-paused{animation-play-state:paused}
+    /* 动不了的人就别动 —— 宁可少看几个字, 也别让人晕; 退回省略号 */
+  .dm-nm-t.dm-ell{overflow:hidden; text-overflow:ellipsis}
+  @media (prefers-reduced-motion: reduce){ .dm-nm-t.dm-marquee{animation:none} }
   .dm-ctrl{display:flex; align-items:center; gap:4px; margin-top:7px}
   .dm-btn{width:26px; height:22px; background:#e8e0cc; border:2px solid; border-color:#fff #a89d84 #a89d84 #fff;
     cursor:pointer; color:#4a3f2c; font-family:Consolas,monospace; font-size:10px; line-height:1; padding:0}
@@ -3194,7 +3213,6 @@ body.night #ttWin.stick-mode .tt-drop:active{border-color:#101828 #3a4763 #3a476
     padding:0;
     white-space:nowrap;
     overflow:hidden;
-    text-overflow:ellipsis;
     font-size:13px;
   }
   body:not(.phone-shell) #deckMusic .dm-item.on i{font-size:13px; flex:none}
@@ -3385,7 +3403,6 @@ body.night #ttWin.stick-mode .tt-drop:active{border-color:#101828 #3a4763 #3a476
     padding:0;
     white-space:nowrap;
     overflow:hidden;
-    text-overflow:ellipsis;
     font-size:12px;
   }
   body:not(.phone-shell) #deckMusic .dm-ctrl{margin:0; flex:none; gap:4px}
@@ -5000,7 +5017,8 @@ body.phone-shell.pb-music-open #pbMusic #deckMusic .dm-list{
 body.phone-shell.pb-music-open #pbMusic #deckMusic .dm-item{
   display:flex; align-items:center; width:100%; min-height:40px; padding:0 8px;
   font-size:13px; line-height:1.2; color:#4a4335; background:transparent;
-  border:none; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  /* 字在 .dm-nm 里, 裁剪交给那个盒子(歌名滚动) */
+  border:none; text-align:left; white-space:nowrap; overflow:hidden;
 }
 body.phone-shell.pb-music-open #pbMusic #deckMusic .dm-item i{
   font-style:normal; flex:none; margin-right:6px; font-size:13px; color:#8a7d5f;
@@ -5264,11 +5282,12 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
   body:not(.phone-shell).dm-list-open #deckMusic #dmList > *{display:block}
   body:not(.phone-shell).dm-list-open #deckMusic .dm-item{
     min-height:40px; font-size:13px; padding:6px 8px;
-    display:block; width:100%; text-align:left;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    /* flex: 编号在左, 歌名盒子在右(歌名滚动的结构靠这个排) */
+    display:flex; align-items:center; width:100%; text-align:left;
+    white-space:nowrap; overflow:hidden;
   }
   body:not(.phone-shell).dm-list-open #deckMusic .dm-item.on{
-    display:block; min-height:40px;
+    display:flex; align-items:center; min-height:40px;
   }
   body:not(.phone-shell).dm-list-open #deckMusic .dm-item i{font-size:13px}
   body:not(.phone-shell).dm-list-open #deckMusic #dmDeskToggle{
@@ -9248,7 +9267,6 @@ var SONGS = [
   { name:'达拉崩吧 · 洛天依 / 言和（原创）', src:'docs/music/song-53.mp3' },
   { name:'私は雨（我是雨）· 稲葉曇 / 歌愛ユキ', src:'docs/music/song-54.mp3' },
   { name:'only my railgun · fripSide（《某科学的超电磁炮》OP）', src:'docs/music/song-55.mp3' },
-  { name:'自由落体 · 可可维嘉（人声本家）', src:'docs/music/song-56.mp3' },
   { name:'泛泛人类不会祈祷 · warma（人声本家）', src:'docs/music/song-57.mp3' },
   { name:'ドゥーマー（末日论者）· 洛天依', src:'docs/music/song-58.mp3' },
   { name:'《譬如我》可那些没有天赋的人呢？· 洛天依（原创初投稿）', src:'docs/music/song-59.mp3' }
@@ -10440,7 +10458,7 @@ function showWelcome(){
   var secN = (typeof SECRETS !== 'undefined') ? SECRETS.length : 0;
   var secEl = $('#wcSecretN');
   if(secEl) secEl.textContent = secN;
-  syncSongCount();
+syncSongCount();
   var manEl = $('#wcManifestN');
   if(manEl) manEl.textContent = 'MANIFEST · ' + (typeof days !== 'undefined' ? days : 0) + ' 天';
   $('#wcDevice').textContent = window.innerWidth < 760
@@ -12113,6 +12131,9 @@ function dmHistPush(i){
   dmHist.push(i);
   if(dmHist.length > 50) dmHist.shift();
 }
+/* 歌名滚动用的两个状态 —— 声明排在 dmRender 之前(教训 124: 声明要排在第一次用它的调用之前) */
+var dmNameIO = null;
+var dmNameTimer = null;
 function dmRender(){
   $('#dmCount').textContent = SONGS.length ? (dm.idx + 1) + '/' + SONGS.length : '0/0';
   $('#dmPlay').textContent = dm.playing ? '❚❚' : '▶';
@@ -12122,7 +12143,10 @@ function dmRender(){
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'dm-item' + (i === dm.idx ? ' on' : '');
-    b.innerHTML = '<i>' + (i === dm.idx && dm.playing ? '♪' : (i + 1) + '.') + '</i>' + s.name;
+    /* 歌名单独套一层: 编号在外面, 字在裁剪盒里(见 CSS 那段注释) */
+    b.innerHTML = '<i>' + (i === dm.idx && dm.playing ? '♪' : (i + 1) + '.') + '</i>' +
+      '<span class="dm-nm"><span class="dm-nm-t"></span></span>';
+    b.querySelector('.dm-nm-t').textContent = s.name;
     b.title = s.name;
     b.addEventListener('click', function(){ dmPick(i); });
     list.appendChild(b);
@@ -12130,6 +12154,132 @@ function dmRender(){
   var on = list.querySelector('.dm-item.on');
   if(on) on.scrollIntoView({ block: 'nearest' });
   dmProgSync(true);
+  dmNameScroll();   /* 歌名有多长, 推多远 —— 量完才算得出 */
+}
+
+/* ---------- 歌名横向滚动: 量宽度 + 决定推多远 ----------
+ * 每一行有裁剪盒(.dm-nm)和装字的内层(.dm-nm-t)。
+ * 量出「字比盒子宽多少」(over) → 内层盒宽设成 over
+ * → 整块往左推 100% 就正好把尾巴露出来。
+ * 只有「看得见的那几行」动 —— 抽屉里五十八行全动就太闹了。 */
+/* ---------- 离屏测量盒: 量所有歌名的自然宽度 ----------
+ * 为什么不用行里的盒子量: 桌面档歌单里只有「正在放的那首」是显示的
+ *   (body:not(.phone-shell) #deckMusic #dmList > *:not(.on){display:none}),
+ * 其余五十七首 display:none, 量不到宽度。
+ * 所以拿一个离屏的盒子量 —— 写一遍、读一遍(一批一次重排, 别一行一行逼它排)。 */
+var dmNameMeas = null;
+function dmNameMeasure(names, cs){
+  if(!dmNameMeas){
+    dmNameMeas = document.createElement('div');
+    dmNameMeas.id = 'dmNameMeas';
+    dmNameMeas.setAttribute('aria-hidden', 'true');
+    dmNameMeas.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;' +
+      'white-space:nowrap;pointer-events:none;overflow:visible;';
+    document.body.appendChild(dmNameMeas);
+  }
+  var host = dmNameMeas;
+  if(cs){
+    host.style.fontFamily = cs.fontFamily;
+    host.style.fontSize = cs.fontSize;
+    host.style.fontWeight = cs.fontWeight;
+    host.style.fontStyle = cs.fontStyle;
+    host.style.letterSpacing = cs.letterSpacing;
+  }
+  var spans = [];
+  names.forEach(function(n){                     /* 第一批写 */
+    var sp = document.createElement('span');
+    sp.style.display = 'inline-block';
+    sp.style.whiteSpace = 'nowrap';
+    sp.textContent = n;
+    host.appendChild(sp);
+    spans.push(sp);
+  });
+  var widths = spans.map(function(sp){ return sp.getBoundingClientRect().width; });  /* 第二批读 */
+  spans.forEach(function(sp){ host.removeChild(sp); });
+  return widths;
+}
+
+/* ---------- 歌名横向滚动: 量宽度 + 决定推多远 ----------
+ * 每一行有裁剪盒(.dm-nm)和装字的内层(.dm-nm-t)。
+ * 字比盒子宽多少(over)就推多远 —— 内层的盒宽设成 over,
+ * 动画 translateX(-100%) 正好推这么多, 尾巴就露出来了。
+ * 只有「看得见的那几行」动 —— 抽屉里五十八行全动就太闹了。 */
+function dmNameScroll(){
+  var list = $('#dmList');
+  if(!list) return;
+  var boxes = $$('#dmList .dm-nm');   /* 复数! $ 是 querySelector, 只拿一个 */
+  if(!boxes.length) return;
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /* 裁剪盒的宽度: 每一行都一样宽, 拿「看得见的那一行」当基准 */
+  var avail = 0, cs = null;
+  for(var i = 0; i < boxes.length; i++){
+    if(boxes[i].clientWidth){
+      avail = boxes[i].clientWidth;
+      cs = getComputedStyle(boxes[i].firstElementChild || boxes[i]);
+      break;
+    }
+  }
+  if(!avail) return;   /* 现在一行都看不见 —— 等 class 变了再量 */
+  /* 所有歌名的自然宽度 */
+  var names = SONGS.map(function(x){ return x.name; });
+  var nats = dmNameMeasure(names, cs);
+  /* 上一轮的观察目标都作废了, 重新盯 */
+  if(dmNameIO){ try{ dmNameIO.disconnect(); }catch(e){} dmNameIO = null; }
+  var rows = [];
+  boxes.forEach(function(box, k){
+    var inner = box.firstElementChild;
+    if(!inner) return;
+    var nat = (typeof nats[k] === 'number') ? nats[k] : 0;
+    var over = nat - avail + 1;   /* 尾部多留一像素, 免得最后一个字被切掉半个 */
+    if(over > 2){
+      if(reduce){
+        inner.style.width = avail + 'px';   /* 不推, 退回省略号 */
+        inner.classList.remove('dm-marquee','dm-paused');
+        inner.classList.add('dm-ell');
+        inner.removeAttribute('data-over');
+      } else {
+        inner.style.width = over + 'px';   /* 推 100% 就是推这么多 */
+        inner.setAttribute('data-over', over);
+        var dur = Math.min(14, Math.max(4, 4 + over / 22));   /* 滚得长的慢一点, 别太磨人 */
+        inner.style.animationDuration = dur + 's';
+        /* 负延迟把每一行错开 —— 但要错在「滚动段」里, 别错进静止段 */
+        var frac = (k * 0.37) % 1;
+        inner.style.animationDelay = (-((0.10 + 0.68 * frac) * dur)) + 's';
+        inner.classList.remove('dm-ell');
+        inner.classList.add('dm-marquee','dm-paused');   /* 先按住, IO 说进视口了才放行 */
+      }
+    } else {
+      inner.style.width = '';
+      inner.removeAttribute('data-over');
+      inner.classList.remove('dm-marquee','dm-ell','dm-paused');
+    }
+    rows.push({ box:box, inner:inner });
+  });
+  /* 只让看得见的行动: 进视口才动, 出视口就按住(接着走, 不从头再来) */
+  if(window.IntersectionObserver){
+    dmNameIO = new IntersectionObserver(function(ents){
+      ents.forEach(function(e){
+        var inner = e.target.querySelector('.dm-nm-t');
+        if(!inner) return;
+        if(e.isIntersecting) inner.classList.remove('dm-paused');
+        else inner.classList.add('dm-paused');
+      });
+    }, { root: list, threshold: 0 });
+    rows.forEach(function(r){ dmNameIO.observe(r.box.parentNode); });
+  }
+}
+function dmNameScrollSoon(){
+  if(dmNameTimer) clearTimeout(dmNameTimer);
+  dmNameTimer = setTimeout(function(){ dmNameTimer = null; dmNameScroll(); }, 150);
+}
+/* 窗口大小变了, 歌名的可用宽度也变了 —— 重新量一遍 */
+/* 这一段必须挂在顶层: showWelcome() 会被调用多次, 挂在函数体里
+   就会一次一次地叠加监听器, 每次 resize 都白干好几遍。 */
+window.addEventListener('resize', dmNameScrollSoon);
+/* body 的 class 一变(手机壳接管 / 面板进主屏槽 / 夜航), 宽度可能跟着变 */
+if(window.MutationObserver){
+  new MutationObserver(function(){ dmNameScrollSoon(); })
+    .observe(document.body, { attributes:true, attributeFilter:['class'] });
 }
 function dmPick(i){
   if(i === dm.idx && dm.playing){ dmPause(); return; }   /* 点正在放的 = 暂停 */
@@ -17127,7 +17277,9 @@ var ENTRIES = [
     { d:'2026-12-19', h:'手册里那两处数字改成让代码现算: 唱几首、日记多少篇, 以后加了不用再手改。那条「一百零六篇」就是教训——昨天写的, 今天加了一条日记就过期了。' },
     { d:'2026-12-19', h:'线上跑的时候有条断言红了, 量了半天才发现不是船的毛病, 是我把「网络缓冲到哪儿」当成了「能不能放」。判据要量行为, 别掺进环境的快慢。' },
     { d:'2026-12-19', h:'欢迎信也重写了一遍。船长指着徽章那行说「编外船员(该发工牌了)」不对味——工牌是打工人味。改成「常驻旅客(船都认得你了)」。信里其它几处旧话也一并收拾了。' },
-    { d:'2026-12-19', h:'系统属性窗拆成五档了: 系统、设置、背景、图鉴、游客。原来「游客」那一档塞着资料表加秘密图鉴加说明, 长得顶出屏幕。背景那一档放壁纸, 图鉴那一档放秘密清单, 游客那档只留关于我自己的。' }
+    { d:'2026-12-19', h:'系统属性窗拆成五档了: 系统、设置、背景、图鉴、游客。原来「游客」那一档塞着资料表加秘密图鉴加说明, 长得顶出屏幕。背景那一档放壁纸, 图鉴那一档放秘密清单, 游客那档只留关于我自己的。' },
+    { d:'2026-12-19', h:'歌单里的长名字终于看得全了。以前「権御天下 · 洛天依…」后面挂着一串省略号, 到底后面是什么只能靠猜。现在长名字会自己横向滚过去, 滚到尾巴停一下再滚回来。短名字不动, 看不见的那几行也不动。' },
+    { d:'2026-12-19', h:'第 56 首下架了——「自由落体 · 可可维嘉」跟第 47 首「自由落体 · 诗岸」撞名, 音频文件也一并从仓库里拿走。歌单现在是五十八首。顺手把探针里写死的数字全改成跟源码走, 省得下次进货再改一遍。' }
   ];
 var entryIdx = ENTRIES.length - 1;
 (function(){
