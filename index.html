@@ -499,6 +499,7 @@
   /* 计算器 / 扫雷的夜航配色 */
   body.night #calcWin, body.night #mineWin{background:#1a2338; border-color:#3a4763}
   body.night .calc-display{background:#0d1322; border-color:#101828 #3a4763 #3a4763 #101828; color:#ffd166}
+  body.night .calc-display.err{color:#ff9d8a}
   body.night .calc-grid button{background:#243050; border-color:#3a4763 #101828 #101828 #3a4763; color:#c8cfdd}
   body.night .calc-grid button:active{border-color:#101828 #3a4763 #3a4763 #101828}
   body.night .calc-grid button.op{background:#2c3a5c}
@@ -654,6 +655,8 @@
   .calc-display{background:#fbf7ec; border:2px solid; border-color:#6f6f6f #fff #fff #6f6f6f; padding:5px 10px;
     text-align:right; font-family:Consolas,monospace; font-size:20px; margin-bottom:8px; min-height:28px;
     color:#2e2a22; overflow:hidden; white-space:nowrap}
+  /* 「不能除零」: 这台老计算器不给你数字, 只给你一句红字 —— 错就该看着像错 */
+  .calc-display.err{color:#b3261e; font-weight:bold}
   .calc-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:5px}
   .calc-grid button{height:34px; font-family:"SimHei","黑体",sans-serif; font-size:14px; color:#222;
     background:#d9d9d9; border:2px solid; border-color:#fff #6f6f6f #6f6f6f #fff; cursor:pointer}
@@ -5797,7 +5800,7 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
       <li>左下角三块小面板: <b>甲板音乐</b>(<span id="hcSongN">…</span>首已上架——VOCALOID 加英文歌和动漫主题曲, 像素频谱跟着唱) + <b>船长状态</b>(课表+学生假期双驱动的状态灯, 法定节假日自动切放假模式, 地点/事情/心情实时更新) + <b>灵动岛</b>(实时报你此刻在干嘛, 顺便记你上船几分钟)</li>
       <li>主窗口右上角那三个键不是摆设: <b>—</b> 收起正文只留任务栏(方便开别的), <b>□</b> 弹壁纸窗, 九张图摆成九宫格, 点谁换谁, 底下还能拖面纱浓度(数字越大壁纸越淡, 字永远压得住, 夜里自动盖厚一点); <b>✕</b> 全屏只剩壁纸, 右上角留个把手能叫回来</li>
       <li>站名 / 副标题 / 运行天数 / 各板块标题 / 便利贴 / 页脚时钟 — 挨个点过去, 全都有回应</li>
-      <li>开始菜单里有<b>每日签到</b>: +5 海里, 连签 7 天翻倍; 游客信息里能领<b>像素船票</b>(可下载), 还有<b>秘密清单</b> — 全站藏着 23 个秘密, 撞到一个记一个</li>
+      <li>开始菜单里有<b>每日签到</b>: +5 海里, 连签 7 天翻倍; 游客信息里能领<b>像素船票</b>(可下载), 还有<b>秘密清单</b> — 全站藏着 <span id="hcSecretN">…</span> 个秘密, 撞到一个记一个</li>
       <li>相册: 十五本板块相册(开了十一本, 拾贰~拾伍四本留成空位), 点封面选中, 双击封面或点「翻开相册」在独立窗口里看全部图片; 图片点开放大, <b>← →</b> 切换, <b>Esc</b> 关闭; 大图左上角可<b>单张下载</b>, 相册窗口里能<b>整本打包带走</b>; 每张照片都能单独留言——点大图下面的「💬 这张的留言」就开一条属于它的讨论串, 登录 GitHub 就能写, 换照片会自动收起</li>
       <li>图库: 任务栏的「图片搜索.EXE」有两档——<b>找图</b>按关键词和标签翻, <b>图库</b>把全站二百四十四张(照片 + 像素画)铺成一面墙, 上面一条筛选条能按册子挑(校园与操场/桌面与笔记/食堂与餐桌/天光与远路); 墙上点哪张, 那张就进大灯箱, 留言和下载跟相册里的一样</li>
       <li>日记.EXE 里多了一个<b>航海手账</b>页签: 上面是航程里程碑表(0 海里 下水那天 / 10 挂上红帆 / 30 海鸥来串门 / 60 换上金帆 / 100 桅杆挂起夜灯), 到了打个勾; 下面是日记时间线, <span id="hcEntryN">…</span>篇按日期排下来</li>
@@ -5814,7 +5817,7 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
       <li><b>e 小站浏览器</b> — 船际网络认证站点: 复古主页 / 船舱BBS / 气象台 / 灯塔日报 / 舰载电视台(点谁谁开唱) / 海妖软件站(安装即打开) / 船际相簿馆(点一本相册.EXE替你翻) / 漂流瓶邮局; 乱输网址有老式 404, 输 deepsea 有惊喜, 夜里还有一台电台不播节目单</li>
       <li><b>漏 沙漏.EXE</b> — 像素沙漏倒计时, 沙粒真实掉落; 1/3/5/10/25 分钟五档(默认 3 分), 写作业开 25 分钟正好</li>
       <li><b>画 画板.EXE</b> — 24×24 像素画板: 画笔/油漆桶/橡皮/撤销, 画完点"下载 PNG"打包带走; 白天夜里换底色, 画作不丢</li>
-      <li><b>秘 秘密图鉴.EXE</b> — 这艘船藏起来的东西都在这一页: 二十三格, 一格一个彩蛋, 撞到过的亮着并写上名字, 没撞到的是问号; <b>点哪一格, 底下就有一段说明</b>, 讲这东西怎么撞到的</li>
+      <li><b>秘 秘密图鉴.EXE</b> — 这艘船藏起来的东西都在这一页: <span id="hcSecretCn">…</span>格, 一格一个彩蛋, 撞到过的亮着并写上名字, 没撞到的是问号; <b>点哪一格, 底下就有一段说明</b>, 讲这东西怎么撞到的</li>
       <li><b>阳 太阳系.EXE</b> — 真实比例+真实周期: 左侧星球列表点谁去谁, 拖动平移, 滚轮缩放, 点行星看资料; 找不到地球? 先缩小看全家福, 再凑近</li>
       <li><b>倒 倒数日.EXE</b> — 内置节日与纪念日倒数(含农历, 还会自动追最近的周五) + 自定义事件可写详细说明, 谁的日子近谁排前面</li>
       <li><b>搜 图片搜索.EXE</b> — 按内容和标签找图: 输入"猫/操场/云/毕业"这类关键词, 或直接点标签; 点结果原图大图看; 另一档是图库</li>
@@ -8159,7 +8162,10 @@ var SECRETS = [
   ['cube', '魔方归位', '把魔方打乱之后按「还原」, 让它自己转回原样。三阶、二阶、四阶都算 —— 四阶那个可不好算。'],
   ['paint', '第一笔', '在画板里落下第一笔。二十四乘二十四的小格子, 从空白到有东西, 就差你这一下。'],
   ['snake', '长到二十节', '在贪吃蛇里把自己养到二十节那么长。船够长才载得下人, 对吧。'],
-  ['grade', '档案的主人', '用口令解开成绩监控里那份加密档案。那里面是你自己 —— 不想让人看见也由你, 但毕竟是你自己的。']
+  ['grade', '档案的主人', '用口令解开成绩监控里那份加密档案。那里面是你自己 —— 不想让人看见也由你, 但毕竟是你自己的。'],
+  /* ---- 2026-12-19 新加的两个 ---- */
+  ['divzero', '没有倒数', '在计算器里除以零。屏幕上不会给你数字, 只给你一句「不能除零」—— 有些东西不是算不出来, 是不能那么算。'],
+  ['hourglass', '沙漏见底', '让沙漏第一次流到底 —— 一分钟也行, 二十五分钟也行。等最后那粒沙落下来, 你才看见时间原来是被一颗一颗数出来的。']
 ];
 /* 读一条彩蛋: 老结构是 [id, 名字] 两元组, 新结构多一段说明 ——
    两种都得能读(别让老数据把新界面撑坏)。 */
@@ -9210,6 +9216,14 @@ function syncSongCount(){
   if(typeof ENTRIES !== 'undefined'){
     var c = $('#hcEntryN'); if(c) c.textContent = cnNum(ENTRIES.length);
   }
+  /* 秘密数也一样现算 —— 写死「23 个秘密」过一天就过期(教训 139) */
+  syncSecretCount();
+}
+/* 秘密数现算: 帮助.chm 里那两处留了空位, 这里填 */
+function syncSecretCount(){
+  if(typeof SECRETS === 'undefined' || !SECRETS || !SECRETS.length) return;
+  var a = $('#hcSecretN'); if(a) a.textContent = String(SECRETS.length);
+  var b = $('#hcSecretCn'); if(b) b.textContent = cnNum(SECRETS.length);
 }
 var SONGS = [
   { name:'月が綺麗ねと言われたい！ · 初音ミク', src:'docs/music/song-1.mp3' },
@@ -9615,6 +9629,8 @@ $('#tbHg').addEventListener('click', function(){ hgToggle(true); });
 $('#hgClose').addEventListener('click', function(){ hgToggle(false); });
 var hg = { total: 180, remain: 180, running: false, done: false };
 var hgIv = null, hgRAF = null, hgFrame = 0, hgGrains = [];
+/* 「第一次漏完」只算一次 —— 记在 localStorage 里, 刷新页面回来它还是「第一次」 */
+var hgFirstDone = (function(){ try { return localStorage.getItem('hgFirstDone') === '1'; } catch(e){ return false; } })();
 function hgShow(){
   var s = Math.ceil(hg.remain);
   $('#hgLed').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
@@ -9626,7 +9642,15 @@ function hgTick(){
     hg.running = false; hg.done = true;
     clearInterval(hgIv); hgIv = null;
     $('#hgStart').textContent = '开始';
-    $('#hgNote').textContent = '沙漏流完了。点翻转重置, 沙子再跑一轮。';
+    /* 第一次漏完: 算一个彩蛋, 而且一辈子只算一次 */
+    if(!hgFirstDone){
+      hgFirstDone = true;
+      try{ localStorage.setItem('hgFirstDone', '1'); }catch(e){}
+      $('#hgNote').textContent = '沙漏见底了 —— 第一次。最后那粒沙落下来的时候, 你才看见时间是怎么被数出来的。';
+      foundSecret('hourglass');
+    } else {
+      $('#hgNote').textContent = '沙漏流完了。点翻转重置, 沙子再跑一轮。';
+    }
     confetti();
     sdBeep(1318, .12);
   }
@@ -12835,7 +12859,12 @@ function calcToggle(open){
 $('#tbCalc').addEventListener('click', function(){ calcToggle(true); });
 $('#calcClose').addEventListener('click', function(){ calcToggle(false); });
 var calcState = { cur:'0', prev:null, op:null, fresh:true };
-function calcShow(){ $('#calcDisplay').textContent = calcState.cur; }
+function calcShow(){
+  var d = $('#calcDisplay');
+  d.textContent = calcState.cur;
+  /* 除零那一句是红的 —— 错就该看着像错(夜航有另一套颜色) */
+  d.classList.toggle('err', calcState.cur === '不能除零');
+}
 function calcEval(a, op, b){
   a = parseFloat(a); b = parseFloat(b);
   var r = op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : (b === 0 ? NaN : a / b);
@@ -12869,6 +12898,8 @@ function calcInput(k){
       calcState.cur = calcEval(calcState.prev, calcState.op, calcState.cur);
     calcState.prev = calcState.cur; calcState.op = k; calcState.fresh = true;
   }
+  /* 除以零: 这台老计算器不给你数字, 只给你一句「不能除零」—— 也是这艘船的一个彩蛋 */
+  if(calcState.cur === '不能除零') foundSecret('divzero');
   calcShow();
 }
 $$('#calcWin .calc-grid button').forEach(function(b){
@@ -17278,8 +17309,8 @@ var ENTRIES = [
     { d:'2026-12-19', h:'线上跑的时候有条断言红了, 量了半天才发现不是船的毛病, 是我把「网络缓冲到哪儿」当成了「能不能放」。判据要量行为, 别掺进环境的快慢。' },
     { d:'2026-12-19', h:'欢迎信也重写了一遍。船长指着徽章那行说「编外船员(该发工牌了)」不对味——工牌是打工人味。改成「常驻旅客(船都认得你了)」。信里其它几处旧话也一并收拾了。' },
     { d:'2026-12-19', h:'系统属性窗拆成五档了: 系统、设置、背景、图鉴、游客。原来「游客」那一档塞着资料表加秘密图鉴加说明, 长得顶出屏幕。背景那一档放壁纸, 图鉴那一档放秘密清单, 游客那档只留关于我自己的。' },
-    { d:'2026-12-19', h:'歌单里的长名字终于看得全了。以前「権御天下 · 洛天依…」后面挂着一串省略号, 到底后面是什么只能靠猜。现在长名字会自己横向滚过去, 滚到尾巴停一下再滚回来。短名字不动, 看不见的那几行也不动。' },
-    { d:'2026-12-19', h:'第 56 首下架了——「自由落体 · 可可维嘉」跟第 47 首「自由落体 · 诗岸」撞名, 音频文件也一并从仓库里拿走。歌单现在是五十八首。顺手把探针里写死的数字全改成跟源码走, 省得下次进货再改一遍。' }
+    { d:'2026-12-19', h:'歌单里的长名字终于看得全了 —— 长名字现在会自己横向滚过去, 滚到尾巴停一下再滚回来, 短名字不动, 看不见的那几行也不动。第 56 首也下架了: 「自由落体 · 可可维嘉」跟第 47 首「自由落体 · 诗岸」撞名, 音频文件一并从仓库里拿走, 歌单现在是五十八首。' },
+    { d:'2026-12-19', h:'又添了两个彩蛋: 在计算器里除以零(屏幕上不给数字, 只给一句红字的「不能除零」), 还有让沙漏第一次漏到底(那一下只算一次, 一辈子只记一回)。' }
   ];
 var entryIdx = ENTRIES.length - 1;
 (function(){
