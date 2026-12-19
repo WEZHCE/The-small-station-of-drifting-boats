@@ -6264,6 +6264,8 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
   <div class="sys-tabs">
     <button class="sys-tab on" data-tab="sys" type="button">系统</button>
     <button class="sys-tab" data-tab="set" type="button">设置</button>
+    <button class="sys-tab" data-tab="wall" type="button">背景</button>
+    <button class="sys-tab" data-tab="secret" type="button">图鉴</button>
     <button class="sys-tab" data-tab="visit" type="button">游客</button>
   </div>
   <div class="sys-body">
@@ -6296,6 +6298,9 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
         <label class="set-check"><input type="checkbox" id="setPhoneShell"> 手机壳界面 <span class="set-note" style="display:inline">(窄屏上另起一套: 状态栏、弹簧板、底栏; 关掉就是老样子。)</span></label>
       </div>
 <!-- <<< 手机壳开关 <<< -->
+
+    </div>
+    <div class="sys-panel" id="sysPanelWall">
       <div class="set-row">
         <div class="set-label">壁纸</div>
         <div class="set-opts" id="setWall">
@@ -6319,8 +6324,8 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
         </div>
         <div class="set-note">数字越大, 壁纸越淡, 越不跟正文抢眼睛。想看清图就把浓度往左拉。</div>
       </div>
-
     </div>
+    <div class="sys-panel" id="sysPanelSecret"></div>
     <div class="sys-panel" id="sysPanelVisit"></div>
   </div>
   <div class="sys-foot">改动即时生效, 资料只存在你这台电脑上, 船上不装监控。</div>
@@ -10297,6 +10302,8 @@ function sysPickTab(t){
   $$('#sysWin .sys-tab').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === t); });
   $('#sysPanelSys').classList.toggle('on', t === 'sys');
   $('#sysPanelSet').classList.toggle('on', t === 'set');
+  $('#sysPanelWall').classList.toggle('on', t === 'wall');
+  $('#sysPanelSecret').classList.toggle('on', t === 'secret');
   $('#sysPanelVisit').classList.toggle('on', t === 'visit');
 }
 $$('#sysWin .sys-tab').forEach(function(b){
@@ -10319,6 +10326,9 @@ function sysFill(){
     sysRow('处理器', '船长的大脑 ×1, 单核, 常年超频') +
     sysRow('屏幕', screen.width + '×' + screen.height + ' · ' + screen.colorDepth + '位色') +
     sysRow('浏览器', sysBrowser() + '(船际网络认证)') +
+    sysRow('语言', navigator.language) +
+    sysRow('时区', sysTZ()) +
+    sysRow('视野', window.innerWidth + '×' + window.innerHeight + '(浏览器视口)') +
     sysRow('渲染引擎', '手写 HTML + CSS + JS, 无框架无后端') +
     sysRow('在线状态', navigator.onLine ? '已接入船际网络' : '离线漂流中') +
     sysRow('已航行', days + ' 天(2026-08-21 下水)') +
@@ -10332,34 +10342,36 @@ function sysFill(){
   var d = new Date();
   var now = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + ' ' +
     ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  /* 「图鉴」那一档: 秘密清单 —— 撞到过的亮着, 没撞到的还是问号 */
+  var found = secretFound();
+  var secNames = found.map(function(id){
+    var s = null; SECRETS.forEach(function(x){ if(x[0] === id) s = x; });
+    return s ? s[1] : id;
+  });
+  $('#sysPanelSecret').innerHTML =
+    '<table class="info-table">' +
+    sysRow('秘密清单', found.length + ' / ' + SECRETS.length + ' 已发现') +
+    '</table>' +
+    /* 按钮放在表格**外面** —— <p> 塞在 <table> 里会被解析器踢出来, 按钮就跑到表上面去了 */
+    '<p class="set-note"><button type="button" id="secOpenBtn" class="sec-open-btn">打开秘密图鉴.EXE »</button></p>' +
+    (secNames.length
+      ? '<p class="set-note">已发现: ' + secNames.join(' · ') + ' — 剩下的在站里自己撞。</p>'
+      : '<p class="set-note">一个秘密都还没撞到 — 这站里藏着 ' + SECRETS.length + ' 个, 挨个点过去总会有。</p>') +
+    '<div class="sb-grid">' + SECRETS.map(function(s){
+      var got = found.indexOf(s[0]) >= 0;
+      return '<span class="sb-cell' + (got ? ' got' : '') + '" title="' + (got ? s[1] : '还没撞到') + '">' +
+        (got ? s[1] : '? ? ?') + '</span>';
+    }).join('') + '</div>' +
+    '<p class="set-note">每个秘密都有一页说明, 讲它怎么撞到的 — 打开图鉴点一格就知道。</p>';
+  /* 「游客」那一档: 只剩旅客资料 —— 秘密图鉴那块搬到「图鉴」档去了 */
   $('#sysPanelVisit').innerHTML =
     '<table class="info-table">' +
     sysRow('身份', '第 ' + visitN + ' 次上船 · ' + rank) +
     sysRow('首次登船', visitFirst || '(航海日志泡了海水, 没查到)') +
     sysRow('本次靠岸', now) +
-    sysRow('语言', navigator.language) +
-    sysRow('时区', sysTZ()) +
-    sysRow('视野', window.innerWidth + '×' + window.innerHeight + '(浏览器视口)') +
     sysRow('来路', from) +
     sysRow('网络', navigator.onLine ? '在线' : '离线') +
-    sysRow('秘密清单', secretFound().length + ' / ' + SECRETS.length + ' 已发现') +
-    '<p class="set-note"><button type="button" id="secOpenBtn" class="sec-open-btn">打开秘密图鉴.EXE »</button></p>' +
     '</table>' +
-    (function(){
-      var names = secretFound().map(function(id){
-        var s = null; SECRETS.forEach(function(x){ if(x[0] === id) s = x; });
-        return s ? s[1] : id;
-      });
-      return names.length
-        ? '<p class="set-note">已发现: ' + names.join(' · ') + ' — 剩下的在站里自己撞。</p>'
-        : '<p class="set-note">一个秘密都还没撞到 — 这站里藏着 ' + SECRETS.length + ' 个, 挨个点过去总会有。</p>';
-    })() +
-    /* 秘密图鉴: 撞到过的亮着, 没撞到的还是问号 */
-    '<div class="sb-grid">' + SECRETS.map(function(s){
-      var got = secretFound().indexOf(s[0]) >= 0;
-      return '<span class="sb-cell' + (got ? ' got' : '') + '" title="' + (got ? s[1] : '还没撞到') + '">' +
-        (got ? s[1] : '? ? ?') + '</span>';
-    }).join('') + '</div>' +
     '<p class="set-note">以上资料只存在你这台电脑的 localStorage 里, 不上传任何地方 — 船上不装监控。</p>' +
     '<div class="wc-again"><button id="tkOpen" type="button">领取像素船票 »</button> <button id="wcAgain" type="button">再看一遍欢迎信 »</button></div>';
 }
@@ -10457,7 +10469,9 @@ $('#welcomeWrap').addEventListener('click', function(e){ if(e.target === this) h
 $('#sysPanelVisit').addEventListener('click', function(e){
   if(e.target.closest('#wcAgain')){ smClose(); sysToggle(false); showWelcome(); }
   if(e.target.closest('#tkOpen')){ smClose(); sysToggle(false); openTicket(); }
-  /* 「打开秘密图鉴.EXE」—— 点一下就弹那扇窗 */
+});
+/* 「打开秘密图鉴.EXE」在图鉴那一档 —— 点一下就弹那扇窗 */
+$('#sysPanelSecret').addEventListener('click', function(e){
   if(e.target.closest('#secOpenBtn')){ secretWinToggle(true); }
 });
 
@@ -17112,7 +17126,8 @@ var ENTRIES = [
     { d:'2026-12-18', h:'帮助.chm 整本重写了一遍。旧手册里秘密还写着十八个, 终端只列了四条命令, 屏保写两分钟却没说那是默认值能改。现在每个数字都从源码里核过, 手册里那个数跟代码对不上, 探针会立刻报出来。' },
     { d:'2026-12-19', h:'手册里那两处数字改成让代码现算: 唱几首、日记多少篇, 以后加了不用再手改。那条「一百零六篇」就是教训——昨天写的, 今天加了一条日记就过期了。' },
     { d:'2026-12-19', h:'线上跑的时候有条断言红了, 量了半天才发现不是船的毛病, 是我把「网络缓冲到哪儿」当成了「能不能放」。判据要量行为, 别掺进环境的快慢。' },
-    { d:'2026-12-19', h:'欢迎信也重写了一遍。船长指着徽章那行说「编外船员(该发工牌了)」不对味——工牌是打工人味。改成「常驻旅客(船都认得你了)」。信里其它几处旧话也一并收拾了。' }
+    { d:'2026-12-19', h:'欢迎信也重写了一遍。船长指着徽章那行说「编外船员(该发工牌了)」不对味——工牌是打工人味。改成「常驻旅客(船都认得你了)」。信里其它几处旧话也一并收拾了。' },
+    { d:'2026-12-19', h:'系统属性窗拆成五档了: 系统、设置、背景、图鉴、游客。原来「游客」那一档塞着资料表加秘密图鉴加说明, 长得顶出屏幕。背景那一档放壁纸, 图鉴那一档放秘密清单, 游客那档只留关于我自己的。' }
   ];
 var entryIdx = ENTRIES.length - 1;
 (function(){
