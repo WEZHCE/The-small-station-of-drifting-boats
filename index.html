@@ -255,6 +255,15 @@
     transform:translateX(-50%) rotate(-3deg); background:rgba(240,235,215,.75);
     border:1px dotted rgba(255,255,255,.85)}
   .sn-yiji{margin-top:10px; font-size:14px; color:#6a5a2a; letter-spacing:0}
+  /* 便利贴顶上的那句话(每天换一句) */
+  .sn-top{font-size:17px; line-height:1.55; letter-spacing:0.5px}
+  /* 夜航: 便利贴得换成暗纸 —— 白天那块亮黄底在夜里像一块荧光砖(铁律 2)。
+     2026-12-19 才发现: 全站没有 body.night .sticky-note 变体, 夜里它一直是亮底。 */
+  body.night .sticky-note{background:#2b3350; color:#c8cfdd; box-shadow:3px 5px 9px rgba(0,0,0,.45)}
+  body.night .sticky-note::before{background:rgba(70,84,116,.6); border-color:rgba(120,138,180,.5)}
+  body.night .sn-yiji{color:#aeb9d0}
+  body.night .sn-top{color:#c8cfdd}
+
   .gb-empty{color:#a09375; font-size:13.5px; padding:8px 2px}
   .gb-setup{background:#efe8d4; border:1px dashed #b3a88c; padding:16px 18px; font-size:14px; color:#6b5f45}
   .gb-setup b{color:#4a3f2c}
@@ -846,6 +855,20 @@
   .lw-tl .lw-tl-t{font-size:13px; word-break:break-word}
   .lw-tag{display:inline-block; margin-left:4px; padding:0 4px; font-size:11px; background:#7c9c66; color:#fff}
   .lw-empty{font-size:13px; color:#8a7d5f}
+  /* 今日足迹 / 海上遭遇: 手账页里新加的两块 */
+  .lw-trk{list-style:none; margin:0 0 10px; padding:0}
+  .lw-trk li{font-size:13px; color:#2e2a22; padding:3px 0 3px 14px; position:relative; line-height:1.6}
+  .lw-trk li::before{content:"·"; position:absolute; left:2px; top:3px; color:#7c9c66; font-weight:bold}
+  .lw-sea{list-style:none; margin:0 0 10px; padding:0}
+  .lw-sea li{font-size:13px; color:#2e2a22; padding:4px 0; border-bottom:1px dotted #c9bfa3; line-height:1.6}
+  .lw-sea li b{color:#3f5c33}
+  .lw-sea li i{font-style:normal; display:block; color:#8a7d5f; font-size:12.5px}
+  body.night .lw-trk li{color:#c8cfdd}
+  body.night .lw-trk li::before{color:#8fbf8f}
+  body.night .lw-sea li{color:#c8cfdd; border-color:#243050}
+  body.night .lw-sea li b{color:#8fbf8f}
+  body.night .lw-sea li i{color:#7d8cab}
+
   body.night #diaryWin{background:#1a2338; border-color:#3a4763}
   body.night .dw-list{background:#101828; border-color:#101828 #3a4763 #3a4763 #101828}
   body.night .dw-date{color:#c8cfdd}
@@ -2324,6 +2347,20 @@
   .bottle-card b{color:#3f5c33}
   .bottle-card .b-meta{color:#8a7d5f; font-size:12px; margin-top:4px}
   .bottle-card .b-meta a{color:#0033cc}
+  /* 海上遭遇: 捞瓶子的路上撞见的别的东西(一枚旧硬币 / 一片羽毛 / 半张地图) */
+  .sea-ev{margin-top:8px; padding:7px 10px; background:#eef0e2; border:2px solid;
+    border-color:#fff #9aa487 #9aa487 #fff; font-size:13px; color:#3f5c33; line-height:1.65}
+  .sea-ev b{color:#2f4a26}
+  .sea-ev .sea-ev-k{display:block; font-family:Consolas,monospace; font-size:11.5px; color:#6f7f5c; margin-top:3px}
+  .bottle-back{margin-top:8px; min-height:28px; padding:3px 12px; cursor:pointer; font-family:inherit; font-size:13px;
+    background:#c9c9c9; border:2px solid; border-color:#fff #6f6f6f #6f6f6f #fff; color:#222}
+  .bottle-back:active{border-color:#6f6f6f #fff #fff #6f6f6f}
+  body.night .sea-ev{background:#1c2740; border-color:#3a4763 #101828 #101828 #3a4763; color:#c8cfdd}
+  body.night .sea-ev b{color:#8fbf8f}
+  body.night .sea-ev .sea-ev-k{color:#7d8cab}
+  body.night .bottle-back{background:#1c2740; border-color:#3a4763 #101828 #101828 #3a4763; color:#c8cfdd}
+  body.night .bottle-back:active{border-color:#101828 #3a4763 #3a4763 #101828}
+
   .diary{background:#f8f3e4; border:1px solid #ddd3b8; padding:12px 15px; margin-top:14px; font-size:14px}
   .diary-head{display:flex; align-items:center; gap:8px; margin-bottom:6px; color:#4a3f2c;
     font-family:"SimHei","黑体",sans-serif; font-size:14px}
@@ -5601,8 +5638,8 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
               <div id="gbSearchResult"></div>
             </div>
           </section>
-          <div class="sticky-note hand">
-            来都来了,<br>说两句再走。
+          <div class="sticky-note hand" id="stickyNote">
+            <div class="sn-top" id="snTop">来都来了,说两句再走。</div>
             <div class="sn-yiji" id="snYiJi"></div>
           </div>
         </div>
@@ -5849,6 +5886,9 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
       <li>船舱日记的日历上, 红点标过的日子船都出过海</li>
       <li>留言板可以捞漂流瓶 — 每一条都是真的旅客留言</li>
       <li>便利贴的宜忌是编的, 但"宜: 写代码"每天都灵</li>
+      <li>便利贴顶上那句话<b>每天换一句</b> —— 二十多句轮着来, 隔几天来一趟也能看见新的; 点一下它还能当场换一句</li>
+      <li>捞漂流瓶不一定捞到留言 —— 有时候网里只有海里漂来的别的东西(旧硬币、羽毛、半张地图), 捡到的记在<b>航海手账</b>里</li>
+      <li>捞到的瓶子可以<b>放回海里</b>, 让它去找下一个人; 手账页里有<b>今日足迹</b> —— 今天在这艘船上做过的事都记着</li>
       <li>气象台点「听预报」能听见浪声、浮标钟和中文播报(浪每四秒一声); 离开那一页声音立刻停</li>
       <li>像素画集里那只绿眼黑猫会跟着光标在桌面上走 — 鼠标一动它就露面, 一路小碎步追过来; 点它会"喵"一声</li>
     </ul>
@@ -7911,6 +7951,43 @@ var JI = ['加班','熬夜','改需求','删库','内卷','手滑'];
 var dayIdx = Math.floor(Date.now() / 86400000);
 $('#snYiJi').textContent = '宜: ' + YI[dayIdx % YI.length] + ' · 忌: ' + JI[dayIdx % JI.length] + ' (黄历友情编造)';
 
+/* ---------- 便利贴顶上那句: 每天换一句(2026-12-19 活跃度功能池) ----------
+   以前那句「来都来了, 说两句再走」是写死的, 天天都它。
+   现在按日期换 —— 一天一句, 二十多句轮着来, 隔几天来一趟也能看见新的。
+   按日期取(不是随机): 同一天不管来几次都是那一句, 第二天才换 ——
+   随机的话刷新一次就变, 看着像坏了。 */
+var SN_TOP = [
+  '来都来了,说两句再走。',
+  '船慢,但没翻过。',
+  '今天也没沉。',
+  '风平浪静,适合发呆。',
+  '海面上没什么事发生。',
+  '这条船还在原地打转。',
+  '灯亮着就还醒着。',
+  '隔壁的浪声比昨天大。',
+  '帆布有点旧了,还能撑。',
+  '今天的话,明天的浪。',
+  '海上没有信号,但不寂寞。',
+  '绳子松了,先记着。',
+  '路过一眼也算来过。',
+  '甲板上还有昨天那只鞋。',
+  '船尾拖着一条长影子。',
+  '水有点凉,适合清醒。',
+  '今天没什么大事。',
+  '海鸥在远处盘旋,没落下来。',
+  '把话写下来就不会忘。',
+  '这一片海,认得这条船。',
+  '天亮得比昨天早一点。',
+  '桅杆上的灯该擦了。',
+  '夜里也能听见浪。'
+];
+function snTopToday(){ return SN_TOP[dayIdx % SN_TOP.length]; }
+function snTopShow(){
+  var el = $('#snTop');
+  if(el) el.textContent = snTopToday();
+}
+snTopShow();
+
 /* 船长生日报: 11 月 13 日彩带管够 */
 var nowD = new Date();
 if(nowD.getMonth() === 10 && nowD.getDate() === 13){
@@ -8170,7 +8247,10 @@ var SECRETS = [
   ['grade', '档案的主人', '用口令解开成绩监控里那份加密档案。那里面是你自己 —— 不想让人看见也由你, 但毕竟是你自己的。'],
   /* ---- 2026-12-19 新加的两个 ---- */
   ['divzero', '没有倒数', '在计算器里除以零。屏幕上不会给你数字, 只给你一句「不能除零」—— 有些东西不是算不出来, 是不能那么算。'],
-  ['hourglass', '沙漏见底', '让沙漏第一次流到底 —— 一分钟也行, 二十五分钟也行。等最后那粒沙落下来, 你才看见时间原来是被一颗一颗数出来的。']
+  ['hourglass', '沙漏见底', '让沙漏第一次流到底 —— 一分钟也行, 二十五分钟也行。等最后那粒沙落下来, 你才看见时间原来是被一颗一颗数出来的。'],
+  /* ---- 2026-12-19 新加的两个(活跃度功能池) ---- */
+  ['bottleback', '放瓶人', '把捞到的瓶子放回海里。捞起来是运气, 放回去是选择 —— 它会漂到谁那儿, 谁也说不准。'],
+  ['seafind', '拾贝人', '在海里捡到十件不期而遇的东西: 一枚旧硬币、一片羽毛、半张地图…… 捡到的都记在航海手账里。']
 ];
 /* 读一条彩蛋: 老结构是 [id, 名字] 两元组, 新结构多一段说明 ——
    两种都得能读(别让老数据把新界面撑坏)。 */
@@ -8247,6 +8327,8 @@ function foundSecret(id){
   arr.push(id);
   try{ localStorage.setItem('secretsFound', JSON.stringify(arr)); }catch(e){}
   var s = null; SECRETS.forEach(function(x){ if(x[0] === id) s = x; });
+  /* 今日足迹: 撞到彩蛋也算今天做过的事 */
+  if(typeof trackAdd === 'function') trackAdd('撞到了「' + (s ? s[1] : id) + '」');
   secretBadgeShow(s ? s[1] : id, arr.length, SECRETS.length);
   setTimeout(function(){ toast('发现秘密 ' + arr.length + '/' + SECRETS.length + ': ' + (s ? s[1] : id) + ' — 清单在游客信息里。'); }, 600);
 }
@@ -8316,6 +8398,7 @@ $('#boatPet').addEventListener('click', function(){
     });
   }
   refreshPet();
+  trackAdd('点着小船, 又添了一海里');
   toast(unlocked || '扑通! +1 海里');
   foundSecret('boat');
   setTimeout(function(){ boatBusy = false; }, 600);
@@ -8426,6 +8509,7 @@ function checkin(){
     LW_MILESTONES.forEach(function(x){ if(nowMiles >= x.m) lwMark(x.m); });
   }
   refreshPet();
+  trackAdd('签到了 —— 连续 ' + streak + ' 天, 累计 ' + total + ' 次');
   toast('签到成功! +' + gain + ' 海里 — 连续 ' + streak + ' 天 · 累计 ' + total + ' 次。' + bonus);
   foundSecret('checkin');
 }
@@ -8529,11 +8613,19 @@ $$('.window h2').forEach(function(h){
   });
 });
 
-/* 点便利贴: 晃两下, 重掷一次宜忌 */
+/* 点便利贴: 晃两下, 重掷一次宜忌, 顶上那句也换一句 */
 $('.sticky-note').addEventListener('click', function(){
   var n = $('.sticky-note');
   n.classList.remove('wiggle'); void n.offsetWidth; n.classList.add('wiggle');
   $('#snYiJi').textContent = '宜: ' + pick(YI) + ' · 忌: ' + pick(JI) + ' (黄历友情编造)';
+  /* 顶上那句也跟着换一句 —— 但换的是「另一句」, 不是今天那句(不然点了跟没点一样)。
+     guard 防手滑连点十几下撞回原来那句。 */
+  var top = $('#snTop');
+  if(top){
+    var cur = top.textContent, next = cur, guard = 0;
+    while(next === cur && guard++ < 12) next = pick(SN_TOP);
+    top.textContent = next;
+  }
   foundSecret('sticky');
 });
 
@@ -9091,6 +9183,30 @@ function lwRender(){
       (hit ? (known ? '' : ' · 已抵达') : ' · 未抵达') + '</span></li>';
   });
   html += '</ul>';
+  /* 今日足迹: 今天在这艘船上做过的事(2026-12-19 活跃度功能池) */
+  var tr = trackToday();
+  html += '<div class="lw-head">今日足迹 · ' + poolToday() + '</div>';
+  if(!tr.length){
+    html += '<p class="lw-empty">今天还没做点什么 —— 去点那艘小船、捞个瓶子, 或者翻翻图鉴。</p>';
+  }else{
+    html += '<ul class="lw-trk">';
+    tr.forEach(function(t){ html += '<li>' + escHtml(t) + '</li>'; });
+    html += '</ul>';
+  }
+  /* 海上遭遇: 捡到过的东西 */
+  var got = seaFound();
+  html += '<div class="lw-head">海上遭遇 · ' + got.length + ' / ' + SEA_FINDS.length + '</div>';
+  if(!got.length){
+    html += '<p class="lw-empty">还没捡到东西 —— 去捞瓶子, 海里偶尔会漂来别的。</p>';
+  }else{
+    html += '<ul class="lw-sea">';
+    got.forEach(function(id){
+      var f = seaById(id);
+      if(!f) return;
+      html += '<li><b>' + escHtml(f.n) + '</b><i>' + escHtml(f.d) + '</i></li>';
+    });
+    html += '</ul>';
+  }
   /* 日记时间线: 点一条, 那边就跳到那天 */
   html += '<div class="lw-head">日记时间线 · ' + ENTRIES.length + ' 篇</div>';
   if(!ENTRIES.length){
@@ -17173,6 +17289,65 @@ if(!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').
   poke();
 }
 
+/* ================= 今日足迹: 今天在这艘船上做过的事 ================= */
+/* 存在本机(localStorage), 不上传 —— 船不上报(跟游客信息一个规矩)。
+   同一天同一件事只记一次 —— 连点十下小船, 也只留一条「又添了一海里」。 */
+var TRACK_KEY = 'tracks';
+function poolToday(){
+  var d = new Date(), pad = function(n){ return ('0' + n).slice(-2); };
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+function trackAll(){
+  try{ var a = JSON.parse(localStorage.getItem(TRACK_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+  catch(e){ return []; }
+}
+function trackAdd(text){
+  var arr = trackAll(), d = poolToday(), i;
+  for(i = 0; i < arr.length; i++){ if(arr[i].d === d && arr[i].t === text) return false; }
+  arr.push({ d: d, t: text });
+  if(arr.length > 60) arr = arr.slice(arr.length - 60);
+  try{ localStorage.setItem(TRACK_KEY, JSON.stringify(arr)); }catch(e){}
+  return true;
+}
+function trackToday(){
+  var arr = trackAll(), d = poolToday(), out = [];
+  for(var i = 0; i < arr.length; i++){ if(arr[i].d === d) out.push(arr[i].t); }
+  return out;
+}
+
+/* ================= 海上遭遇: 捞瓶子的路上, 海里偶尔会漂来别的东西 ================= */
+/* 捞瓶子不一定捞到留言 —— 有时候网里只有别的东西。捡到的记在手账里。 */
+var SEA_FINDS = [
+  { id:'coin',    n:'一枚旧硬币', d:'铜面磨得只剩一层皮, 上面的字认不出来了。有人在这儿丢过什么, 大概。' },
+  { id:'feather', n:'一片羽毛',   d:'干的, 白得发灰。海鸥掉的, 还是船上那只猫掉的? 说不准。' },
+  { id:'map',     n:'半张地图',   d:'边角被水泡烂了, 只认得出半条海岸线。另一半, 谁知道沉哪儿了。' },
+  { id:'cap',     n:'一个瓶盖',   d:'锈了。装什么的不清楚, 但还拧得开 —— 有人在这儿开过瓶。' },
+  { id:'kelp',    n:'一截海带',   d:'绿得发黑, 攥一把能拧出水来。' },
+  { id:'shell',   n:'一只螺壳',   d:'空的。里面的东西早被潮水带走了, 壳倒留下来了。' },
+  { id:'float',   n:'一枚浮标',   d:'红漆掉了一半, 底下拴着一小截绳。绳头还挺新的 —— 有人刚在这儿下过水。' },
+  { id:'note',    n:'一张湿透的纸条', d:'字迹晕开了, 只剩最后一行看得清: 「别等了」。' },
+  { id:'comb',    n:'一把断梳子',   d:'梳齿断了一半。另一半不知道还在不在船上。' },
+  { id:'glass',   n:'一只玻璃瓶',   d:'里头什么都没有, 但瓶口塞着软木 —— 有人郑重其事地装过什么。' }
+];
+var SEA_KEY = 'seaFound';
+function seaFound(){
+  try{ var a = JSON.parse(localStorage.getItem(SEA_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+  catch(e){ return []; }
+}
+function seaAdd(id){
+  var arr = seaFound();
+  if(arr.indexOf(id) >= 0) return false;
+  arr.push(id);
+  try{ localStorage.setItem(SEA_KEY, JSON.stringify(arr)); }catch(e){}
+  /* 「拾贝人」: 捡满十件才算撞到 —— 前九件只是路过, 第十件才叫拾。 */
+  if(arr.length >= 10 && typeof foundSecret === 'function') foundSecret('seafind');
+  return true;
+}
+function seaById(id){
+  for(var i = 0; i < SEA_FINDS.length; i++){ if(SEA_FINDS[i].id === id) return SEA_FINDS[i]; }
+  return null;
+}
+
 /* ================= 漂流瓶: 从留言里随机捞一条 ================= */
 var bottleBusy = false;
 function lootBottle(){
@@ -17193,13 +17368,43 @@ function lootBottle(){
     var days = Math.max(0, Math.round((Date.now() - new Date(c.date).getTime()) / 86400000));
     var snippet = c.body.length > 64 ? c.body.slice(0, 64) + '……' : c.body;
     out.innerHTML = '<div class="bottle-card">🍶 捞到了一个瓶子, 是 <b>' + escHtml(c.author) + '</b> 塞的:<br>“' + escHtml(snippet) + '”' +
-      '<div class="b-meta">在海里漂了 ' + days + ' 天 · <a href="' + c.url + '" target="_blank" rel="noopener">查看原留言</a></div></div>';
+      '<div class="b-meta">在海里漂了 ' + days + ' 天 · <a href="' + c.url + '" target="_blank" rel="noopener">查看原留言</a></div>' +
+      '<button type="button" class="bottle-back" id="bottleBack">放回海里</button></div>';
+    /* 「放回海里」—— 2026-12-19 才真做出来。
+       「捞瓶人」那条彩蛋的说明里早就写着「捞到的瓶子可以放回海里, 让它去找下一个人」,
+       说了没做。这轮补上: 按一下, 瓶子回到海里, 记一笔, 也算撞到一个新彩蛋。 */
+    var bb = $('#bottleBack');
+    if(bb) bb.addEventListener('click', function(){ bottleBack(c); });
+    trackAdd('从海里捞到一个瓶子');
+    /* 海上遭遇: 三成半的时候, 网里只有别的东西(不是每网都有 —— 每网都有就不叫遭遇了)。 */
+    if(Math.random() < 0.35){
+      var f = pick(SEA_FINDS);
+      var isNew = seaAdd(f.id);
+      trackAdd('在海里捡到' + f.n);
+      out.insertAdjacentHTML('beforeend',
+        '<div class="sea-ev"><b>' + escHtml(f.n) + '</b> —— ' + escHtml(f.d) +
+        '<span class="sea-ev-k">' + (isNew ? '第一次捡到它' : '又遇见一个一样的') + '</span></div>');
+      if(isNew) setTimeout(function(){ toast('海里还漂来一件东西: ' + f.n + ' —— 记在手账里了。'); }, 900);
+    }
   }).catch(function(){
     bottleBusy = false;
     out.innerHTML = '<div class="gb-empty">网破了个洞, 没捞上来。稍后再试。</div>';
   });
 }
 $('#bottleBtn').addEventListener('click', function(){ lootBottle(); });
+/* 把瓶子放回海里 —— 捞起来是运气, 放回去是选择 */
+function bottleBack(c){
+  var out = $('#bottleResult');
+  var n = 0;
+  try{ n = parseInt(localStorage.getItem('bottleBack'), 10) || 0; }catch(e){}
+  n++;
+  try{ localStorage.setItem('bottleBack', String(n)); }catch(e){}
+  trackAdd('把一只瓶子放回海里了 —— 让它去找下一个人');
+  foundSecret('bottleback');
+  out.innerHTML = '<div class="bottle-card">瓶子又回海上了。它会漂到谁那儿, 谁也说不准。' +
+    '<div class="b-meta">放回第 ' + n + ' 只</div></div>';
+  toast('瓶子放回去了。捞起来是运气, 放回去是选择。');
+}
 
 /* ================= 船舱日记: 近况+日记统一时间线, 日历红点标记录 ================= */
 var ENTRIES = [
@@ -17311,11 +17516,11 @@ var ENTRIES = [
     { d:'2026-12-13', h:'灵动岛点开的课表窗以前搬不动——别的窗都挂了拖动的钩子, 就它漏了。现在能拖到顺手的位置。' },
     { d:'2026-12-18', h:'帮助.chm 整本重写了一遍。旧手册里秘密还写着十八个, 终端只列了四条命令, 屏保写两分钟却没说那是默认值能改。现在每个数字都从源码里核过, 手册里那个数跟代码对不上, 探针会立刻报出来。' },
     { d:'2026-12-19', h:'手册里那两处数字改成让代码现算了: 唱几首、日记多少篇, 以后加了不用再手改 —— 昨天刚写下的「一百零六篇」今天就过期了。回归脚本更是天天报绿, 可它压根没在看探针的失败, 探针明明写着「FAIL」它也当「PASS」。数字要准, 判据要量行为。' },
-    { d:'2026-12-19', h:'欢迎信也重写了一遍。船长指着徽章那行说「编外船员(该发工牌了)」不对味——工牌是打工人味。改成「常驻旅客(船都认得你了)」。信里其它几处旧话也一并收拾了。' },
-    { d:'2026-12-19', h:'系统属性窗拆成五档了: 系统、设置、背景、图鉴、游客。原来「游客」那一档塞着资料表加秘密图鉴加说明, 长得顶出屏幕。背景那一档放壁纸, 图鉴那一档放秘密清单, 游客那档只留关于我自己的。' },
+    { d:'2026-12-19', h:'欢迎信重写了一遍, 系统属性窗也拆成五档了(系统/设置/背景/图鉴/游客)—— 原来「游客」那一档塞着资料表加秘密图鉴加说明, 长得顶出屏幕。欢迎信里那句「编外船员(该发工牌了)」也换了: 工牌是打工人味, 改成「常驻旅客(船都认得你了)」。' },
     { d:'2026-12-19', h:'歌单里的长名字终于看得全了 —— 长名字现在会自己横向滚过去, 滚到尾巴停一下再滚回来, 短名字不动, 看不见的那几行也不动。第 56 首也下架了: 「自由落体 · 可可维嘉」跟第 47 首「自由落体 · 诗岸」撞名, 音频文件一并从仓库里拿走, 歌单现在是五十八首。' },
     { d:'2026-12-19', h:'又添了两个彩蛋: 在计算器里除以零(屏幕上不给数字, 只给一句红字的「不能除零」), 还有让沙漏第一次漏到底(那一下只算一次, 一辈子只记一回)。' },
-    { d:'2026-12-19', h:'开场动画现在双击屏幕就能跳过 —— 那个「跳过 »」的键在右下角, 想跳的人手已经在动了, 让他去瞄那个小字不合理。' }
+    { d:'2026-12-19', h:'开场动画现在双击屏幕就能跳过 —— 那个「跳过 »」的键在右下角, 想跳的人手已经在动了, 让他去瞄那个小字不合理。' },
+    { d:'2026-12-19', h:'做了个「船上的事」: 便利贴顶上那句话每天换一句, 今天做过的事记在手账里, 捞瓶子还能在海里捡到东西、也能把瓶子放回去。顺手发现便利贴夜里还是块亮黄底 —— 夜里那块纸像荧光砖, 换成暗的了。' }
   ];
 var entryIdx = ENTRIES.length - 1;
 (function(){
