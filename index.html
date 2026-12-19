@@ -6388,11 +6388,11 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
         <div class="wc-manifest-hd">舱位表 <b id="wcManifestN">MANIFEST</b></div>
         <div class="wc-manifest-body">
           <div class="wc-mrow"><span class="wc-mkey">玩</span><span class="wc-dots">····</span><span class="wc-mval"><b>游戏厅</b>里四台机器: 扫雷 / 2048 / 俄罗斯方块 / 贪吃蛇, 分数都存着。手机上俄罗斯方块和贪吃蛇<b>多了一只摇杆</b> —— 蛇往哪边推就往哪边转, 方块左右挪还能按住连发。</span></div>
-          <div class="wc-mrow"><span class="wc-mkey">拧</span><span class="wc-dots">····</span><span class="wc-mval"><b>魔方.EXE</b>: 二阶三阶四阶都能拧, 还会自己解。手指头点一下贴纸就能拧一层, 松手还能再滑一截 —— 上个月刚把"拧不动"这毛病治好。</span></div>
-          <div class="wc-mrow"><span class="wc-mkey">看</span><span class="wc-dots">····</span><span class="wc-mval"><b>十五本相册</b>里开了十一本, 是真的校园和食堂; <b>真实比例的太阳系</b>能拖着看; 画板可以画, 沙漏在走, 倒数日替你记着日子。</span></div>
-          <div class="wc-mrow"><span class="wc-mkey">读</span><span class="wc-dots">····</span><span class="wc-mval"><b>日记</b>是真的近况, <b>终端</b>能敲命令, <b>小站浏览器</b>还能逛仿真出来的别的站; <b>任务管理器</b>里二十个 AI 船员正在挤内存, 帧率和堆内存是真读出来的。</span></div>
+          <div class="wc-mrow"><span class="wc-mkey">拧</span><span class="wc-dots">····</span><span class="wc-mval"><b>魔方.EXE</b>: 二阶三阶四阶都能拧, 还会自己解。手指头点一下贴纸就能拧一层, 松手还能再滑一截; 底下十二个键写的是「你眼前这一面」, 转一下视角键就跟着换。</span></div>
+          <div class="wc-mrow"><span class="wc-mkey">看</span><span class="wc-dots">····</span><span class="wc-mval"><b>十五本相册</b>里开了十一本, 是真的校园和食堂; <b>真实比例的太阳系</b>能拖着看; 画板可以画, 沙漏在走, 倒数日替你记着日子; 壁纸能换九张, 顶栏那三个键一按就是全屏壁纸。</span></div>
+          <div class="wc-mrow"><span class="wc-mkey">读</span><span class="wc-dots">····</span><span class="wc-mval"><b>日记</b>是真的近况, <b>终端</b>能敲命令, <b>小站浏览器</b>还能逛仿真出来的别的站; <b>任务管理器</b>里能看谁开着、谁在跑、内存还剩多少 —— 帧率和堆内存是真读出来的。</span></div>
           <div class="wc-mrow"><span class="wc-mkey">听</span><span class="wc-dots">····</span><span class="wc-mval">甲板音乐常年在放, <span id="wcSongN">…</span>首; 夜里会自动<b>熄灯</b>换暗色板。</span></div>
-          <div class="wc-mrow"><span class="wc-mkey">藏</span><span class="wc-dots">····</span><span class="wc-mval">全站藏着 <b id="wcSecretN">?</b> 个秘密, 没有提示, 值得自己撞见; 撞不明白再翻 <b>help.chm</b>, 那是官方外挂(翻它之前有道门帘, 剧透警告)。</span></div>
+          <div class="wc-mrow"><span class="wc-mkey">藏</span><span class="wc-dots">····</span><span class="wc-mval">全站藏着 <b id="wcSecretN">?</b> 个秘密, 没有提示, 值得自己撞见; 撞过的记在<b>秘密图鉴.EXE</b>里, 点一格就有一段说明讲它怎么撞到的; 实在撞不明白再翻 <b>help.chm</b>, 那是官方外挂(翻它之前有道门帘, 剧透警告)。</span></div>
         </div>
       </div>
 
@@ -10280,7 +10280,7 @@ function visitRank(n){
   if(n <= 3) return '面熟的旅客';
   if(n <= 9) return '常客';
   if(n <= 19) return '老水手';
-  return '编外船员(该发工牌了)';
+  return '常驻旅客(船都认得你了)';
 }
 function sysToggle(open, tab){
   var w = $('#sysWin');
@@ -17111,7 +17111,8 @@ var ENTRIES = [
     { d:'2026-12-13', h:'灵动岛点开的课表窗以前搬不动——别的窗都挂了拖动的钩子, 就它漏了。现在能拖到顺手的位置。' },
     { d:'2026-12-18', h:'帮助.chm 整本重写了一遍。旧手册里秘密还写着十八个, 终端只列了四条命令, 屏保写两分钟却没说那是默认值能改。现在每个数字都从源码里核过, 手册里那个数跟代码对不上, 探针会立刻报出来。' },
     { d:'2026-12-19', h:'手册里那两处数字改成让代码现算: 唱几首、日记多少篇, 以后加了不用再手改。那条「一百零六篇」就是教训——昨天写的, 今天加了一条日记就过期了。' },
-    { d:'2026-12-19', h:'线上跑的时候有条断言红了, 量了半天才发现不是船的毛病, 是我把「网络缓冲到哪儿」当成了「能不能放」。判据要量行为, 别掺进环境的快慢。' }
+    { d:'2026-12-19', h:'线上跑的时候有条断言红了, 量了半天才发现不是船的毛病, 是我把「网络缓冲到哪儿」当成了「能不能放」。判据要量行为, 别掺进环境的快慢。' },
+    { d:'2026-12-19', h:'欢迎信也重写了一遍。船长指着徽章那行说「编外船员(该发工牌了)」不对味——工牌是打工人味。改成「常驻旅客(船都认得你了)」。信里其它几处旧话也一并收拾了。' }
   ];
 var entryIdx = ENTRIES.length - 1;
 (function(){
