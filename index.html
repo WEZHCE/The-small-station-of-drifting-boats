@@ -4165,6 +4165,38 @@ body.night #ttWin.stick-mode .tt-drop:active{border-color:#101828 #3a4763 #3a476
   body:not(.phone-shell) #calcWin{
     max-width:calc(100vw - 8px);
   }
+
+  /* ---------- 计算器: 铺满一屏 ----------
+     船长 2026-12-20 报「计算机尺寸不对」: 手机壳关着的时候, 计算器还是
+     一块 240×361 的小窗浮在正中间(实测 390×844 上位于 75,242),
+     四周空一大片, 键只有 51 宽 —— 手指头点不准, 看着也像没做完。
+     跟终端/扫雷一样: 铺满一屏, 键跟着变大。 */
+  body:not(.phone-shell) #calcWin{
+    left:0; right:0; top:0; bottom:0;
+    transform:none;
+    width:auto; max-width:none;
+    height:auto;
+  }
+  body:not(.phone-shell) #calcWin.open{display:flex; flex-direction:column}
+  body:not(.phone-shell) #calcWin .calc-body{
+    /* 身子**占内容那么多**, 别拉满 —— 键的高度是定的(64px),
+       底下留的是这台老电脑的底色, 不是一堆拉长的键 */
+    flex:0 1 auto; min-height:0;
+    display:flex; flex-direction:column;
+  }
+  body:not(.phone-shell) #calcWin .calc-display{flex:none}
+  body:not(.phone-shell) #calcWin .calc-grid{
+    flex:none;
+    grid-template-columns:repeat(4, 1fr);
+    grid-auto-rows:64px;      /* 键是正方形附近, 不拉成长条 */
+    align-content:start;
+    gap:6px;
+  }
+  body:not(.phone-shell) #calcWin .calc-grid button{
+    height:64px;
+    font-size:16px;
+  }
+  body:not(.phone-shell) #calcWin .calc-display{font-size:24px; min-height:44px}
 }
 
 /* ========================================================================
@@ -5085,12 +5117,20 @@ body.night #ttWin.stick-mode .tt-drop:active{border-color:#101828 #3a4763 #3a476
   body.phone-app #phoneView #hgWin .hg-ctrl{flex:none}
   body.phone-app #phoneView #hgWin .hg-note{flex:none}
 
-  /* ---------- 计算器: 显示屏在上, 键盘在下 ---------- */
+  /* ---------- 计算器: 显示屏在上, 键盘在下 ----------
+     身子别拉满: 一台计算器只有 20 个键, 铺满 770px 高底下会留一大片空
+     (船长 2026-12-20 报的「计算机尺寸不对」就是这一档)。
+     身子占内容那么多, 底下留壳的纸色。 */
   body.phone-app #phoneView > #calcWin > .calc-body{
     display:flex; flex-direction:column;
+    flex:0 1 auto;
   }
   body.phone-app #phoneView #calcWin .calc-display{flex:none}
   body.phone-app #phoneView #calcWin .calc-grid{flex:none}
+  /* 键再大一点: 4 列铺满 390 宽, 每个键 ~90 宽, 手指点得准 */
+  body.phone-app #phoneView #calcWin .calc-grid{gap:6px}
+  body.phone-app #phoneView #calcWin .calc-grid button{height:52px; font-size:16px}
+  body.phone-app #phoneView #calcWin .calc-display{font-size:24px; min-height:44px}
 
   /* ---------- 浏览器: 地址栏在上, 页面在下, 状态行钉底 ---------- */
   body.phone-app #phoneView #browserWin .br-toolbar{padding:6px}
@@ -13295,9 +13335,17 @@ function dmAudioEl(){
     /* 耳机按键 / 系统媒体键 / 来电打断都会在页面外面把音频暂停,
        页面自己不知道, 按钮还挂着 ❚❚、频谱还在跑 —— 所以这两个事件必须听,
        一切以音频元素自己的 paused 为准。 */
+    /* 「play」= 开始**请求**播放, 不等于响起来了。
+       歌加载不出来的时候, 浏览器照样先派 'play' 再派 'error' ——
+       所以失败计数**不能**在这儿清: 清一次, 「连着坏五首就停」那道闸门
+       就永远打不开, 一首坏歌能把整张歌单带着无限换下去, 歌单一直乱动。
+       (教训 156: 播放请求 ≠ 播放开始) */
     dmAudio.addEventListener('play', function(){
-      dmErrStreak = 0;   /* 真的响起来了, 失败计数清零 */
       if(!dm.playing){ dm.playing = true; dmRender(); dmVizStart(); }
+    });
+    /* 「playing」= 真的开始出声了 —— 失败计数在这儿清零(这才是"真的响起来") */
+    dmAudio.addEventListener('playing', function(){
+      dmErrStreak = 0;
     });
     dmAudio.addEventListener('pause', function(){
       if(dm.playing){ dm.playing = false; dmRender(); if(dm.raf){ cancelAnimationFrame(dm.raf); dm.raf = null; } }
@@ -13372,7 +13420,23 @@ function dmRender(){
     list.appendChild(b);
   });
   var on = list.querySelector('.dm-item.on');
-  if(on) on.scrollIntoView({ block: 'nearest' });
+  /* 把当前这首挪进可视区 —— 但**只挪 #dmList 自己**。
+     原来用的是 on.scrollIntoView({block:'nearest'}), 它会把**所有能滚的祖先**
+     都带着滚 —— 歌单在手机上是在抽屉里/在面板里, 祖先一滚整页跟着跳,
+     歌单就"一直乱动"(fix-music2-bar.js 里 centerCurrent() 早就写过这句话:
+     "别用 scrollIntoView, 它会把祖先容器也带着滚")。
+     这里手算 scrollTop, 'nearest' 的语义照旧: 露着就不动, 盖住了才挪。 */
+  if(on && list.scrollHeight > list.clientHeight + 1){
+    var lr2 = list.getBoundingClientRect();
+    var or2 = on.getBoundingClientRect();
+    if(lr2.height){
+      var top2 = or2.top - lr2.top + list.scrollTop;
+      var bot2 = top2 + or2.height;
+      var viewTop = list.scrollTop, viewBot = list.scrollTop + lr2.height;
+      if(top2 < viewTop) list.scrollTop = top2;
+      else if(bot2 > viewBot) list.scrollTop = bot2 - lr2.height;
+    }
+  }
   dmProgSync(true);
   dmNameScroll();   /* 歌名有多长, 推多远 —— 量完才算得出 */
 }
@@ -18596,7 +18660,8 @@ var ENTRIES = [
     { d:'2026-12-19', h:'又添了两个彩蛋: 在计算器里除以零(屏幕上不给数字, 只给一句红字的「不能除零」), 还有让沙漏第一次漏到底(那一下只算一次, 一辈子只记一回)。' },
     { d:'2026-12-19', h:'开场动画现在双击屏幕就能跳过 —— 那个「跳过 »」的键在右下角, 想跳的人手已经在动了, 让他去瞄那个小字不合理。' },
     { d:'2026-12-19', h:'做了个「船上的事」: 便利贴顶上那句话每天换一句, 今天做过的事记在手账里, 捞瓶子还能在海里捡到东西、也能把瓶子放回去。顺手发现便利贴夜里还是块亮黄底 —— 夜里那块纸像荧光砖, 换成暗的了。' },
-    { d:'2026-12-20', h:'小站浏览器扩站了 —— 商城、贴吧、网盘、b站、蓝信、搜索、邮箱, 七个站各有各的数据, 不再是同一批东西换皮。搜索能搜日记歌单相册, 网盘下载进度条真会走, 贴吧能回帖, b站能三连, 邮箱写出去的信会原路返回。而且所有站都适配了夜航 —— 夜里不再是一排白纸。' }
+    { d:'2026-12-20', h:'小站浏览器扩站了 —— 商城、贴吧、网盘、b站、蓝信、搜索、邮箱, 七个站各有各的数据, 不再是同一批东西换皮。搜索能搜日记歌单相册, 网盘下载进度条真会走, 贴吧能回帖, b站能三连, 邮箱写出去的信会原路返回。而且所有站都适配了夜航 —— 夜里不再是一排白纸。' },
+    { d:'2026-12-20', h:'手机上三处毛病都修好了 —— 关窗的叉现在关的是自己那扇窗(以前旧窗赖在屏幕上, 点新窗的叉命中的是旧窗的); 计算器铺满一屏, 键够手指头点; 歌单遇到加载不出来的歌不再疯狂换歌, 停下来歇着。' },
   ];
 var entryIdx = ENTRIES.length - 1;
 (function(){
@@ -19350,7 +19415,34 @@ var PHONE_WINDOWS = ['term','helpWin','calcWin','mineWin','gameWin','g2048Win','
   'sysWin','noteWin','mypcWin','ticketWin','spoilerWin',
   /* 课表弹窗(灵动岛点开)和壁纸预览窗(顶栏 □ 键)也得能被搬进全屏视图 ——
      不登记的话, 壳接管整屏时它们还留在 body 上, 浮在壳上面, 关窗也回不去。 */
-  'csWin','wallWin'];
+  'csWin','wallWin',
+  /* 秘密图鉴窗(2026-12-19 加的)也得登记 —— 不登记的话:
+     它在壳里开着的时候关掉, 窗会**留在 #phoneView 里**,
+     下一个应用的窗搬进来时它压在上面, 船长点新窗的 ✕ 命中的是旧窗的 ✕
+     (船长 2026-12-20 报的「移动端关闭按钮绑定错误了」就是这个)。 */
+  'secretWin'];
+
+/* ---------- 给外部补丁用的钩子 ----------
+ * 手机壳这些 internals 都在这个 IIFE 里, 外面拿不到。
+ * fix-wallwin.js 那类「后补的窗」需要: ① 往名单里加名字
+ * ② 记住它原来在哪儿 ③ 给它挂观察器。
+ * 之前它靠 window.PHONE_WINDOWS 取 —— 那是 undefined, 整个 hook 直接 return,
+ * 于是后来加的窗**一个都没登记上**(教训 155: 别拿窗口 id 猜, 抄源码里的名单)。 */
+var SHELL_HOOKS = {
+  windows: PHONE_WINDOWS,
+  register: function(id){
+    if(PHONE_WINDOWS.indexOf(id) < 0) PHONE_WINDOWS.push(id);
+    var el = QS('#' + id);
+    if(!el) return null;
+    rememberHome(el);
+    watchWindow(el);
+    return el;
+  },
+  enterView: function(el){ return enterView(el); },
+  leaveView: function(el){ return leaveView(el); },
+  rememberHome: function(el){ return rememberHome(el); },
+  current: function(){ return current; }
+};
 
 /* 桌面那三块面板, 壳接管整屏时搬进壳里, 不接管时留在原地 */
 var CHROME_PARTS = ['#deckMusic', '#capState', '#dynIsland'];
@@ -19486,15 +19578,36 @@ function buildShell(){
     var el = QS('#' + id);
     if(!el) return;
     rememberHome(el);
-    if(window.MutationObserver){
-      new MutationObserver(function(){
-        if(!shellTakingOver()) return;
-        if(el.classList.contains('open')) enterView(el);
-        else leaveView(el);
-      }).observe(el, { attributes: true, attributeFilter: ['class'] });
-    }
+    watchWindow(el);
   });
   rememberHome(QS('#site'));
+}
+
+/* ---------- 盯一扇窗的「开/关」 ----------
+ * 病根(自己踩的, 挂死过一次): 观察器回调里调 leaveView(el),
+ * leaveView 里 `el.classList.remove('pb-inview')` —— **classList.remove()
+ * 哪怕那个词本来就不在, 也会重写一次 class 属性**, 于是观察器又响,
+ * 又调 leaveView, 又 remove → **无限循环, 页面直接卡死**。
+ * (DEBUGGER.pause 也抓不到栈 —— 主线程被自己锁住了。)
+ *
+ * 修法: 只在**状态真变了**的时候动手 ——
+ * 记一份「上次是不是开着」, 没变就什么都不做。
+ * 这跟教训 143 是一家人: 监听器别在会被反复调用的路径上乱写状态。 */
+function watchWindow(el){
+  if(!el || el.__pbWatched) return el;
+  el.__pbWatched = true;
+  el.__pbWasOpen = el.classList.contains('open');
+  if(window.MutationObserver){
+    new MutationObserver(function(){
+      if(!shellTakingOver()) return;
+      var open = el.classList.contains('open');
+      if(open === el.__pbWasOpen) return;   /* 没变 —— 别碰 */
+      el.__pbWasOpen = open;
+      if(open) enterView(el);
+      else leaveView(el);
+    }).observe(el, { attributes: true, attributeFilter: ['class'] });
+  }
+  return el;
 }
 
 /* 记住每个窗口原来在哪儿, 不接管的时候搬回去 */
@@ -19601,7 +19714,14 @@ function enterView(el){
   try{ window.scrollTo(0, 0); }catch(e){}
 }
 function leaveView(el){
-  if(!el || el !== current) return;
+  if(!el) return;
+  /* 关掉**非当前**的窗也要把它搬回去 ——
+     原来这里写着 `if(!el || el !== current) return;`:
+     关掉一扇不是当前的全屏窗, 它就**留在 #phoneView 里**(open=false 但还占着),
+     下一扇窗搬进来时它压在上面 —— 船长点新窗的 ✕ 命中的是旧窗的 ✕
+     (船长 2026-12-20 报的「移动端关闭按钮绑定错误了」)。
+     教训 156: 同一扇窗在两种界面里是两扇窗 —— 壳里的关窗逻辑不能跟桌面共用。 */
+  if(el !== current) return;
   try{ if(typeof noteFlush === 'function') noteFlush(); }catch(e){}
   restoreHome(el);
   el.classList.remove('pb-inview');
@@ -19667,6 +19787,75 @@ function goHome(){
   }
   current = null;
   document.body.classList.remove('phone-app');
+}
+
+/* ================= 壳里的关窗键 =================
+ * 船长 2026-12-20 报: 「移动端的所有右上角的关闭按钮都失效了或者
+ *   绑定错误了, 不要和电脑共用同一套逻辑！」
+ *
+ * 为什么不能共用桌面那套:
+ *   桌面上每个窗的 ✕ 都是页面自己写的
+ *     $('#xxxClose').addEventListener('click', function(){ xxxToggle(false); });
+ *   那一套只做一件事: 去掉 open class。在**桌面**上这就够了(窗回到原地)。
+ *   但壳里那扇窗被搬进了 #phoneView —— 去掉 open class 之后,
+ *   窗**还留在 #phoneView 里**, 带着壳内的 position:absolute 样式,
+ *   变成一层浮在主屏上的东西; 而且下一扇窗搬进来时它会压在上面,
+ *   船长点新窗的 ✕ 命中的是**旧窗**的 ✕。
+ *   ⇒ 壳里点 ✕ 得走壳自己的一套: ① 搬回原处 ② 去掉 open
+ *     ③ 还有别的窗开着就留着它, 没有就回主屏。
+ *
+ * 怎么做到「不让桌面那套处理」:
+ *   桌面那条挂在 button 上(冒泡阶段); 我们挂在 #phoneView 上**捕获阶段** ——
+ *   捕获阶段先跑, stopPropagation 之后桌面那条就收不到了。
+ *
+ * 教训 156: 同一扇窗在两种界面里是**两扇窗** —— 别共用。
+ */
+function shellClose(win){
+  if(!win) return;
+  /* 防止来回触发: 去掉 open / pb-inview 会叫醒 class 观察器,
+     观察器又会调 leaveView —— 加个门闩, 别让两套逻辑互相踩 */
+  if(win.__pbClosing){ return; }
+  win.__pbClosing = true;
+  /* 记事本有 400ms 落盘延迟, 关窗前先存 */
+  try{ if(typeof noteFlush === 'function') noteFlush(); }catch(e){}
+  var wasCurrent = (win === current);
+  /* ① 关掉: 去掉 open class(桌面的监听器也会去掉一遍, 重复无害) */
+  win.classList.remove('open');
+  /* ② 搬回原处 */
+  restoreHome(win);
+  win.classList.remove('pb-inview');
+  if(wasCurrent) current = null;
+  /* ③ 还有别的窗开着吗? */
+  var left = null;
+  if(view){
+    var kids = view.children;
+    for(var i = 0; i < kids.length; i++){
+      if(kids[i] !== win && kids[i].classList.contains('open')){ left = kids[i]; break; }
+    }
+  }
+  if(left){
+    /* 还有一扇开着: 让它占住全屏 */
+    enterView(left);
+  }else{
+    document.body.classList.remove('phone-app');
+  }
+  setTimeout(function(){ win.__pbClosing = false; }, 0);
+}
+function bindShellClose(){
+  var v = QS('#phoneView');
+  if(!v || v.__pbCloseBound) return;
+  v.__pbCloseBound = true;
+  v.addEventListener('click', function(e){
+    if(!shellTakingOver()) return;
+    var btn = e.target.closest ? e.target.closest('.titlebar .tb-btn') : null;
+    if(!btn) return;
+    var win = btn.closest ? btn.closest('#phoneView > *') : null;
+    if(!win) return;
+    /* 捕获阶段先跑, 桌面那条(冒泡阶段)就收不到了 */
+    e.stopPropagation();
+    e.preventDefault();
+    shellClose(win);
+  }, true);
 }
 function toastSoft(msg){
   if(typeof toast === 'function') toast(msg);
@@ -19828,6 +20017,8 @@ function boot(){
 
   buildShell();
   snapshotChromeHome();
+  /* 壳里的关窗键 —— 绑定在 #phoneView 上(捕获阶段), 见 shellClose() */
+  bindShellClose();
 
   /* 船长的态度 */
   var saved = readPref();
@@ -19872,7 +20063,14 @@ function boot(){
 /* 导出给外部用(设置页、测试脚本) */
 window.PHONE_SHELL = {
   open: openApp, home: goHome, set: setShell, on: wantShell,
-  visible: shellTakingOver, mount: mountChrome, unmount: unmountChrome
+  visible: shellTakingOver, mount: mountChrome, unmount: unmountChrome,
+  /* 给后补的窗用: 登记进名单 + 记住原位 + 挂观察器 + 搬进搬出
+     (fix-wallwin.js 那类补丁靠这个 —— 以前它拿 window.PHONE_WINDOWS,
+      那是 undefined, 整个 hook 直接 return, 后来加的窗一个都没登记上) */
+  register: SHELL_HOOKS.register,
+  enterView: SHELL_HOOKS.enterView,
+  leaveView: SHELL_HOOKS.leaveView,
+  windows: SHELL_HOOKS.windows
 };
 
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
@@ -20913,28 +21111,22 @@ else boot();
   }
 
   function hook(){
-    if(typeof window.PHONE_WINDOWS === 'undefined' || !window.PHONE_WINDOWS) return;
-    if(typeof window.enterView !== 'function') return;   /* 壳还没起来 */
+    /* 壳的 internals 现在有正经出口了: window.PHONE_SHELL.register(id) ——
+       它做三件事: ① 登记进名单 ② 记住它原来在哪儿 ③ 挂观察器。
+       以前这个文件靠 window.PHONE_WINDOWS / window.enterView / window.rememberHome
+       —— **那些全是 undefined**(手机壳那些 internals 在它自己的 IIFE 里),
+       于是整个 hook 第一行就 return, 后来加的窗(秘密图鉴)一个都没登记上:
+       壳里关掉它, 窗**留在 #phoneView 里**, 下一扇窗搬进来时它压在上面,
+       船长点新窗的 ✕ 命中的是旧窗的 ✕(2026-12-20 报的「绑定错误了」)。
+       (教训 155: 名单别猜, 抄源码里那份) */
+    var S = window.PHONE_SHELL;
+    if(!S || typeof S.register !== 'function') return;
     EXTRA_WINDOWS.forEach(function(id){
-      var el = document.getElementById(id);
+      var el = S.register(id);
       if(!el) return;
-      /* 1) 登记进名单(壳切回接管时会统一搬) */
-      if(window.PHONE_WINDOWS.indexOf(id) < 0) window.PHONE_WINDOWS.push(id);
-      /* 2) 记住它原来在哪儿, 关窗后要搬回去 */
-      if(typeof window.rememberHome === 'function') window.rememberHome(el);
-      /* 3) 自己挂观察器 —— buildShell 早就跑完了, 它那份不会补 */
-      if(el.__pbWatched) return;
-      el.__pbWatched = true;
-      if(window.MutationObserver){
-        new MutationObserver(function(){
-          if(typeof window.shellTakingOver !== 'function' || !window.shellTakingOver()) return;
-          if(el.classList.contains('open')) window.enterView(el);
-          else window.leaveView(el);
-        }).observe(el, { attributes: true, attributeFilter: ['class'] });
-      }
       /* 已经开着的话, 现在就搬进去 */
-      if(el.classList.contains('open') && typeof window.shellTakingOver === 'function' && window.shellTakingOver()){
-        try{ window.enterView(el); }catch(e){}
+      if(el.classList.contains('open') && S.visible && S.visible()){
+        try{ S.enterView(el); }catch(e){}
       }
     });
   }
