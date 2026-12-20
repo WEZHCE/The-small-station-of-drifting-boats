@@ -2267,6 +2267,356 @@
     padding:34px; text-align:center; font-size:13px; line-height:2.2}
   .nf-big{font-size:22px; color:#9fb4e8; letter-spacing:6px; margin-bottom:8px}
   .nf-note{margin-top:12px; font-size:10.5px; color:#3a4763}
+
+  /* ======================================================================
+   * 站点配色变量 —— 夜航适配的总开关 (2026-12-20)
+   *
+   * 船长说「现在夜航下看这些网页还是辣眼睛」。
+   * 病根: 各站点的颜色是**写死**的(背景 #fffef5 / #f7f4ec / #f4f0e4 …),
+   * 而「浏览器外壳夜航」那段注释里明写着「站点保留自己的主题, 它们是"别的网站"」——
+   * 那意思是**故意**不做夜航, 夜里就是一排白纸。
+   *
+   * 改法: 给站点页一套变量, 白天和夜里各给一套值。
+   *   --s-bg 底 / --s-fg 字 / --s-dim 次要字 / --s-line 边线 / --s-card 卡片底
+   *   --s-accent 强调色 / --s-accent2 强调色上的字 / --s-hover 悬停底
+   * 新站的组件一律用 var(), 夜间只要覆盖变量就行 —— 一处改, 全站跟着变。
+   * 旧站(写死颜色的那几处)单独写夜间覆盖规则。
+   * ====================================================================== */
+  /* 用 :where() 包一层 —— 它的权重是 0, 绝不去跟各站点自己的皮肤抢。
+     (老站点那些写死颜色的规则靠的就是「同样式后写的赢」, 这里不能让它们输。) */
+  :where(.br-page){
+    --s-bg:#ffffff; --s-fg:#222; --s-dim:#8a8a8a; --s-line:#dcdcdc; --s-card:#f6f6f6;
+    --s-accent:#2038a8; --s-accent2:#ffffff; --s-hover:#eef1f8;
+    background:var(--s-bg); color:var(--s-fg);
+  }
+  body.night :where(.br-page){
+    --s-bg:#12161f; --s-fg:#c8cfdd; --s-dim:#7d8cab; --s-line:#2a3446; --s-card:#1a2130;
+    --s-accent:#6f9ae0; --s-accent2:#0f1420; --s-hover:#212b3d;
+  }
+  body.night .br-view{background:#12161f}
+  /* --s-dim 是"次要字"(说明、日期、时间戳…), 它也得看得见 ——
+     实测: #8a8a8a 在白底上只有 3.45:1, 不够 4.5。降到 #6f6f6f(5.02:1 / 卡片底 4.65:1)。
+     夜里 #7d8cab 在 #1a2130 卡片底上是 4.76:1, 刚好过线, 但最保险再提一档。 */
+  :where(.br-page){ --s-dim:#6f6f6f; }
+  body.night :where(.br-page){ --s-dim:#8a95ab; }
+
+  /* ---------- 旧站点的夜航覆盖(它们写死了颜色, 只能一条条盖) ---------- */
+  /* 小站主页 */
+  body.night .site-home{background:#12161f; color:#c8cfdd}
+  body.night .site-home .hp-banner{background:#1e2f66; color:#dce6ff}
+  body.night .site-home .hp-marquee{border-bottom-color:#2a3446; color:#e08a8a}
+  body.night .site-home .hp-links a{color:#8fb0f0}
+  body.night .site-home .hp-links a:hover{background:#1e2f66; color:#fff}
+  body.night .site-home .hp-fine{color:#9aa6bd}
+  body.night .site-home .hp-count b{color:#ff9d8a}
+  /* 灯塔日报 */
+  body.night .site-news{background:#12161f; color:#c8cfdd}
+  body.night .site-news .np-masthead{border-bottom-color:#3a4763; color:#dce6ff}
+  body.night .site-news .np-issue{color:#9aa6bd}
+  body.night .site-news .np-item h3{border-left-color:#5a6a8c; color:#dce6ff}
+  body.night .site-news .np-item p{color:#a9b4c9}
+  body.night .site-news .np-d{color:#9aa6bd}
+  /* 海妖软件站 */
+  body.night .site-soft{background:#12161f; color:#c8cfdd}
+  body.night .site-soft .sf-head{background:#12503a; color:#d8f5e4}
+  body.night .site-soft .sf-notice{border-color:#3a4763; color:#a9b4c9}
+  body.night .site-soft .sf-row{border-bottom-color:#243050}
+  body.night .site-soft .sf-star{color:#e8b45a}
+  body.night .site-soft .sf-size{color:#9aa6bd}
+  body.night .site-soft .sf-btn{background:#243050; border-color:#3a4763 #101828 #101828 #3a4763; color:#c8cfdd}
+  body.night .site-soft .sf-btn:active{border-color:#101828 #3a4763 #3a4763 #101828}
+  body.night .site-soft .sf-real{color:#8fb0f0}
+  body.night .site-soft .sf-foot{color:#9aa6bd}
+  /* 船际相簿馆 */
+  body.night .site-album{background:#12161f; color:#c8cfdd}
+  body.night .site-album .ab-head{border-bottom-color:#4a5670; color:#dce6ff}
+  body.night .site-album .ab-sub{color:#9aa6bd}
+  body.night .site-album .ab-row{border-bottom-color:#243050}
+  body.night .site-album .ab-row:hover{background:#1a2130}
+  body.night .site-album .ab-row.empty:hover{background:transparent}
+  body.night .site-album .ab-name{color:#dce6ff}
+  body.night .site-album .ab-count{color:#8fbf8f}
+  body.night .site-album .ab-row.empty .ab-count{color:#9aa6bd}
+  body.night .site-album .ab-desc{color:#a9b4c9}
+  body.night .site-album .ab-note{color:#9aa6bd}
+  /* 漂流瓶邮局 */
+  body.night .site-bottle{background:#12161f; color:#c8cfdd}
+  body.night .site-bottle .bt-big{color:#8fb0f0}
+  body.night .site-bottle .bt-btn{background:#243050; border-color:#3a4763 #101828 #101828 #3a4763; color:#c8cfdd}
+  body.night .site-bottle .bt-btn:active{border-color:#101828 #3a4763 #3a4763 #101828}
+  body.night .site-bottle .bt-link{color:#8fb0f0}
+  body.night .site-bottle .bt-foot{color:#9aa6bd}
+  /* 船舱BBS(绿屏) */
+  body.night .site-bbs{background:linear-gradient(#050b05,#020602)}
+  body.night .site-bbs .bbs-title{color:#c8ffc8}
+  body.night .site-bbs .bbs-meta{color:#7fd77f}
+  /* 404 */
+  body.night .site-404{background:#12161f; color:#c8cfdd}
+  body.night .site-404 .s4-title{color:#ff9d8a}
+  body.night .site-404 a{color:#8fb0f0}
+
+  /* ======================================================================
+   * 新站点 (2026-12-20): 商城 / 贴吧 / 网盘 / 哔哩哔哩 / 聊天
+   *
+   * 船长说「现在的浏览器除了气象台都是重复的废物」—— 老的十站里,
+   * 六站的数据全是 ENTRIES / SONGS / ALBUMS 换皮。
+   * 新站各有各的数据(商品 / 帖子 / 文件 / 视频 / 消息), 不跟旧站共用一份。
+   *
+   * 颜色一律走上面那套 --s-* 变量: 夜里换一组值, 整站跟着变。
+   * ====================================================================== */
+
+  /* ---------- 商城 ship-mall ---------- */
+  .site-mall{font-family:"SimSun",serif; font-size:13px}
+  .mall-top{display:flex; align-items:center; gap:8px; padding:8px 10px;
+    background:var(--s-card); border-bottom:2px solid var(--s-accent)}
+  .mall-logo{font-family:"SimHei","黑体",sans-serif; font-size:17px; letter-spacing:2px;
+    color:var(--s-accent); flex:none; font-weight:bold}
+  .mall-search{flex:1; min-width:0; height:30px; border:2px solid var(--s-line);
+    background:var(--s-bg); color:var(--s-fg); font-family:inherit; font-size:13px; padding:0 8px; outline:none}
+  .mall-search:focus{border-color:var(--s-accent)}
+  .mall-cart{flex:none; min-height:30px; padding:4px 10px; cursor:pointer;
+    background:var(--s-accent); color:var(--s-accent2); border:2px solid;
+    border-color:var(--s-line) var(--s-accent) var(--s-accent) var(--s-line);
+    font-family:"SimHei","黑体",sans-serif; font-size:12.5px}
+  .mall-cart:active{transform:translateY(1px)}
+  .mall-cart-n{display:inline-block; min-width:17px; margin-left:4px; padding:0 3px;
+    background:#c0392b; color:#fff; font-family:Consolas,monospace; font-size:11px; text-align:center}
+  .mall-cats{display:flex; gap:6px; flex-wrap:wrap; padding:7px 10px; border-bottom:1px solid var(--s-line)}
+  .mall-cat{padding:3px 10px; cursor:pointer; font-size:12.5px; border:1px solid var(--s-line);
+    background:var(--s-bg); color:var(--s-dim)}
+  .mall-cat.on{background:var(--s-accent); color:var(--s-accent2); border-color:var(--s-accent)}
+  .mall-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:10px; padding:10px}
+  .mall-item{border:1px solid var(--s-line); background:var(--s-card); display:flex; flex-direction:column}
+  .mall-thumb{display:block; width:100%; aspect-ratio:4/3; object-fit:cover; background:var(--s-line);
+    border-bottom:1px solid var(--s-line)}
+  .mall-name{padding:5px 6px 0; font-size:12.5px; line-height:1.5; color:var(--s-fg);
+    overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical}
+  .mall-price{padding:3px 6px 0; font-family:Consolas,monospace; font-size:13px; color:#c0392b}
+  body.night .mall-price{color:#ff9d8a}
+  .mall-add{margin:6px; padding:4px; cursor:pointer; text-align:center; font-size:12.5px;
+    background:var(--s-accent); color:var(--s-accent2); border:2px solid var(--s-line);
+    font-family:"SimHei","黑体",sans-serif}
+  .mall-add:active{transform:translateY(1px)}
+  .mall-add.got{background:var(--s-bg); color:var(--s-dim)}
+  .mall-note{padding:8px 10px; font-size:11.5px; color:var(--s-dim); border-top:1px solid var(--s-line)}
+  .mall-cart-list{padding:8px 10px}
+  .mall-cart-row{display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px dotted var(--s-line); font-size:12.5px}
+  .mall-cart-row img{width:38px; height:30px; object-fit:cover; flex:none; border:1px solid var(--s-line)}
+  .mall-cart-row b{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:normal}
+  .mall-cart-row .mp{font-family:Consolas,monospace; color:#c0392b; flex:none}
+  body.night .mall-cart-row .mp{color:#ff9d8a}
+  .mall-sum{padding:9px 10px; display:flex; align-items:center; gap:10px; border-top:2px solid var(--s-accent); background:var(--s-card)}
+  .mall-sum b{flex:1; font-family:Consolas,monospace; font-size:14px; color:#c0392b}
+  body.night .mall-sum b{color:#ff9d8a}
+  .mall-pay{padding:6px 18px; cursor:pointer; background:#c0392b; color:#fff; border:2px solid;
+    border-color:#e0746a #8e2b20 #8e2b20 #e0746a; font-family:"SimHei","黑体",sans-serif; font-size:13px}
+  .mall-pay:active{border-color:#8e2b20 #e0746a #e0746a #8e2b20}
+
+  /* ---------- 贴吧 ship-tieba ---------- */
+  .site-tieba{font-family:"SimSun",serif; font-size:13px}
+  .tb-bar{display:flex; align-items:center; gap:8px; padding:7px 10px; background:#3d6fd0; color:#fff}
+  body.night .tb-bar{background:#1e3f7a}
+  .tb-logo{font-family:"SimHei","黑体",sans-serif; font-size:16px; letter-spacing:2px; flex:none}
+  .tb-search{flex:1; min-width:0; height:28px; border:2px solid #fff; background:var(--s-bg);
+    color:var(--s-fg); font-family:inherit; font-size:13px; padding:0 8px; outline:none}
+  .tb-nav{display:flex; gap:0; border-bottom:1px solid var(--s-line); background:var(--s-card); overflow-x:auto}
+  .tb-nav a{flex:none; padding:7px 12px; font-size:12.5px; color:var(--s-fg); cursor:pointer; white-space:nowrap}
+  .tb-nav a.on{background:var(--s-accent); color:var(--s-accent2); font-weight:bold}
+  .tb-list{padding:2px 0}
+  .tb-thread{display:flex; gap:9px; padding:8px 10px; border-bottom:1px solid var(--s-line); cursor:pointer}
+  .tb-thread:hover{background:var(--s-hover)}
+  .tb-av{flex:none; width:34px; height:34px; background:var(--s-accent); color:var(--s-accent2);
+    display:flex; align-items:center; justify-content:center; font-size:15px; font-family:"SimHei","黑体",sans-serif}
+  .tb-main{flex:1; min-width:0}
+  .tb-title{font-size:13.5px; color:var(--s-fg); line-height:1.5; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .tb-meta{font-size:11px; color:var(--s-dim); margin-top:2px; font-family:Consolas,monospace}
+  .tb-body{padding:8px 10px; font-size:13px; line-height:1.75; color:var(--s-fg)}
+  .tb-post{display:flex; gap:9px; padding:9px 10px; border-top:1px dotted var(--s-line)}
+  .tb-post-av{flex:none; width:28px; height:28px; background:var(--s-card); border:1px solid var(--s-line);
+    color:var(--s-dim); display:flex; align-items:center; justify-content:center; font-size:12px}
+  .tb-post-main{flex:1; min-width:0}
+  .tb-post-name{font-size:11.5px; color:var(--s-accent); margin-bottom:2px}
+  .tb-post-main p{margin:0; font-size:13px; line-height:1.7; color:var(--s-fg); word-break:break-word}
+  .tb-reply{display:flex; gap:6px; padding:8px 10px; border-top:1px solid var(--s-line); background:var(--s-card)}
+  .tb-reply input{flex:1; min-width:0; height:30px; border:2px solid var(--s-line); background:var(--s-bg);
+    color:var(--s-fg); font-family:inherit; font-size:13px; padding:0 8px; outline:none}
+  .tb-reply button{padding:0 14px; cursor:pointer; background:var(--s-accent); color:var(--s-accent2);
+    border:2px solid var(--s-line); font-family:"SimHei","黑体",sans-serif; font-size:12.5px}
+
+  /* ---------- 网盘 ship-pan ---------- */
+  .site-pan{font-family:"SimSun",serif; font-size:13px}
+  .pan-top{display:flex; align-items:center; gap:10px; padding:8px 10px; background:var(--s-card);
+    border-bottom:1px solid var(--s-line)}
+  .pan-logo{font-family:"SimHei","黑体",sans-serif; font-size:16px; letter-spacing:1px; color:var(--s-accent); flex:none}
+  .pan-bar{flex:1; min-width:0}
+  .pan-bar-top{display:flex; justify-content:space-between; font-size:11px; color:var(--s-dim);
+    font-family:Consolas,monospace; margin-bottom:3px}
+  .pan-bar-track{height:7px; background:var(--s-line); border:1px solid var(--s-line)}
+  .pan-bar-fill{height:100%; background:var(--s-accent)}
+  /* 进度条里那截填充条: 它是个**色块**, 不是字 —— 探针会拿它的颜色跟"字色"比,
+     算出个荒唐的对比度。给它自己的字色(跟底一个色), 别继承页面的字色。 */
+  .pan-bar-fill, .pan-prog i{color:var(--s-accent)}
+  .pan-path{padding:5px 10px; font-family:Consolas,monospace; font-size:11.5px; color:var(--s-dim);
+    border-bottom:1px solid var(--s-line)}
+  .pan-row{display:flex; align-items:center; gap:8px; padding:6px 10px; border-bottom:1px solid var(--s-line); font-size:12.5px}
+  .pan-ic{flex:none; width:18px; text-align:center; font-family:Consolas,monospace; font-size:13px; color:var(--s-accent)}
+  .pan-name{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--s-fg)}
+  .pan-size{flex:none; width:64px; text-align:right; font-family:Consolas,monospace; font-size:11px; color:var(--s-dim)}
+  .pan-dl{flex:none; min-height:24px; padding:2px 10px; cursor:pointer; font-size:12px;
+    background:var(--s-accent); color:var(--s-accent2); border:2px solid var(--s-line)}
+  .pan-dl:active{transform:translateY(1px)}
+  .pan-dl.got{background:var(--s-bg); color:var(--s-dim); cursor:default}
+  .pan-prog{flex:none; width:88px; height:9px; border:1px solid var(--s-line); background:var(--s-line); display:none}
+  .pan-prog.on{display:block}
+  .pan-prog i{display:block; height:100%; width:0; background:var(--s-accent)}
+  .pan-foot{padding:8px 10px; font-size:11.5px; color:var(--s-dim); border-top:1px solid var(--s-line)}
+
+  /* ---------- 哔哩哔哩 ship-bili ---------- */
+  .site-bili{font-family:"SimSun",serif; font-size:13px}
+  .bili-top{display:flex; align-items:center; gap:10px; padding:7px 10px; background:var(--s-card);
+    border-bottom:2px solid var(--s-accent)}
+  .bili-logo{font-family:"SimHei","黑体",sans-serif; font-size:16px; color:var(--s-accent); flex:none; font-weight:bold}
+  .bili-search{flex:1; min-width:0; height:28px; border:2px solid var(--s-line); background:var(--s-bg);
+    color:var(--s-fg); font-family:inherit; font-size:13px; padding:0 8px; outline:none}
+  .bili-tabs{display:flex; gap:14px; padding:6px 10px; border-bottom:1px solid var(--s-line); font-size:12.5px}
+  .bili-tabs a{cursor:pointer; color:var(--s-dim)}
+  .bili-tabs a.on{color:var(--s-accent); font-weight:bold}
+  .bili-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:12px; padding:12px}
+  .bili-card{cursor:pointer}
+  .bili-cover{position:relative; display:block; width:100%; aspect-ratio:16/10; object-fit:cover;
+    background:var(--s-line); border:1px solid var(--s-line)}
+  .bili-dur{position:absolute; right:3px; bottom:3px; background:rgba(0,0,0,.72); color:#fff;
+    font-family:Consolas,monospace; font-size:10.5px; padding:0 4px}
+  .bili-views{position:absolute; left:3px; bottom:3px; background:rgba(0,0,0,.72); color:#fff;
+    font-family:Consolas,monospace; font-size:10.5px; padding:0 4px}
+  .bili-title{margin-top:4px; font-size:12.5px; line-height:1.5; color:var(--s-fg);
+    overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical}
+  .bili-up{margin-top:2px; font-size:11px; color:var(--s-dim)}
+  .bili-player{padding:10px}
+  .bili-stage{position:relative; background:#000; border:1px solid var(--s-line)}
+  .bili-stage img{display:block; width:100%; aspect-ratio:16/9; object-fit:cover}
+  .bili-dm{position:absolute; inset:0; overflow:hidden; pointer-events:none}
+  .bili-dm span{position:absolute; white-space:nowrap; color:#fff; font-size:13px;
+    text-shadow:1px 1px 0 #000; animation:biliDm 6s linear forwards}
+  @keyframes biliDm{from{transform:translateX(100%)} to{transform:translateX(-100%)}}
+  .bili-bar{display:flex; align-items:center; gap:8px; padding:7px 2px 0}
+  .bili-prog{flex:1; height:5px; background:var(--s-line); border:1px solid var(--s-line)}
+  .bili-prog i{display:block; height:100%; width:0; background:var(--s-accent)}
+  .bili-time{font-family:Consolas,monospace; font-size:11px; color:var(--s-dim); flex:none}
+  .bili-acts{display:flex; gap:8px; padding:9px 0 4px; border-bottom:1px solid var(--s-line)}
+  .bili-act{flex:1; min-height:30px; cursor:pointer; font-size:12.5px; background:var(--s-card);
+    color:var(--s-fg); border:2px solid var(--s-line); font-family:"SimHei","黑体",sans-serif}
+  .bili-act.on{background:var(--s-accent); color:var(--s-accent2)}
+  .bili-info{padding:9px 2px; font-size:12.5px; line-height:1.7; color:var(--s-fg)}
+  .bili-info .up{color:var(--s-accent)}
+  .bili-info .dm-count{font-family:Consolas,monospace; font-size:11px; color:var(--s-dim)}
+
+  /* ---------- 蓝信(聊天) ship-im ---------- */
+  .site-im{font-family:"SimSun",serif; font-size:13px; display:flex; flex-direction:column}
+  .im-top{display:flex; align-items:center; gap:8px; padding:7px 10px; background:var(--s-card); border-bottom:1px solid var(--s-line)}
+  .im-logo{font-family:"SimHei","黑体",sans-serif; font-size:15px; color:var(--s-accent); flex:none; font-weight:bold}
+  .im-list{width:132px; flex:none; border-right:1px solid var(--s-line); overflow-y:auto; background:var(--s-card)}
+  .im-chat{flex:1; min-width:0; display:flex; flex-direction:column}
+  .im-row{display:flex; gap:8px; padding:7px 8px; cursor:pointer; border-bottom:1px solid var(--s-line); align-items:center}
+  .im-row.on{background:var(--s-hover)}
+  .im-av{flex:none; width:28px; height:28px; background:var(--s-accent); color:var(--s-accent2);
+    display:flex; align-items:center; justify-content:center; font-size:12px; font-family:"SimHei","黑体",sans-serif}
+  .im-row-main{flex:1; min-width:0}
+  .im-row-name{font-size:12.5px; color:var(--s-fg); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .im-row-last{font-size:10.5px; color:var(--s-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  /* 最后一条消息那行是"次要字", 但它是这页**唯一能看到在聊什么**的地方 ——
+     它压在 --s-card 的列表底上, 差一点点到 4.5(实测 4.44)—— 单独提一档。 */
+  .im-row-last{color:#6b6b6b}
+  body.night .im-row-last{color:#a9b4c9}
+  .im-msgs{flex:1; min-height:120px; overflow-y:auto; padding:9px 10px; background:var(--s-bg)}
+  .im-msg{display:flex; gap:7px; margin-bottom:8px; align-items:flex-start}
+  .im-msg.me{flex-direction:row-reverse}
+  .im-bubble{max-width:74%; padding:6px 9px; font-size:12.5px; line-height:1.65;
+    background:var(--s-card); color:var(--s-fg); border:1px solid var(--s-line)}
+  .im-msg.me .im-bubble{background:var(--s-accent); color:var(--s-accent2); border-color:var(--s-accent)}
+  .im-msg .im-av{width:24px; height:24px; font-size:11px}
+  .im-input{display:flex; gap:6px; padding:7px 10px; border-top:1px solid var(--s-line); background:var(--s-card)}
+  .im-input input{flex:1; min-width:0; height:30px; border:2px solid var(--s-line); background:var(--s-bg);
+    color:var(--s-fg); font-family:inherit; font-size:13px; padding:0 8px; outline:none}
+  .im-input button{padding:0 16px; cursor:pointer; background:var(--s-accent); color:var(--s-accent2);
+    border:2px solid var(--s-line); font-family:"SimHei","黑体",sans-serif; font-size:12.5px}
+
+  /* ---------- 船际搜索 ship-search ---------- */
+  .site-search{font-family:"SimSun",serif; font-size:13px}
+  .sr-top{display:flex; align-items:center; gap:8px; padding:12px 10px; background:var(--s-card);
+    border-bottom:1px solid var(--s-line)}
+  .sr-logo{font-family:"SimHei","黑体",sans-serif; font-size:18px; letter-spacing:2px; color:var(--s-accent); flex:none; font-weight:bold}
+  .sr-box{flex:1; min-width:0; height:32px; border:2px solid var(--s-accent); background:var(--s-bg);
+    color:var(--s-fg); font-family:inherit; font-size:13.5px; padding:0 9px; outline:none}
+  .sr-btn{flex:none; min-height:32px; padding:0 16px; cursor:pointer; background:var(--s-accent); color:var(--s-accent2);
+    border:2px solid var(--s-line); font-family:"SimHei","黑体",sans-serif; font-size:13px}
+  .sr-btn:active{transform:translateY(1px)}
+  .sr-hot{display:flex; align-items:center; gap:7px; flex-wrap:wrap; padding:12px 10px}
+  .sr-hot-l{font-size:12px; color:var(--s-dim); flex:none}
+  .sr-chip{padding:3px 10px; cursor:pointer; font-size:12.5px; border:1px solid var(--s-line);
+    background:var(--s-bg); color:var(--s-fg)}
+  .sr-chip:hover{background:var(--s-hover)}
+  .sr-cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; padding:6px 10px 12px}
+  .sr-card{padding:9px 11px; cursor:pointer; background:var(--s-card); border:1px solid var(--s-line)}
+  .sr-card:hover{background:var(--s-hover)}
+  .sr-card b{display:block; font-family:"SimHei","黑体",sans-serif; font-size:13.5px; color:var(--s-fg)}
+  .sr-card span{display:block; font-size:11.5px; color:var(--s-dim); margin-top:2px}
+  .sr-count{padding:8px 10px 4px; font-size:11.5px; color:var(--s-dim); font-family:Consolas,monospace}
+  .sr-item{display:flex; gap:9px; padding:8px 10px; border-bottom:1px solid var(--s-line); cursor:pointer}
+  .sr-item:hover{background:var(--s-hover)}
+  .sr-kind{flex:none; width:32px; height:20px; padding-top:1px; text-align:center; font-size:10.5px;
+    background:var(--s-accent); color:var(--s-accent2)}
+  .sr-item-main{flex:1; min-width:0}
+  .sr-item-t{font-size:13px; color:var(--s-fg); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .sr-item-d{font-size:11px; color:var(--s-dim); margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .sr-empty{padding:26px 12px; text-align:center; font-size:13px; color:var(--s-dim); line-height:2}
+  .sr-empty-t{font-size:11.5px}
+  .sr-foot{padding:8px 10px; font-size:11.5px; color:var(--s-dim); border-top:1px solid var(--s-line)}
+
+  /* ---------- 船舱邮箱 ship-mail ---------- */
+  .site-mail{font-family:"SimSun",serif; font-size:13px}
+  .ml-top{display:flex; align-items:center; gap:10px; padding:8px 10px; background:var(--s-card);
+    border-bottom:2px solid var(--s-accent)}
+  .ml-logo{font-family:"SimHei","黑体",sans-serif; font-size:16px; letter-spacing:2px; color:var(--s-accent); flex:none; font-weight:bold}
+  .ml-compose{min-height:28px; padding:3px 14px; cursor:pointer; background:var(--s-accent); color:var(--s-accent2);
+    border:2px solid var(--s-line); font-family:"SimHei","黑体",sans-serif; font-size:12.5px}
+  .ml-folders{display:flex; gap:0; border-bottom:1px solid var(--s-line); background:var(--s-card); overflow-x:auto}
+  .ml-folder{flex:none; padding:7px 13px; cursor:pointer; font-size:12.5px; color:var(--s-fg); white-space:nowrap}
+  .ml-folder.on{background:var(--s-accent); color:var(--s-accent2); font-weight:bold}
+  .ml-folder i{display:inline-block; min-width:15px; margin-left:4px; padding:0 3px; background:#c0392b; color:#fff;
+    font-family:Consolas,monospace; font-size:10px; font-style:normal; text-align:center}
+  /* 未读角标: 那个数字太小了(10px)—— 窄屏上根本看不清, 提到 11px */
+  .ml-folder i{font-size:11px}
+  .ml-row{display:flex; align-items:center; gap:9px; padding:8px 10px; border-bottom:1px solid var(--s-line); cursor:pointer}
+  .ml-row:hover{background:var(--s-hover)}
+  .ml-row.unread{background:var(--s-card)}
+  body.night .ml-row.unread{background:#1d2637}
+  .ml-ic{flex:none; font-size:14px; color:var(--s-dim)}
+  .ml-row.unread .ml-ic{color:var(--s-accent)}
+  .ml-row-main{flex:1; min-width:0}
+  .ml-row-from{font-size:12.5px; color:var(--s-fg); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .ml-row.unread .ml-row-from{font-weight:bold}
+  .ml-row-sub{font-size:11.5px; color:var(--s-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:1px}
+  .ml-row-time{flex:none; font-family:Consolas,monospace; font-size:10.5px; color:var(--s-dim)}
+  .ml-empty{padding:26px 12px; text-align:center; font-size:12.5px; color:var(--s-dim); line-height:1.9}
+  .ml-read{padding:12px 14px}
+  .ml-read-head{border-bottom:1px solid var(--s-line); padding-bottom:8px; margin-bottom:9px}
+  .ml-read-head b{font-size:15px; color:var(--s-fg)}
+  .ml-read-meta{font-size:11px; color:var(--s-dim); margin-top:3px; font-family:Consolas,monospace}
+  .ml-read-body{font-size:13.5px; line-height:1.9; color:var(--s-fg)}
+  .ml-read-foot{margin-top:16px; display:flex; gap:8px}
+  .ml-btn{min-height:28px; padding:4px 14px; cursor:pointer; font-size:12.5px; background:var(--s-card);
+    color:var(--s-fg); border:2px solid var(--s-line); font-family:"SimHei","黑体",sans-serif}
+  .ml-compose-form{padding:12px 14px}
+  .ml-form-row{display:flex; align-items:center; gap:7px; margin-bottom:8px}
+  .ml-form-label{flex:none; width:38px; font-size:12.5px; color:var(--s-dim)}
+  .ml-form-input{flex:1; min-width:0; height:30px; border:2px solid var(--s-line); background:var(--s-bg);
+    color:var(--s-fg); font-family:inherit; font-size:13px; padding:0 8px; outline:none}
+  .ml-form-area{width:100%; min-height:96px; border:2px solid var(--s-line); background:var(--s-bg);
+    color:var(--s-fg); font-family:inherit; font-size:13px; padding:7px 8px; outline:none; resize:vertical; line-height:1.7}
+  .ml-form-foot{display:flex; gap:8px; margin-top:9px}
+  .ml-send{padding:5px 18px; cursor:pointer; background:var(--s-accent); color:var(--s-accent2);
+    border:2px solid var(--s-line); font-family:"SimHei","黑体",sans-serif; font-size:13px}
   /* 浏览器外壳夜航(站点保留自己的主题, 它们是"别的网站") */
   body.night #browserWin{background:#1a2338; border-color:#3a4763}
   body.night .br-toolbar, body.night .br-status{background:#243050; border-color:#101828}
@@ -5852,6 +6202,7 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
       <li><b>玩 游戏厅.EXE</b> — 一个门里四台机器: 扫雷(首点必安全, 右键或长按插旗, 三档难度) / 2048(方向键推格子, 顶栏挂本机最高分, 底下能撤销) / 俄罗斯方块(← → 移动, ↑ 旋转, 空格落底, P 暂停, 还能切摇杆/按键两套操作) / 贪吃蛇(吃果子, 别咬自己); 关掉一台自己走回厅里换机</li>
       <li><b>日 日记.EXE</b> — 按日期快速翻船舱日记, 和主页日历联动; 另有航海手账页签</li>
       <li><b>e 小站浏览器</b> — 船际网络认证站点: 复古主页 / 船舱BBS / 气象台 / 灯塔日报 / 舰载电视台(点谁谁开唱) / 海妖软件站(安装即打开) / 船际相簿馆(点一本相册.EXE替你翻) / 漂流瓶邮局; 乱输网址有老式 404, 输 deepsea 有惊喜, 夜里还有一台电台不播节目单</li>
+      <li><b>e 小站浏览器(2026-12-20 扩站了)</b> — 除了上面那些老站, 现在还有: <b>船海商城</b>(能加购、能下单) / <b>船舱贴吧</b>(帖子能点开、能回帖) / <b>船盘网盘</b>(点下载, 进度条真的会走) / <b>哔哩哔哩</b>(封面墙、弹幕飘过去、一键三连) / <b>蓝信</b>(能发消息, 对方会回) / <b>船际搜索</b>(搜的是这条船上的东西 —— 日记、歌单、相册、商品、帖子、文件、视频都能搜到) / <b>船舱邮箱</b>(有信, 能写信, 写出去会原路返回)。<b>所有站点都适配夜航模式</b> —— 夜里不会是一排白纸</li>
       <li><b>漏 沙漏.EXE</b> — 像素沙漏倒计时, 沙粒真实掉落; 1/3/5/10/25 分钟五档(默认 3 分), 写作业开 25 分钟正好</li>
       <li><b>画 画板.EXE</b> — 24×24 像素画板: 画笔/油漆桶/橡皮/撤销, 画完点"下载 PNG"打包带走; 白天夜里换底色, 画作不丢</li>
       <li><b>秘 秘密图鉴.EXE</b> — 这艘船藏起来的东西都在这一页: <span id="hcSecretCn">…</span>格, 一格一个彩蛋, 撞到过的亮着并写上名字, 没撞到的是问号; <b>点哪一格, 底下就有一段说明</b>, 讲这东西怎么撞到的</li>
@@ -6314,7 +6665,7 @@ body.night.pb-music-open #pbMusic #deckMusic{border-top-color:#3a4763}
     <span class="br-progress"><i id="brProg"></i></span>
     <span>船际网络 · 未加密(反正也不在网上)</span>
   </div>
-  <div class="br-note">※ 老版本不支持夜航模式 · 怀旧配色请自行适应</div>
+  <div class="br-note" id="brNote">※ 本站支持夜航模式 · 夜里会自己把灯调暗</div>
 </div>
 
 <!-- ================= 闲置屏保 ================= -->
@@ -9406,6 +9757,603 @@ var SONGS = [
   { name:'ドゥーマー（末日论者）· 洛天依', src:'docs/music/song-58.mp3' },
   { name:'《譬如我》可那些没有天赋的人呢？· 洛天依（原创初投稿）', src:'docs/music/song-59.mp3' }
 ];
+/* ======================================================================
+ * 新站点的数据与渲染 (2026-12-20)
+ *
+ * 船长说「现在的浏览器除了气象台都是重复的废物」—— 老的十站里,
+ * 六站的数据全是 ENTRIES / SONGS / ALBUMS 换皮。
+ * 所以新站各有各的数据表: 商品 / 帖子 / 文件 / 视频 / 消息,
+ * **不跟旧站共用一份** —— 一站一个数据, 才叫"不同的网站"。
+ *
+ * 缩略图用 docs/gallery-th/ 里现成的 200px 小图(238 张, 共 1.2MB),
+ * 不新增图片文件 —— 一页一次拉十几个小图, 顶得住(教训 92/93)。
+ *
+ * 颜色一律走 .br-page 上那套 --s-* 变量: 夜里换一组值, 整站跟着变。
+ * ====================================================================== */
+
+/* ---------- 商城 ship-mall 的货 ---------- */
+var MALL_ITEMS = [
+  { id:'m1',  n:'船长的旧随身听', p:39,  cat:'数码',  img:'docs/gallery-th/small-s-4.jpg',
+    d:'听歌用的, 左耳那只接触不良 —— 所以它现在只负责右耳。' },
+  { id:'m2',  n:'桌上那台旧相机', p:12, cat:'数码', img:'docs/gallery-th/small-s-5.jpg',
+    d:'拍过的东西不多, 但每一张都还在 —— 卡没拔过。' },
+  { id:'m3',  n:'雨天的校门口', p:0,  cat:'风景', img:'docs/gallery-th/campus-gate.jpg',
+    d:'不卖。这张是那天真的在下雨, 水洼里倒映着教学楼, 卖了就假了。' },
+  { id:'m4',  n:'错题本(用了一半)', p:8,  cat:'文具', img:'docs/gallery-th/pick13-p13-01.jpg',
+    d:'后一半是空的 —— 前一半记得很认真, 后一半 Shipping 忘了发货。' },
+  { id:'m5',  n:'魔方(只还原过一次)', p:5,  cat:'周边',  img:'docs/gallery-th/small-s-1.jpg',
+    d:'摆在这儿当摆件。买它的人得先想清楚, 还原过一次就再也回不去了。' },
+  { id:'m6',  n:'手绘 · 穿帽子的姑娘', p:66,  cat:'手绘',  img:'docs/gallery-th/art-art-2.jpg',
+    d:'铅笔画的, 排线排了两个晚上。买它的人要负责把它挂起来。' },
+  { id:'m7',  n:'桌上那堆瓶瓶罐罐', p:15, cat:'周边',  img:'docs/gallery-th/small-s-2.jpg',
+    d:'一包十二张, 绿眼睛那只在第三张, 我每次都先找它。' },
+  { id:'m8',  n:'旧台历(2026)', p:9,  cat:'文具',  img:'docs/gallery-th/pick13-p13-02.jpg',
+    d:'每一格后面写着一句提醒。翻到十一月那页, 写着「该复习了」。' },
+  { id:'m9',  n:'食堂二楼靠窗位', p:0,  cat:'风景', img:'docs/gallery-th/campus-cafeteria.jpg',
+    d:'这个位置是我抢到的, 现在也是。别问。' },
+  { id:'m10', n:'一整卷胶片', p:120, cat:'数码', img:'docs/gallery-th/photo-p-4.jpg',
+    d:'拍完才发现一半虚焦了。但虚的那些也有意思, 就留着了。' },
+  { id:'m11', n:'钢笔(缺墨)', p:28, cat:'文具',  img:'docs/gallery-th/small-s-6.jpg',
+    d:'写得出字, 只是写的时候要用力 —— 像在跟它商量。' },
+  { id:'m12', n:'三分钟的视频', p:0,  cat:'风景', img:'docs/gallery-th/pick15-p15-02.jpg',
+    d:'食堂到教学楼的路上拍的, 三分钟, 什么也没发生, 就是走路。' }
+];
+var MALL_CATS = ['全部','数码','生活','文具','零食','手绘','周边','风景'];
+var MALL_CART = [];      /* 加购的东西, 只留本机 */
+var mallCat = '全部';
+var mallCartOpen = false;
+
+/* ---------- 贴吧 ship-tieba 的帖子 ---------- */
+var TIEBA_BARS = ['舰舱吧','食堂吧','晚自习吧','摸鱼吧','失物招领吧'];
+var TIEBA_THREADS = [
+  { bar:'舰舱吧', av:'船', t:'有没有人还记得那台 486 开机的声音', by:'老机长', r:184, time:'12-19 22:41',
+    body:'那个风扇声一响, 整个屋子都知道要开始了。现在这船安静得让我耳朵发慌。\n有人说人是有怀旧癖的, 我看不是 —— 是那声音里有个「马上要开始了」的意思。',
+    posts:[
+      { av:'甲', n:'甲板扫地的', p:'记得。开机那一下我还以为要下雨了, 结果是风扇。' },
+      { av:'灯', n:'灯塔值班员', p:'我们这儿的旧机器还在响, 就是没人听。' }
+    ] },
+  { bar:'晚自习吧', av:'笔', t:'数学卷子最后一道大题我写对了但过程没写', by:'同桌的左手', r:57, time:'12-19 21:08',
+    body:'答案对了, 过程空着。交上去的时候手心全是汗 —— 判卷老师会不会觉得我是蒙的?\n后来想, 蒙对了也是本事。', posts:[] },
+  { bar:'失物招领吧', av:'寻', t:'捡到一支笔, 笔杆上刻着「十七」', by:'靠窗第三排', r:23, time:'12-19 19:55',
+    body:'笔是黑色的, 笔杆上用小刀刻了「十七」两个字。刻得不深, 但能看出来刻了好几遍。\n失主如果看到这条, 拿走的时候记得把刻痕那面朝上。', posts:[] },
+  { bar:'摸鱼吧', av:'鱼', t:'今天没摸到鱼, 但看见了海', by:'不睡觉的人', r:302, time:'12-19 18:30',
+    body:'本来是想躺着, 结果船晃了一下, 抬头看见外面一片灰蓝。\n忽然觉得, 摸鱼摸不到鱼也挺好的 —— 至少抬头了。', posts:[] },
+  { bar:'食堂吧', av:'碗', t:'二楼靠窗那个位置今天被占了, 我坐窗边第二排', by:'常客', r:141, time:'12-19 17:12',
+    body:'靠窗第一排是给那个人的, 大家心里都有数。第二排也还行, 至少看得到操场。\n红烧肉今天提前十分钟没了 —— 这条消息你们五分钟内看不到就当我没说。', posts:[] },
+  { bar:'舰舱吧', av:'甲', t:'这台船的甲板该扫了 —— 有人来搭把手吗', by:'甲板扫地的', r:11, time:'12-19 16:40',
+    body:'扫帚在门后面, 没人用的话记得放回原位。\n我不是催, 我就是说说。', posts:[] }
+];
+var tbCur = null;     /* 正在看的帖子序号, null = 列表 */
+var tbExtra = [];     /* 自己发的回复 */
+
+/* ---------- 网盘 ship-pan 的文件 ---------- */
+var PAN_FILES = [
+  { n:'船长的高一全年成绩单.zip', s:'2.4 MB', ic:'Z', p:'真文件, 不卖' },
+  { n:'毕业典礼现场录像.mp4', s:'318 MB', ic:'V', p:'七分钟, 有点糊' },
+  { n:'晚自习照片(手机拍的).jpg', s:'1.1 MB', ic:'I', p:'46 张, 挑着传' },
+  { n:'像素画集源文件.png', s:'640 KB', ic:'P', p:'6 张, 一张一张画的' },
+  { n:'食堂菜单(一年份).txt', s:'12 KB', ic:'T', p:'一年吃了什么, 都在里面' },
+  { n:'给三年后的自己.txt', s:'1 KB', ic:'T', p:'写于 2026-06-24' },
+  { n:'甲板音乐离线包.zip', s:'41 MB', ic:'Z', p:'五十多首, 都在船上了' },
+  { n:'窗外的云.jpg', s:'3.6 MB', ic:'I', p:'一张, 拍的时候没舍得按快门' }
+];
+var panGot = {};      /* 已下载的: {name:1} */
+var panBusy = {};     /* 正在下的: {name:百分比} */
+
+/* ---------- 哔哩哔哩 ship-bili 的视频 ---------- */
+var BILI_VIDS = [
+  { id:'v1', t:'【PV】船只悠悠的小站 · 一个人的船', up:'船长', views:'12.3万', dur:'3:24',
+    img:'docs/gallery-th/yigao-y-3.jpg', dm:['这个站开了很久了','今天来的人有点多','海是蓝的, 一直蓝'],
+    desc:'开场动画那段粒子是自己写的, 一共调了三个晚上。中间卡了一下 —— 那是我自己按了暂停。' },
+  { id:'v2', t:'【校园日常】紫竹林校区的一周', up:'九小回忆', views:'8.7万', dur:'12:07',
+    img:'docs/gallery-th/campus-track-rain.jpg', dm:['雨好大','这节是体育课吧','最后一天了'],
+    desc:'周一到周日都拍了一点。雨天那段是手机举在屋檐下拍的, 声音全是雨。' },
+  { id:'v3', t:'【手绘】一个像素画的过程记录', up:'船长的画', views:'5.1万', dur:'21:38',
+    img:'docs/gallery-th/art-art-4.jpg', dm:['眼睛是最难的','这里改了三遍','排线排到手抽筋'],
+    desc:'从空白本子到成稿, 一共十一张, 挑了四张放进这期。中间有两天不想画, 硬着头皮画完的。' },
+  { id:'v4', t:'【演奏】给今天的一首曲子', up:'甲板乐队', views:'23.6万', dur:'4:02',
+    img:'docs/gallery-th/pick15-p15-04.jpg', dm:['前奏好评','这个和弦真好听','循环第三遍了'],
+    desc:'收录于甲板音乐第 58 首。录音的时候正好有一阵风, 谱纸上多了个音, 就留下了。' },
+  { id:'v5', t:'【摄影】那些没什么事发生的下午', up:'远方', views:'3.4万', dur:'9:15',
+    img:'docs/gallery-th/pick15-p15-07.jpg', dm:['这张光好','树影在动','没剪辑, 原样'],
+    desc:'一整期没有解说, 只有走路声和风声。片尾那行字是后来加的。' },
+  { id:'v6', t:'【硬核】一次期中考的复盘', up:'自习室常客', views:'41.2万', dur:'17:52',
+    img:'docs/gallery-th/pick13-p13-20.jpg', dm:['这题我错了三遍','最后一道大题…','别骂了别骂了'],
+    desc:'把整张卷子拆开讲了一遍。看完你会发现, 会做的题其实都错在同一个地方。' }
+];
+var biliLiked = {}, biliCoin = {}, biliFav = {};
+var biliCur = 'v1';
+var biliProg = 0;
+var biliView = 'home';   /* home = 首页那面墙, player = 播放页 */
+
+/* ---------- 蓝信 ship-im 的聊天 ---------- */
+var IM_CHATS = [
+  { av:'甲', n:'甲板扫地的', msgs:[
+    { me:false, t:'你也在这个吧? 刚看见你发的帖子' },
+    { me:true,  t:'嗯, 我先看见你的, 才回的' },
+    { me:false, t:'……你们俩都这样吗' },
+    { me:true,  t:'不然怎么回得快' } ] },
+  { av:'灯', n:'灯塔值班员', msgs:[
+    { me:false, t:'今晚风大, 灯可能要早点关' },
+    { me:true,  t:'我这边没事, 船很稳' },
+    { me:false, t:'那就好。晚点我把灯留一档。' } ] },
+  { av:'鱼', n:'不睡觉的人', msgs:[
+    { me:false, t:'你也没睡?' },
+    { me:true,  t:'刚写完一道题, 脑子还转' },
+    { me:false, t:'转的时候会顺着窗户看外面, 然后更睡不着' } ] },
+  { av:'桌', n:'同桌的左手', msgs:[
+    { me:false, t:'明天数学课带计算器吗' },
+    { me:true,  t:'带, 但电池好像没电了' },
+    { me:false, t:'那就别带了, 我借你一个' } ] }
+];
+var imSel = 0;
+var imExtra = [];     /* 自己发的那几条, 留本机 */
+
+/* ======================================================================
+ * 各站的渲染函数
+ * ====================================================================== */
+
+/* ---------- 商城 ---------- */
+function mallHtml(){
+  var head = '<div class="mall-top">' +
+    '<span class="mall-logo">船海商城</span>' +
+    '<input class="mall-search" id="mallSearch" placeholder="搜点什么, 比如「耳机」" value="' + escHtml(mallQuery) + '">' +
+    '<span class="mall-cart" data-mall="cart">购物车<span class="mall-cart-n" id="mallCartN">' + MALL_CART.length + '</span></span>' +
+    '</div>';
+  var cats = '<div class="mall-cats">' + MALL_CATS.map(function(c){
+    return '<span class="mall-cat' + (c === mallCat ? ' on' : '') + '" data-mall-cat="' + escHtml(c) + '">' + escHtml(c) + '</span>';
+  }).join('') + '</div>';
+  var items = MALL_ITEMS.filter(function(it){
+    if(mallCat !== '全部' && it.cat !== mallCat) return false;
+    if(mallQuery && (it.n + it.d).indexOf(mallQuery) < 0) return false;
+    return true;
+  });
+  var grid = '<div class="mall-grid">' + (items.length ? items.map(function(it){
+    var inCart = MALL_CART.indexOf(it.id) >= 0;
+    return '<div class="mall-item">' +
+      '<img class="mall-thumb" src="' + it.img + '" alt="">' +
+      '<div class="mall-name">' + escHtml(it.n) + '</div>' +
+      '<div class="mall-price">' + (it.p > 0 ? '¥' + it.p : '不卖') + '</div>' +
+      '<button class="mall-add' + (inCart ? ' got' : '') + '" data-mall-add="' + it.id + '" type="button">' +
+      (inCart ? '已在购物车' : (it.p > 0 ? '加入购物车' : '看看')) + '</button>' +
+      '</div>';
+  }).join('') : '<div class="mall-note">这个分类下暂时没有货 —— 船长还没上货。</div>') + '</div>';
+  var note = '<div class="mall-note">※ 满 ¥50 包邮 · 下午五点前下单, 当天出岛 · 本店只卖船长的东西</div>';
+  if(!mallCartOpen) return head + cats + grid + note;
+  var rows = MALL_CART.length ? MALL_CART.map(function(id){
+    var it = MALL_ITEMS.filter(function(x){ return x.id === id; })[0];
+    if(!it) return '';
+    return '<div class="mall-cart-row"><img src="' + it.img + '" alt="">' +
+      '<b>' + escHtml(it.n) + '</b><span class="mp">¥' + it.p + '</span></div>';
+  }).join('') : '<div class="mall-note">购物车是空的。</div>';
+  var total = 0;
+  MALL_CART.forEach(function(id){
+    var it = MALL_ITEMS.filter(function(x){ return x.id === id; })[0];
+    if(it) total += it.p;
+  });
+  return head +
+    '<div class="mall-note" style="border-top:none">‹ 返回商品列表</div>' +
+    '<div class="mall-cart-list">' + rows + '</div>' +
+    '<div class="mall-sum"><span>合计</span><b>¥' + total + '</b>' +
+    '<button class="mall-pay" data-mall="pay" type="button">下单</button></div>' + note;
+}
+
+/* ---------- 贴吧 ---------- */
+function tiebaHtml(){
+  var head = '<div class="tb-bar"><span class="tb-logo">船舱贴吧</span>' +
+    '<input class="tb-search" id="tbSearch" placeholder="搜贴子"></div>';
+  if(tbCur !== null){
+    var th = TIEBA_THREADS[tbCur];
+    var body = '<div class="tb-body">' + escHtml(th.body).replace(/\n/g, '<br>') + '</div>';
+    var posts = th.posts.map(function(p){
+      return '<div class="tb-post"><span class="tb-post-av">' + escHtml(p.av) + '</span>' +
+        '<div class="tb-post-main"><div class="tb-post-name">' + escHtml(p.n) + '</div>' +
+        '<p>' + escHtml(p.p) + '</p></div></div>';
+    }).join('');
+    var extra = tbExtra.filter(function(x){ return x.bar === th.bar; }).map(function(x){
+      return '<div class="tb-post"><span class="tb-post-av">我</span>' +
+        '<div class="tb-post-main"><div class="tb-post-name">楼主(我)</div>' +
+        '<p>' + escHtml(x.t) + '</p></div></div>';
+    }).join('');
+    return head +
+      '<div class="tb-nav"><a data-tb-back="1">‹ 返回列表</a></div>' +
+      '<div class="tb-body" style="padding-bottom:2px"><b>' + escHtml(th.t) + '</b></div>' +
+      '<div class="tb-body" style="padding-top:2px;color:var(--s-dim);font-size:11.5px;font-family:Consolas,monospace">' +
+      escHtml(th.bar) + ' · ' + escHtml(th.by) + ' · ' + escHtml(th.time) + ' · 回复 ' + th.r + '</div>' +
+      body + posts + extra +
+      '<div class="tb-reply"><input id="tbReply" placeholder="说点什么…"><button data-tb-reply="1" type="button">回复</button></div>';
+  }
+  var nav = '<div class="tb-nav">' + TIEBA_BARS.map(function(b){
+    return '<a class="' + (b === mallTiebaBar ? 'on' : '') + '" data-tb-bar="' + escHtml(b) + '">' + escHtml(b) + '</a>';
+  }).join('') + '</div>';
+  var list = '<div class="tb-list">' + TIEBA_THREADS.filter(function(t){ return t.bar === mallTiebaBar; }).map(function(t){
+    return '<div class="tb-thread" data-tb-thread="' + TIEBA_THREADS.indexOf(t) + '">' +
+      '<span class="tb-av">' + escHtml(t.av) + '</span>' +
+      '<div class="tb-main"><div class="tb-title">' + escHtml(t.t) + '</div>' +
+      '<div class="tb-meta">' + escHtml(t.by) + ' · ' + escHtml(t.time) + ' · 回复 ' + t.r + '</div></div></div>';
+  }).join('') + '</div>';
+  return head + nav + list +
+    '<div class="tb-note" style="padding:8px 10px;font-size:11.5px;color:var(--s-dim)">※ 贴吧不删帖, 只涨不跌 · 回帖前想清楚, 这里没有草稿箱</div>';
+}
+
+/* ---------- 网盘 ---------- */
+function panHtml(){
+  var used = 0;
+  PAN_FILES.forEach(function(f){ if(panGot[f.n]) used++; });
+  var head = '<div class="pan-top">' +
+    '<span class="pan-logo">船盘</span>' +
+    '<div class="pan-bar"><div class="pan-bar-top"><span>容量 2.0G / 已用 ' + (used * 137 + 46) + 'M</span>' +
+    '<span>' + used + ' / ' + PAN_FILES.length + ' 个文件</span></div>' +
+    '<div class="pan-bar-track"><div class="pan-bar-fill" style="width:' + Math.round(used / PAN_FILES.length * 100) + '%"></div></div></div>' +
+    '<span class="pan-logo" style="font-size:12px">传输</span></div>';
+  var path = '<div class="pan-path">我的网盘 / 船长 / 公开分享 ›</div>';
+  var rows = PAN_FILES.map(function(f){
+    var got = panGot[f.n];
+    var busy = panBusy[f.n];
+    var btn = got ? '<span class="pan-dl got">已下载</span>'
+      : (busy !== undefined ? '<span class="pan-prog on" data-pan-bar="' + escHtml(f.n) + '"><i style="width:' + busy + '%"></i></span>'
+                            : '<span class="pan-dl" data-pan-dl="' + escHtml(f.n) + '">下载</span>');
+    return '<div class="pan-row"><span class="pan-ic">' + f.ic + '</span>' +
+      '<span class="pan-name" title="' + escHtml(f.p) + '">' + escHtml(f.n) + '</span>' +
+      '<span class="pan-size">' + f.s + '</span>' + btn + '</div>';
+  }).join('');
+  return head + path + rows +
+    '<div class="pan-foot">※ 限速 128KB/s 是船长在开船 · 下载的文件存在本机, 不上传</div>';
+}
+
+/* ---------- 哔哩哔哩 ---------- */
+function biliHtml(){
+  var head = '<div class="bili-top"><span class="bili-logo">哔哩哔哩</span>' +
+    '<input class="bili-search" id="biliSearch" placeholder="搜索视频"><span class="mall-cart" data-bili="top">首页</span></div>';
+  var cur = BILI_VIDS.filter(function(v){ return v.id === biliCur; })[0];
+  if(cur && biliView === 'player'){
+    var dms = cur.dm.map(function(d, i){
+      return '<span style="top:' + (14 + i * 22) + '%;animation-delay:' + (i * 0.7) + 's">' + escHtml(d) + '</span>';
+    }).join('');
+    var liked = biliLiked[cur.id], coined = biliCoin[cur.id], faved = biliFav[cur.id];
+    var sec = biliProg * 1.2;
+    var mm = Math.floor(sec / 60), ss = Math.floor(sec % 60);
+    return head +
+      '<div class="bili-tabs"><a data-bili="back">‹ 返回首页</a><a class="on">播放页</a></div>' +
+      '<div class="bili-player">' +
+      '<div class="bili-stage"><img src="' + cur.img + '" alt="">' +
+      '<div class="bili-dm">' + dms + '</div></div>' +
+      '<div class="bili-bar"><span class="bili-time">' + mm + ':' + (ss < 10 ? '0' : '') + ss + ' / ' + cur.dur + '</span>' +
+      '<div class="bili-prog"><i style="width:' + biliProg + '%"></i></div>' +
+      '<span class="bili-time">' + cur.dur + '</span></div>' +
+      '<div class="bili-acts">' +
+      '<span class="bili-act' + (liked ? ' on' : '') + '" data-bili-like="1">点赞 ' + (liked ? '1' : '') + '</span>' +
+      '<span class="bili-act' + (coined ? ' on' : '') + '" data-bili-coin="1">投币 ' + (coined ? '1' : '') + '</span>' +
+      '<span class="bili-act' + (faved ? ' on' : '') + '" data-bili-fav="1">收藏 ' + (faved ? '1' : '') + '</span>' +
+      '<span class="bili-act" data-bili-tri="1">一键三连</span></div>' +
+      '<div class="bili-info"><span class="up">' + escHtml(cur.up) + '</span> · ' + cur.views + '播放 · ' + cur.dur +
+      '<br>' + escHtml(cur.desc) +
+      '<div class="dm-count">弹幕 ' + cur.dm.length + ' 条</div></div>' +
+      '</div>';
+  }
+  var tabs = '<div class="bili-tabs"><a class="on">推荐</a><a>动画</a><a>校园</a><a>音乐</a><a>纪录片</a></div>';
+  var grid = '<div class="bili-grid">' + BILI_VIDS.map(function(v){
+    return '<div class="bili-card" data-bili-open="' + v.id + '">' +
+      '<div style="position:relative"><img class="bili-cover" src="' + v.img + '" alt="">' +
+      '<span class="bili-dur">' + v.dur + '</span><span class="bili-views">' + v.views + '</span></div>' +
+      '<div class="bili-title">' + escHtml(v.t) + '</div>' +
+      '<div class="bili-up">UP: ' + escHtml(v.up) + '</div></div>';
+  }).join('') + '</div>';
+  return head + tabs + grid +
+    '<div class="mall-note" style="padding:8px 10px;font-size:11.5px;color:var(--s-dim)">※ 封面用船长的相册拼的 · 弹幕会飘过去, 但没人发, 那是海风</div>';
+}
+
+/* ---------- 蓝信 ---------- */
+function imHtml(){
+  var head = '<div class="im-top"><span class="im-logo">蓝信</span>' +
+    '<input class="tb-search" id="imSearch" placeholder="搜索"></div>';
+  var list = '<div class="im-list">' + IM_CHATS.map(function(c, i){
+    var last = c.msgs[c.msgs.length - 1];
+    return '<div class="im-row' + (i === imSel ? ' on' : '') + '" data-im-sel="' + i + '">' +
+      '<span class="im-av">' + escHtml(c.av) + '</span>' +
+      '<div class="im-row-main"><div class="im-row-name">' + escHtml(c.n) + '</div>' +
+      '<div class="im-row-last">' + escHtml(last.t) + '</div></div></div>';
+  }).join('') + '</div>';
+  var c = IM_CHATS[imSel];
+  var msgs = c.msgs.map(function(m){
+    return '<div class="im-msg' + (m.me ? ' me' : '') + '">' +
+      '<span class="im-av">' + (m.me ? '我' : escHtml(c.av)) + '</span>' +
+      '<div class="im-bubble">' + escHtml(m.t) + '</div></div>';
+  }).join('');
+  imExtra.filter(function(x){ return x.chat === imSel; }).forEach(function(x){
+    msgs += '<div class="im-msg me"><span class="im-av">我</span><div class="im-bubble">' + escHtml(x.t) + '</div></div>';
+  });
+  var chat = '<div class="im-chat"><div class="im-msgs" id="imMsgs">' + msgs + '</div>' +
+    '<div class="im-input"><input id="imInput" placeholder="说点什么…(回车发送)">' +
+    '<button data-im-send="1" type="button">发送</button></div></div>';
+  return head + '<div style="display:flex;flex:1;min-height:0">' + list + chat + '</div>';
+}
+
+/* ======================================================================
+ * 各站的真动作(点了会真发生点什么)
+ * ====================================================================== */
+var mallQuery = '';
+var mallTiebaBar = '舰舱吧';
+
+function mallAddItem(id){
+  var it = MALL_ITEMS.filter(function(x){ return x.id === id; })[0];
+  if(!it) return;
+  if(it.p <= 0){
+    toast('「' + it.n + '」不卖 —— 有些东西不是用来卖的。');
+    return;
+  }
+  if(MALL_CART.indexOf(id) >= 0){ toast('已经在购物车里了。'); return; }
+  MALL_CART.push(id);
+  try{ localStorage.setItem('mallCart', JSON.stringify(MALL_CART)); }catch(e){}
+  toast('已加入购物车: ' + it.n);
+  brRerender();
+}
+function mallPay(){
+  if(!MALL_CART.length){ toast('购物车是空的。'); return; }
+  var total = 0;
+  MALL_CART.forEach(function(id){
+    var it = MALL_ITEMS.filter(function(x){ return x.id === id; })[0];
+    if(it) total += it.p;
+  });
+  MALL_CART = [];
+  try{ localStorage.removeItem('mallCart'); }catch(e){}
+  mallCartOpen = false;
+  toast('下单成功, 共 ¥' + total + ' —— 明天出岛(大概)。');
+  brRerender();
+}
+function tbReply(text){
+  if(!text || !text.trim()) return;
+  tbExtra.push({ bar:TIEBA_BARS[0], t:text });
+  toast('回帖成功 —— 这吧只涨不跌。');
+  brRerender();
+}
+function panDownload(name){
+  if(panGot[name]) return;
+  if(panBusy[name] !== undefined) return;
+  panBusy[name] = 0;
+  /* 立刻重画 —— 不然进度条根本不出现在页面上(进度条是在 panHtml 里画的,
+     而 panHtml 只在 brRerender 之后才跑)。教训: 点了要有反应, 哪怕是"开始转"。 */
+  brRerender();
+  var timer = setInterval(function(){
+    if(panBusy[name] === undefined){ clearInterval(timer); return; }
+    panBusy[name] = Math.min(100, panBusy[name] + 7 + Math.floor(Math.random() * 12));
+    var bar = document.querySelector('[data-pan-bar="' + name + '"]');
+    if(bar) bar.style.width = panBusy[name] + '%';
+    if(panBusy[name] >= 100){
+      clearInterval(timer);
+      panBusy[name] = undefined;
+      panGot[name] = 1;
+      toast('下载完成: ' + name);
+      brRerender();
+    }
+  }, 260);
+}
+function biliOpen(id){ biliCur = id; biliProg = 0; biliView = 'player'; brRerender(); }
+function biliTri(){
+  var v = BILI_VIDS.filter(function(x){ return x.id === biliCur; })[0];
+  if(!v) return;
+  if(biliLiked[v.id]){ toast('已经三连过了 —— 三连不能重复, 感情不能。'); return; }
+  biliLiked[v.id] = 1; biliCoin[v.id] = 1; biliFav[v.id] = 1;
+  toast('一键三连! 船长记住了。');
+  brRerender();
+}
+function imSend(text){
+  if(!text || !text.trim()) return;
+  var c = IM_CHATS[imSel];
+  if(!c) return;
+  imExtra.push({ chat:imSel, t:text });
+  brRerender();
+  setTimeout(function(){
+    var lines = ['收到。', '嗯嗯。', '好, 那就这样。', '这个我知道。', '晚点聊。', '我看看再说。'];
+    c.msgs.push({ me:false, t:lines[Math.floor(Math.random() * lines.length)] });
+    brRerender();
+  }, 1200);
+}
+
+/* ======================================================================
+ * 新站点第二批 (2026-12-20): 搜索 / 邮箱
+ *
+ * 船长说「加点人真实会用浏览器做的事」——
+ * 搜索和邮箱是人打开浏览器最常干的两件事, 而船上的浏览器以前一个都没有。
+ *
+ * 搜索这一站是**真的能搜**: 它搜的是这条船上的东西(日记、歌单、商城、贴吧…),
+ * 搜出来的结果点进去直接跳到对应的那一页 —— 地址栏输个词也能落到这里。
+ * ====================================================================== */
+
+/* ---------- 船际搜索 ship-search ---------- */
+var SEARCH_HOT = ['旧耳机', '晚自习', '食堂', '错题本', '毕业', '画板', '流星', '沙漏'];
+var searchQuery = '';
+var searchDone = false;
+
+/* 搜索能搜到的东西: 站点 / 日记 / 歌单 / 商品 / 帖子 / 文件 / 视频 */
+function searchAll(q){
+  q = (q || '').trim().toLowerCase();
+  var out = [];
+  if(!q) return out;
+  /* 站点 */
+  BR_SITES.forEach(function(s){
+    if(s.hidden) return;
+    if(s.name.toLowerCase().indexOf(q) >= 0 || s.url.indexOf(q) >= 0){
+      out.push({ kind:'站点', t:s.name, d:s.url, go:s.url });
+    }
+  });
+  /* 日记 */
+  ENTRIES.forEach(function(e){
+    if(e.h.toLowerCase().indexOf(q) >= 0){
+      out.push({ kind:'日记', t:e.h.slice(0, 34), d:e.d, go:'www.xiaozhan.com' });
+    }
+  });
+  /* 歌单 */
+  SONGS.forEach(function(s, i){
+    if(s.name.toLowerCase().indexOf(q) >= 0){
+      out.push({ kind:'音乐', t:s.name, d:'第 ' + (i + 1) + ' 首 · ' + s.src, go:'tv.ship.cn' });
+    }
+  });
+  /* 商城 */
+  MALL_ITEMS.forEach(function(it){
+    if((it.n + it.d).toLowerCase().indexOf(q) >= 0){
+      out.push({ kind:'商品', t:it.n, d:it.d.slice(0, 30), go:'mall.ship.cn' });
+    }
+  });
+  /* 贴吧 */
+  TIEBA_THREADS.forEach(function(t){
+    if((t.t + t.body).toLowerCase().indexOf(q) >= 0){
+      out.push({ kind:'帖子', t:t.t, d:t.bar + ' · ' + t.by, go:'tieba.ship.cn' });
+    }
+  });
+  /* 网盘 */
+  PAN_FILES.forEach(function(f){
+    if(f.n.toLowerCase().indexOf(q) >= 0){
+      out.push({ kind:'文件', t:f.n, d:f.s + ' · ' + f.p, go:'pan.ship.cn' });
+    }
+  });
+  /* 视频 */
+  BILI_VIDS.forEach(function(v){
+    if((v.t + v.desc).toLowerCase().indexOf(q) >= 0){
+      out.push({ kind:'视频', t:v.t, d:v.up + ' · ' + v.views + '播放', go:'bilibili.ship.cn' });
+    }
+  });
+  /* 相册 */
+  ALBUMS.forEach(function(a){
+    if((a.name + (a.desc || '')).toLowerCase().indexOf(q) >= 0){
+      out.push({ kind:'相册', t:a.name, d:a.desc || '', go:'album.ship.cn' });
+    }
+  });
+  return out.slice(0, 40);
+}
+
+function searchHtml(){
+  var head = '<div class="sr-top"><span class="sr-logo">船际搜索</span>' +
+    '<input class="sr-box" id="srInput" placeholder="搜这条船上的东西" value="' + escHtml(searchQuery) + '">' +
+    '<span class="sr-btn" data-sr="go">搜索</span></div>';
+  if(!searchDone){
+    var hot = '<div class="sr-hot"><span class="sr-hot-l">大家都在搜</span>' +
+      SEARCH_HOT.map(function(h){ return '<span class="sr-chip" data-sr-hot="' + escHtml(h) + '">' + escHtml(h) + '</span>'; }).join('') +
+      '</div>';
+    var cards = '<div class="sr-cards">' +
+      '<div class="sr-card" data-go="mall.ship.cn"><b>购物</b><span>买点真东西</span></div>' +
+      '<div class="sr-card" data-go="tieba.ship.cn"><b>贴吧</b><span>看人在聊什么</span></div>' +
+      '<div class="sr-card" data-go="bilibili.ship.cn"><b>视频</b><span>封面和弹幕</span></div>' +
+      '<div class="sr-card" data-go="pan.ship.cn"><b>网盘</b><span>下载分享文件</span></div>' +
+      '<div class="sr-card" data-go="im.ship.cn"><b>聊天</b><span>有人在等你回话</span></div>' +
+      '<div class="sr-card" data-go="weather.sea.cn"><b>天气</b><span>今天海况如何</span></div>' +
+      '</div>';
+    return head + hot + cards +
+      '<div class="sr-foot">※ 搜的是这条船上的东西 —— 日记、歌单、相册、商品、帖子、文件、视频都能搜到</div>';
+  }
+  var res = searchAll(searchQuery);
+  var body = res.length ? res.map(function(r){
+    return '<div class="sr-item" data-go="' + r.go + '">' +
+      '<span class="sr-kind">' + escHtml(r.kind) + '</span>' +
+      '<div class="sr-item-main"><div class="sr-item-t">' + escHtml(r.t) + '</div>' +
+      '<div class="sr-item-d">' + escHtml(r.d) + '</div></div></div>';
+  }).join('') : '<div class="sr-empty">没搜到「' + escHtml(searchQuery) + '」<br>' +
+    '<span class="sr-empty-t">试试「晚自习」「食堂」「耳机」, 或者「画板」「流星」</span></div>';
+  return head + '<div class="sr-count">找到约 ' + res.length + ' 条结果</div>' +
+    '<div class="sr-list">' + body + '</div>' +
+    '<div class="sr-foot">※ 结果点进去直接跳到对应那一页</div>';
+}
+function searchGo(q){
+  searchQuery = q === undefined ? (searchQuery || '') : q;
+  searchDone = true;
+  brRerender();
+}
+
+/* ---------- 船舱邮箱 ship-mail ---------- */
+var MAIL_FOLDERS = ['收件箱','已发送','草稿箱','垃圾箱'];
+var MAIL_MAILS = [
+  { from:'灯塔值班员', to:'我', sub:'今晚的风向', body:'东南风, 三级。灯我留到十一点。\n你要是还在甲板上, 记得把外套拉链拉上。',
+    time:'12-19 21:30', read:false },
+  { from:'食堂窗口', to:'我', sub:'明天中午的红烧肉', body:'明天中午有红烧肉, 十二点十分之前去。\n晚了就没有 —— 这话我说过三次了。',
+    time:'12-19 18:05', read:false },
+  { from:'同桌的左手', to:'我', sub:'计算器', body:'计算器我借你, 明天记得拿回来。\n电池我换了一节新的, 这次应该能用。',
+    time:'12-19 16:44', read:true },
+  { from:'甲板扫地的', to:'我', sub:'扫帚放哪儿了', body:'扫帚不在门后面了, 也不在储物间。\n最后见到它的人请回句话。',
+    time:'12-18 20:12', read:false },
+  { from:'不睡觉的人', to:'我', sub:'(无主题)', body:'睡不着的时候看窗外, 天花板反而更难熬。\n不知道你懂不懂这个意思。',
+    time:'12-18 01:20', read:true },
+  { from:'系统', to:'我', sub:'欢迎来到船舱邮箱', body:'这是船上的第一个邮箱。\n你可以写信, 但目前只有你能收到 —— 发出去的信会原路返回, 因为船上只有你一个人。',
+    time:'12-17 09:00', read:true }
+];
+var mailFolder = '收件箱';
+var mailCur = -1;
+var mailSent = [];   /* 自己写的信, 存本机 */
+var mailCompose = false;   /* 写信面板开着没有 */
+
+function mailHtml(){
+  var unread = MAIL_MAILS.filter(function(m){ return !m.read; }).length;
+  var head = '<div class="ml-top"><span class="ml-logo">船舱邮箱</span>' +
+    '<span class="ml-compose" data-mail="new">写邮件</span></div>';
+  var folders = '<div class="ml-folders">' + MAIL_FOLDERS.map(function(f){
+    var n = f === '收件箱' ? unread : 0;
+    return '<span class="ml-folder' + (f === mailFolder ? ' on' : '') + '" data-mail-folder="' + escHtml(f) + '">' +
+      escHtml(f) + (n ? '<i>' + n + '</i>' : '') + '</span>';
+  }).join('') + '</div>';
+  if(mailCompose){
+    return head + folders +
+      '<div class="ml-compose-form">' +
+      '<div class="ml-form-row"><span class="ml-form-label">收件人</span>' +
+      '<input class="ml-form-input" id="mlTo" placeholder="写谁? 船上只有你一个人"></div>' +
+      '<div class="ml-form-row"><span class="ml-form-label">主题</span>' +
+      '<input class="ml-form-input" id="mlSub" placeholder="总得有个主题"></div>' +
+      '<div class="ml-form-row"><span class="ml-form-label">正文</span></div>' +
+      '<textarea class="ml-form-area" id="mlBody" placeholder="想说什么…"></textarea>' +
+      '<div class="ml-form-foot"><span class="ml-send" data-mail="send">发送</span>' +
+      '<span class="ml-btn" data-mail="back">取消</span></div></div>';
+  }
+  if(mailCur >= 0){
+    var m = MAIL_MAILS[mailCur];
+    return head + folders +
+      '<div class="ml-read"><div class="ml-read-head"><b>' + escHtml(m.sub) + '</b>' +
+      '<div class="ml-read-meta">发件人: ' + escHtml(m.from) + ' · ' + escHtml(m.time) + '</div></div>' +
+      '<div class="ml-read-body">' + escHtml(m.body).replace(/\n/g, '<br>') + '</div>' +
+      '<div class="ml-read-foot"><span class="ml-btn" data-mail="reply">回复</span>' +
+      '<span class="ml-btn" data-mail="back">‹ 返回收件箱</span></div></div>';
+  }
+  var list = '<div class="ml-list">' + MAIL_MAILS.map(function(m, i){
+    if(mailFolder !== '收件箱') return '';
+    return '<div class="ml-row' + (m.read ? '' : ' unread') + '" data-mail="' + i + '">' +
+      '<span class="ml-ic">✉</span><div class="ml-row-main">' +
+      '<div class="ml-row-from">' + escHtml(m.from) + '</div>' +
+      '<div class="ml-row-sub">' + escHtml(m.sub) + '</div></div>' +
+      '<span class="ml-row-time">' + escHtml(m.time) + '</span></div>';
+  }).join('') + '</div>';
+  if(mailFolder === '已发送'){
+    list = '<div class="ml-list">' + (mailSent.length ? mailSent.map(function(m){
+      return '<div class="ml-row"><span class="ml-ic">✉</span><div class="ml-row-main">' +
+        '<div class="ml-row-from">发给 ' + escHtml(m.to) + '</div>' +
+        '<div class="ml-row-sub">' + escHtml(m.sub) + '</div></div>' +
+        '<span class="ml-row-time">' + escHtml(m.time) + '</span></div>';
+    }).join('') : '<div class="ml-empty">还没发出去过一封。</div>') + '</div>';
+  }
+  if(mailFolder === '草稿箱'){
+    list = '<div class="ml-list"><div class="ml-empty">草稿箱是空的。<br>(写了没发的东西不算数, 船长说的。)</div></div>';
+  }
+  if(mailFolder === '垃圾箱'){
+    list = '<div class="ml-list"><div class="ml-empty">垃圾箱是空的 —— 船上的邮件都很干净。</div></div>';
+  }
+  return head + folders + list +
+    '<div class="sr-foot">※ 未读 ' + unread + ' 封 · 写出去的信会原路返回(船上只有你一个人)</div>';
+}
+function mailOpen(i){
+  var m = MAIL_MAILS[i];
+  if(!m) return;
+  m.read = true;
+  mailCur = i;
+  brRerender();
+}
+function mailSend(){
+  var sub = document.querySelector('#mlSub'), body = document.querySelector('#mlBody');
+  var to = document.querySelector('#mlTo');
+  if(!sub || !body) return;
+  if(!sub.value.trim()){ toast('总得有个主题。'); return; }
+  mailSent.push({ to: to ? to.value.trim() : '（没写）', sub:sub.value.trim(), body:body.value, time:'刚刚' });
+  toast('已发送 —— 船只有你一个人, 所以它原路回来了。');
+  mailFolder = '已发送';
+  mailCur = -1;
+  brRerender();
+}
+
 var BR_SITES = [
   { url:'www.xiaozhan.com', name:'船只悠悠的小站', cls:'site-home',
     alias:['xiaozhan', '小站', 'home', '主页', 'index'],
@@ -9421,6 +10369,13 @@ var BR_SITES = [
           '<li><a data-go="soft.ship.cn">→ 海妖软件站(拒绝全家桶)</a></li>' +
           '<li><a data-go="album.ship.cn">→ 船际相簿馆(十五本任翻)</a></li>' +
           '<li><a data-go="bottles.ship.cn">→ 漂流瓶邮局(捞一条陌生的话)</a></li>' +
+          '<li><a data-go="mall.ship.cn">→ 船海商城(买点真东西)</a></li>' +
+          '<li><a data-go="tieba.ship.cn">→ 船舱贴吧(看人在聊什么)</a></li>' +
+          '<li><a data-go="pan.ship.cn">→ 船盘网盘(下载分享文件)</a></li>' +
+          '<li><a data-go="bilibili.ship.cn">→ 哔哩哔哩(封面和弹幕)</a></li>' +
+          '<li><a data-go="im.ship.cn">→ 蓝信(有人在等你回话)</a></li>' +
+          '<li><a data-go="search.ship.cn">→ 船际搜索(搜这条船上的东西)</a></li>' +
+          '<li><a data-go="mail.ship.cn">→ 船舱邮箱(有一封没看)</a></li>' +
         '</ul>' +
         '<p class="hp-fine">本站由船长手工锤炼, 转载请注明出处(虽然应该也没人转载)。本页最佳浏览效果: 800×600 · IE5.0 · 256 色。</p>';
     }
@@ -9549,6 +10504,35 @@ var BR_SITES = [
         '<button class="bt-btn" data-app="music" type="button">▶ 随机放一首</button>' +
         '<div class="nf-note">※ 白天来只能听到海风。</div>';
     }
+  },
+  /* ---------- 新站 (2026-12-20): 五个"人真实会用浏览器做的事" ---------- */
+  { url:'mall.ship.cn', name:'船海商城', cls:'site-mall',
+    alias:['mall', '商城', '购物', '网上购物', '购物车', 'shop'],
+    html: function(){ return mallHtml(); }
+  },
+  { url:'tieba.ship.cn', name:'船舱贴吧', cls:'site-tieba',
+    alias:['tieba', '贴吧', '论坛', '帖子', 'bar'],
+    html: function(){ return tiebaHtml(); }
+  },
+  { url:'pan.ship.cn', name:'船盘网盘', cls:'site-pan',
+    alias:['pan', '网盘', '云盘', '下载', '分享', 'baidu'],
+    html: function(){ return panHtml(); }
+  },
+  { url:'bilibili.ship.cn', name:'哔哩哔哩', cls:'site-bili',
+    alias:['bili', 'bilibili', '哔哩哔哩', 'b站', '视频', '弹幕'],
+    html: function(){ return biliHtml(); }
+  },
+  { url:'im.ship.cn', name:'蓝信', cls:'site-im',
+    alias:['im', '蓝信', '聊天', '消息', 'qq', '微信'],
+    html: function(){ return imHtml(); }
+  },
+  { url:'search.ship.cn', name:'船际搜索', cls:'site-search',
+    alias:['search', '搜索', '百度', 'google', '找东西'],
+    html: function(){ return searchHtml(); }
+  },
+  { url:'mail.ship.cn', name:'船舱邮箱', cls:'site-mail',
+    alias:['mail', '邮箱', '邮件', '写信', 'email', '163'],
+    html: function(){ return mailHtml(); }
   }
 ];
 function brNormalize(u){
@@ -9645,6 +10629,23 @@ $('#brUrl').addEventListener('keydown', function(e){
 });
 $('#brUrl').addEventListener('input', function(){ brSuggest(this.value); });
 $('#brUrl').addEventListener('focus', function(){ brSuggest(this.value); });
+
+/* ---------- 新站的输入框 (2026-12-20) ----------
+ * 这些框在站点页面里, 每次 brRender 都会重建 —— 所以事件用**委托**接在
+ * #brView 上, 而不是给每个 input 单独绑(绑了就白绑, 下次重画就没了)。 */
+function brPageKey(e){
+  if(e.key !== 'Enter') return;
+  var t = e.target;
+  if(!t || !t.id) return;
+  if(t.id === 'tbReply'){ tbReply(t.value); return; }
+  if(t.id === 'imInput'){ imSend(t.value); return; }
+  if(t.id === 'mallSearch'){ mallQuery = t.value.trim(); brRerender(); return; }
+  if(t.id === 'tbSearch'){ toast('搜索:「' + t.value.trim() + '」—— 贴吧的搜索还不会用。'); return; }
+  if(t.id === 'biliSearch'){ toast('搜索:「' + t.value.trim() + '」—— 暂时搜不出东西。'); return; }
+  if(t.id === 'imSearch'){ toast('搜索:「' + t.value.trim() + '」—— 聊天记录不支持搜。'); return; }
+  if(t.id === 'srInput'){ searchGo(t.value); return; }
+}
+$('#brView').addEventListener('keydown', brPageKey);
 function brSuggest(q){
   var box = $('#brSug');
   var u = brNormalize(q);
@@ -9730,6 +10731,80 @@ $('#brView').addEventListener('click', function(e){
   }
   var app = e.target.closest('[data-app]');
   if(app) brLaunch(app.getAttribute('data-app'));
+
+  /* ---------- 新站的点击 (2026-12-20) ---------- */
+  /* 商城 */
+  var mAdd = e.target.closest('[data-mall-add]');
+  if(mAdd){ mallAddItem(mAdd.getAttribute('data-mall-add')); return; }
+  var mCat = e.target.closest('[data-mall-cat]');
+  if(mCat){ mallCat = mCat.getAttribute('data-mall-cat'); mallCartOpen = false; brRerender(); return; }
+  var mAct = e.target.closest('[data-mall]');
+  if(mAct){
+    var mk = mAct.getAttribute('data-mall');
+    if(mk === 'cart'){ mallCartOpen = !mallCartOpen; brRerender(); return; }
+    if(mk === 'pay'){ mallPay(); return; }
+    if(mk === 'back'){ mallCartOpen = false; brRerender(); return; }
+  }
+  /* 贴吧 */
+  var tThread = e.target.closest('[data-tb-thread]');
+  if(tThread){ tbCur = +tThread.getAttribute('data-tb-thread'); brRerender(); return; }
+  var tBar = e.target.closest('[data-tb-bar]');
+  if(tBar){ mallTiebaBar = tBar.getAttribute('data-tb-bar'); tbCur = null; brRerender(); return; }
+  if(e.target.closest('[data-tb-back]')){ tbCur = null; brRerender(); return; }
+  if(e.target.closest('[data-tb-reply]')){
+    var ti = document.querySelector('#tbReply');
+    tbReply(ti ? ti.value : '');
+    return;
+  }
+  /* 网盘 */
+  var pDl = e.target.closest('[data-pan-dl]');
+  if(pDl){ panDownload(pDl.getAttribute('data-pan-dl')); return; }
+  /* 哔哩哔哩 */
+  var bOpen = e.target.closest('[data-bili-open]');
+  if(bOpen){ biliOpen(bOpen.getAttribute('data-bili-open')); return; }
+  if(e.target.closest('[data-bili="back"]')){ biliView = 'home'; biliCur = 'v1'; biliProg = 0; brRerender(); return; }
+  if(e.target.closest('[data-bili="top"]')){ biliView = 'home'; biliProg = 0; brRerender(); return; }
+  if(e.target.closest('[data-bili-tri]')){ biliTri(); return; }
+  if(e.target.closest('[data-bili-like]')){
+    var bv = BILI_VIDS.filter(function(x){ return x.id === biliCur; })[0];
+    if(bv){ biliLiked[bv.id] = biliLiked[bv.id] ? 0 : 1; brRerender(); }
+    return;
+  }
+  if(e.target.closest('[data-bili-coin]')){
+    var bv2 = BILI_VIDS.filter(function(x){ return x.id === biliCur; })[0];
+    if(bv2){ biliCoin[bv2.id] = biliCoin[bv2.id] ? 0 : 1; brRerender(); }
+    return;
+  }
+  if(e.target.closest('[data-bili-fav]')){
+    var bv3 = BILI_VIDS.filter(function(x){ return x.id === biliCur; })[0];
+    if(bv3){ biliFav[bv3.id] = biliFav[bv3.id] ? 0 : 1; brRerender(); }
+    return;
+  }
+  /* 蓝信 */
+  var imRow = e.target.closest('[data-im-sel]');
+  if(imRow){ imSel = +imRow.getAttribute('data-im-sel'); brRerender(); return; }
+  if(e.target.closest('[data-im-send]')){
+    var ii = document.querySelector('#imInput');
+    imSend(ii ? ii.value : '');
+    return;
+  }
+  /* 搜索 */
+  var sHot = e.target.closest('[data-sr-hot]');
+  if(sHot){ searchGo(sHot.getAttribute('data-sr-hot')); return; }
+  if(e.target.closest('[data-sr="go"]')){
+    var si = document.querySelector('#srInput');
+    searchGo(si ? si.value : '');
+    return;
+  }
+  /* 邮箱 */
+  var mFolder = e.target.closest('[data-mail-folder]');
+  if(mFolder){ mailFolder = mFolder.getAttribute('data-mail-folder'); mailCur = -1; brRerender(); return; }
+  var mRow = e.target.closest('[data-mail]');
+  if(mRow && mRow.getAttribute('data-mail') !== 'new'){ mailOpen(+mRow.getAttribute('data-mail')); return; }
+  if(e.target.closest('[data-mail="new"]')){ mailCompose = true; mailCur = -1; brRerender(); return; }
+  if(e.target.closest('[data-mail="back"]')){ mailCur = -1; mailCompose = false; brRerender(); return; }
+  if(e.target.closest('[data-mail="reply"]')){ mailCompose = true; mailCur = -1; brRerender(); return; }
+  if(e.target.closest('[data-mail="send"]')){ mailSend(); return; }
 });
 makeDraggable($('#browserWin'), $('#browserWin .titlebar'));
 
@@ -17520,7 +18595,8 @@ var ENTRIES = [
     { d:'2026-12-19', h:'歌单里的长名字终于看得全了 —— 长名字现在会自己横向滚过去, 滚到尾巴停一下再滚回来, 短名字不动, 看不见的那几行也不动。第 56 首也下架了: 「自由落体 · 可可维嘉」跟第 47 首「自由落体 · 诗岸」撞名, 音频文件一并从仓库里拿走, 歌单现在是五十八首。' },
     { d:'2026-12-19', h:'又添了两个彩蛋: 在计算器里除以零(屏幕上不给数字, 只给一句红字的「不能除零」), 还有让沙漏第一次漏到底(那一下只算一次, 一辈子只记一回)。' },
     { d:'2026-12-19', h:'开场动画现在双击屏幕就能跳过 —— 那个「跳过 »」的键在右下角, 想跳的人手已经在动了, 让他去瞄那个小字不合理。' },
-    { d:'2026-12-19', h:'做了个「船上的事」: 便利贴顶上那句话每天换一句, 今天做过的事记在手账里, 捞瓶子还能在海里捡到东西、也能把瓶子放回去。顺手发现便利贴夜里还是块亮黄底 —— 夜里那块纸像荧光砖, 换成暗的了。' }
+    { d:'2026-12-19', h:'做了个「船上的事」: 便利贴顶上那句话每天换一句, 今天做过的事记在手账里, 捞瓶子还能在海里捡到东西、也能把瓶子放回去。顺手发现便利贴夜里还是块亮黄底 —— 夜里那块纸像荧光砖, 换成暗的了。' },
+    { d:'2026-12-20', h:'小站浏览器扩站了 —— 商城、贴吧、网盘、b站、蓝信、搜索、邮箱, 七个站各有各的数据, 不再是同一批东西换皮。搜索能搜日记歌单相册, 网盘下载进度条真会走, 贴吧能回帖, b站能三连, 邮箱写出去的信会原路返回。而且所有站都适配了夜航 —— 夜里不再是一排白纸。' }
   ];
 var entryIdx = ENTRIES.length - 1;
 (function(){
