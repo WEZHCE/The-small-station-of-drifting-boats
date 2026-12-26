@@ -12558,14 +12558,14 @@ function ddBuildAll(){
     var iso = ddNextLunar(n);
     if(iso){
       var ln = DD_LUNAR_NOTE[n];
-      items.push({ n:n, iso:iso, note: ln ? (ln.cal + '。' + ln.note) : '农历节日, 已换算成公历。', tag:'农历', builtin:true });
+      items.push({ n:n, iso:iso, note: ln ? (ln.cal + '。' + ln.note) : '农历上的老节日, 换算到公历就差这几天。', tag:'农历', builtin:true });
     }
   });
   Object.keys(DD_TERM).forEach(function(n){
     var iso = ddNextTerm(n);
     if(iso){
       var tn = DD_TERM_NOTE[n];
-      items.push({ n:n, iso:iso, note: tn || '二十四节气之一, 日子随年份差一两天。', tag:'节气', builtin:true });
+      items.push({ n:n, iso:iso, note: tn || '二十四节气里的一天, 日子随年份差上一两天。', tag:'节气', builtin:true });
     }
   });
   DD_WEEK.forEach(function(f){
