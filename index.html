@@ -1157,13 +1157,16 @@
   body.night .mp-status{background:#243050; border-top-color:#101828; color:#8b97b0}
 
   /* ---------- 像素船票 ---------- */
-  #ticketWin{position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:260; width:min(520px,94vw);
+  /* 窗开宽一点: 画布按显示宽度一比一画, 不用缩放 —— 缩一次字就小一号(教训 159) */
+  #ticketWin{position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:260; width:min(900px,96vw);
     display:none; background:#c9c9c9; border:2px solid; border-color:#fff #6f6f6f #6f6f6f #fff; box-shadow:8px 8px 0 rgba(0,0,0,.25)}
   #ticketWin.open{display:block}
   #ticketWin .titlebar{cursor:move}
   .tk-body{padding:10px}
   #tkCv{display:block; width:100%; border:2px solid; border-color:#6f6f6f #fff #fff #6f6f6f; background:#fbf7ec;
     image-rendering:pixelated}
+  /* 票面本身要能滚: 票高了不能把窗顶开 */
+  .tk-body{max-height:calc(100vh - 96px); overflow-y:auto; overscroll-behavior:contain}
   .tk-btns{display:flex; gap:8px; justify-content:flex-end; margin-top:8px}
   .tk-btns button{background:#c9c9c9; border:2px solid; border-color:#fff #6f6f6f #6f6f6f #fff;
     font-family:"SimHei","黑体",sans-serif; font-size:12.5px; padding:5px 14px; cursor:pointer; color:#222}
@@ -2785,6 +2788,7 @@
     #mineWin, #gameWin, #g2048Win, #ttWin, #snakeWin{top:6vh; transform:translate(-50%,0)}
     #taskbar{gap:4px}
     #ticketWin{width:min(420px,96vw)}
+    .tk-body{max-height:calc(100vh - 88px)}
     .tk-style-row{gap:6px}
     /* 六个小样是「选项」不是「列表」—— 藏起一半就不叫选项了(教训 71 的例外)。
        窄屏上改成三列两行, 六个全看得见, 不用横着划去猜。 */
@@ -11906,10 +11910,17 @@ makeDraggable($('#mypcWin'), $('#mypcWin .titlebar'));
    夜航下每种票都另有一套暗纸(跟 drawSprite 的 nightPal 一个思路) ——
    夜里一张白纸晃眼(铁律 2)。下载出去的 PNG 永远是白天的配色: 票是实物, 不是界面。
 
+   画布**按显示宽度画, 一像素对一像素**:
+     以前画布是 920 宽, 塞进 520 宽的窗里被缩到 0.54 —— 24 号的字只剩 13 号,
+     船长说「视窗太小, 文字难以看清」(教训 159)。现在窗开大, 画布就画那么宽,
+     字就是它该有的那么大; 窄屏上窗小, 画布也跟着小, 于是换竖版, 字按宽度算。
+
    两种版式:
-     横版 920×420 —— 桌面。存根在右边(像真的火车票)。
-     竖版 560×640 —— 窄屏。横版缩到 366px 宽, 24 号字只剩 9px, 谁也看不清;
-                     竖版缩到 366px 宽, 字还有 17px。**版式跟着窗口宽度走, 不缩字号。** */
+     横版(W >= 800)—— 桌面。存根在右边(像真的火车票)或在下边。
+     竖版(W <  800)—— 窄屏。标签一个一个排, 长值折行, 不用横着划。
+
+   每画一样东西都往 TK_BOXES 里记一个盒子(名字 + 位置), 探针拿它两两算有没有压在一起 ——
+   「图像和文字重叠」这种毛病, 得用数算, 不能靠看(铁律 2)。 */
 function ticketNo(){
   var s = (visitFirst || '') + ':' + visitN, h = 5381;
   for(var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
@@ -11978,6 +11989,12 @@ function tkSprite(name, scale, night){
   }
   return tmp;
 }
+/* 盒子账本: 每画一样东西都记一笔, 探针拿它两两算重叠 */
+var TK_BOXES = [];
+var TK_LAYOUT = null;
+function tkBox(name, x, y, w, h){
+  TK_BOXES.push({ n: name, x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) });
+}
 /* 硬边像素文字: 一圈实描边 + 实心字, 不用平滑渐变(铁律 1) */
 function tkText(ctx, txt, x, y, o){
   o = o || {};
@@ -11994,9 +12011,32 @@ function tkText(ctx, txt, x, y, o){
   }
   ctx.fillStyle = o.fill || '#000';
   ctx.fillText(txt, X, Y);
+  if(o.noBox) return;
+  /* 记盒子: 字体多大就占多高, 按基线算上下沿 */
+  var fs = parseFloat(ctx.font) || 24;
+  var tw = ctx.measureText(txt).width + (o.edgeW || 0);
+  var bx = X;
+  if(o.align === 'center') bx = X - tw / 2;
+  else if(o.align === 'right') bx = X - tw;
+  tkBox('字:' + txt.slice(0, 12), bx, Y - fs * 0.85, tw, fs * 1.03);
 }
-/* 票面上那几行 —— 彩蛋说明里答应过「这张票能看你的航程、签到记录,
-   还能看你到底发现了几个彩蛋」, 以前只写了航程, 说了没做, 这轮补上 */
+/* 量字宽的尺子 —— 要按真实字体量, 不能拍脑袋 */
+var tkMC = null;
+function tkMeasureCtx(){
+  if(!tkMC){
+    tkMC = document.createElement('canvas');
+    tkMC.width = 8; tkMC.height = 8;
+  }
+  return tkMC.getContext('2d');
+}
+/* 斜着画的字(印章): 自己算它在屏幕上的外接框, 记进去 */
+function tkRotBox(name, cx, cy, tw, fs, ang){
+  var c = Math.abs(Math.cos(ang)), s = Math.abs(Math.sin(ang));
+  var w = tw * c + fs * s, h = tw * s + fs * c;
+  tkBox(name, cx - w / 2, cy - fs * 0.9, w, h + fs * 0.15);
+}
+/* 票面信息 —— 彩蛋说明里答应过「这张票能看你的航程、签到记录,
+   还能看你到底发现了几个彩蛋」, 以前只写了航程, 说了没做, 那轮补上 */
 function tkRows(){
   var miles = getMiles();
   var cabin = miles >= 100 ? '头等舱(带夜灯)' : miles >= 60 ? '二等舱(金帆)' : miles >= 10 ? '三等舱(红帆)' : '经济舱(硬座)';
@@ -12035,163 +12075,231 @@ function tkFrame(ctx, p, st, W, H){
     });
   }
 }
+/* 排版: 先算一遍, 画的时候照着算好的位置画(别边画边算, 算错了就压在一起) */
+function tkLayout(W, st){
+  var rows = tkRows();
+  var wide = W >= 800;
+  var ctx = tkMeasureCtx();
+  var L = { rows: rows, wide: wide, W: W, M: wide ? 44 : 28, fs: 24 };
+  if(wide){
+    L.stubR = (st.stub === 'right');
+    L.stubB = (st.stub === 'bottom');
+    L.stubW = L.stubR ? 120 : 0;
+    L.h = L.stubB ? 520 : 440;
+    L.bodyR = W - L.M - L.stubW;
+    L.bandX = 32; L.bandR = W - 32 - L.stubW; L.bandY = 30; L.bandH = 104;
+    L.rowY = 178;
+    L.noY = L.stubB ? 376 : 386;
+    L.stampY = L.stubB ? 372 : 374;
+    L.stubTop = L.h - 112;
+    /* 行文字不许压到存根那条线: 太长就整体缩一号(量出来再缩, 不是拍脑袋) */
+    ctx.font = '24px "SimSun","宋体",serif';
+    var maxW = 0;
+    rows.forEach(function(r){ maxW = Math.max(maxW, ctx.measureText(r[0] + ': ' + r[1]).width); });
+    var room = L.bodyR - L.M - 12;
+    if(maxW > room) L.fs = Math.max(17, Math.floor(24 * room / maxW));
+    L.rowStep = Math.round(L.fs * 1.68);
+  }else{
+    L.fs = Math.max(16, Math.min(23, Math.round(W / 20)));
+    L.bandX = 24; L.bandR = W - 24; L.bandY = 24; L.bandH = 96;
+    L.rowY = L.bandY + L.bandH + 34;
+    L.stubW = 0;
+    ctx.font = L.fs + 'px "SimSun","宋体",serif';
+    var y = L.rowY;
+    L.blocks = [];
+    rows.forEach(function(r){
+      var head = r[0] + ': ';
+      var headW = ctx.measureText(head).width;
+      var rest = r[1], lines = [];
+      while(rest.length){
+        var lim = W - L.M * 2 - headW;
+        var line = '';
+        for(var i = 0; i < rest.length; i++){
+          var t = line + rest[i];
+          if(line && ctx.measureText(t).width > lim) break;
+          line = t;
+        }
+        if(!line) line = rest.charAt(0);
+        lines.push(line);
+        rest = rest.slice(line.length);
+      }
+      L.blocks.push({ head: head, headW: headW, lines: lines });
+      y += lines.length * (L.fs + 9);
+    });
+    L.bodyB = y;
+    L.noY = y + 34;
+    L.stampY = L.noY;
+    L.stubTop = L.noY + 48;
+    L.h = Math.ceil(L.stubTop + 84);
+  }
+  return L;
+}
 /* 画一张票到画布上。night=true 用暗纸那套。
-   画布宽 > 高 → 横版; 高 >= 宽 → 竖版(窄屏用)。 */
+   画布宽 >= 800 → 横版; 窄一点 → 竖版(窄屏用)。 */
 function tkRender(cv, st, night){
+  var L = tkLayout(cv.width, st);
+  if(cv.height !== L.h) cv.height = L.h;
+  TK_LAYOUT = L;
+  TK_BOXES = [];
   var ctx = cv.getContext('2d');
   var p = night ? (st.night || st.day) : st.day;
-  var W = cv.width, H = cv.height;
-  var tall = H >= W;
-  var M = tall ? 30 : 52;
+  var W = cv.width, H = L.h;
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = p.paper; ctx.fillRect(0, 0, W, H);
 
-  var rows = tkRows();
-  var boatScale = tall ? 5 : 6;
-  var tmp = tkSprite(boatSkinName(), boatScale, night);
+  var rows = L.rows;
   var lamp = null;
-  if(getMiles() >= 100) lamp = tkSprite('lantern', 2, night);
+  if(getMiles() >= 100) lamp = tkSprite('lantern', L.wide ? 2 : 1, night);
 
-  if(tall){
-    /* ---------- 竖版: 窄屏 ---------- */
-    var bandY = 24, bandH = tall ? 118 : 118;
-    ctx.fillStyle = p.band; ctx.fillRect(16, bandY, W - 32, bandH);
-    var bx = M - 6, by = bandY + 12;
-    ctx.drawImage(tmp, bx, by);
-    var tw2 = tmp.width;
-    if(st.title === 'center'){
-      tkText(ctx, '船 票', (W / 2), bandY + 62, { font:'bold 46px "KaiTi","楷体",serif', fill:p.accent, edge:p.paper, edgeW:5, align:'center' });
-      tkText(ctx, 'BOAT TICKET · 船只悠悠的小站', (W / 2), bandY + 96, { font:'18px Consolas,monospace', fill:p.dim, align:'center' });
+  if(L.wide){
+    /* ---------- 横版: 桌面 ---------- */
+    ctx.fillStyle = p.band;
+    ctx.fillRect(L.bandX, L.bandY, L.bandR - L.bandX, L.bandH);
+
+    var tmp = tkSprite(boatSkinName(), 6, night);
+    var bx = (st.title === 'center') ? (L.bandR - tmp.width - 8) : L.M;
+    ctx.drawImage(tmp, bx, L.bandY);
+    tkBox('图:小船', bx, L.bandY, tmp.width, tmp.height);
+
+    if(st.title === 'kai'){
+      tkText(ctx, '船 票', bx + tmp.width + 18, L.bandY + 58, { font:'bold 46px "KaiTi","楷体",serif', fill:p.accent, edge:p.paper, edgeW:5 });
+      tkText(ctx, 'BOAT TICKET · 船只悠悠的小站', bx + tmp.width + 20, L.bandY + 90, { font:'20px Consolas,monospace', fill:p.dim });
+    }else if(st.title === 'mono'){
+      tkText(ctx, 'BOAT TICKET', bx + tmp.width + 18, L.bandY + 50, { font:'bold 32px Consolas,monospace', fill:p.accent, edge:p.paper, edgeW:4 });
+      tkText(ctx, '船 票 · 船只悠悠的小站', bx + tmp.width + 20, L.bandY + 88, { font:'22px "KaiTi","楷体",serif', fill:p.ink, edge:p.paper, edgeW:3 });
     }else{
-      tkText(ctx, '船 票', bx + tw2 + 14, bandY + 62, { font:'bold 44px "KaiTi","楷体",serif', fill:p.accent, edge:p.paper, edgeW:5 });
-      tkText(ctx, 'BOAT TICKET · 船只悠悠的小站', bx + tw2 + 16, bandY + 96, { font:'17px Consolas,monospace', fill:p.dim });
+      var mid = (L.bandX + L.bandR) / 2;
+      tkText(ctx, '船 票', mid, L.bandY + 58, { font:'bold 46px "KaiTi","楷体",serif', fill:p.accent, edge:p.paper, edgeW:5, align:'center' });
+      tkText(ctx, 'BOAT TICKET · 船只悠悠的小站', mid, L.bandY + 90, { font:'20px Consolas,monospace', fill:p.dim, align:'center' });
     }
-    if(lamp) ctx.drawImage(lamp, W - M - lamp.width + 6, bandY + 10);
-    /* 信息五行, 一行一行来 */
-    var y = bandY + bandH + 52;
-    for(var i = 0; i < rows.length; i++){
-      tkText(ctx, rows[i][0] + ': ' + rows[i][1], M, y, { font:'23px "SimSun","宋体",serif', fill:p.ink });
-      y += 42;
+    /* 灯: 挂在色带空着的那头 —— 以前它压在框线上(船长截的图里那团黑红) */
+    if(lamp){
+      var lx = (st.title === 'center') ? (L.bandX + 10) : (L.bandR - lamp.width - 10);
+      ctx.drawImage(lamp, lx, L.bandY + 8);
+      tkBox('图:夜灯', lx, L.bandY + 8, lamp.width, lamp.height);
     }
-    /* 票号 */
-    tkText(ctx, 'NO.' + ticketNo(), M, y + 16, { font:'bold 30px Consolas,monospace', fill:p.accent });
+
+    /* 票面信息: 一栏到底, 不分两栏(两栏会压在一起) */
+    var yy = L.rowY;
+    rows.forEach(function(r){
+      tkText(ctx, r[0] + ': ' + r[1], L.M, yy, { font:L.fs + 'px "SimSun","宋体",serif', fill:p.ink });
+      yy += L.rowStep;
+    });
+
+    tkText(ctx, 'NO.' + ticketNo(), L.M, L.noY, { font:'bold 30px Consolas,monospace', fill:p.accent });
+
     if(st.stamp){
-      /* 印章放票号右边 —— 放中间会盖住信息行(第一版就压住了「航程」那行) */
+      var mc = tkMeasureCtx();
+      mc.font = 'bold 40px "KaiTi","楷体",serif';
+      var sw2 = mc.measureText(st.stamp).width;
+      var sx = L.bodyR - 84, sy = L.stampY;
       ctx.save();
-      ctx.translate(W - M - 56, y + 2);
-      ctx.rotate(-0.18);
-      tkText(ctx, st.stamp, 0, 0, { font:'bold 34px "KaiTi","楷体",serif', fill:p.accent2, edge:p.paper, edgeW:4, align:'center' });
+      ctx.translate(sx, sy);
+      ctx.rotate(-0.2);
+      tkText(ctx, st.stamp, 0, 0, { font:'bold 40px "KaiTi","楷体",serif', fill:p.accent2, edge:p.paper, edgeW:5, align:'center', noBox:true });
       ctx.restore();
+      tkRotBox('字:印章', sx, sy, sw2, 40, 0.2);
     }
-    /* 存根: 竖版统一放下面 */
-    var stubY = H - 92;
-    ctx.fillStyle = p.band; ctx.fillRect(16, stubY, W - 32, 68);
-    ctx.strokeStyle = p.line; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
-    ctx.beginPath(); ctx.moveTo(16, stubY); ctx.lineTo(W - 16, stubY); ctx.stroke();
-    ctx.setLineDash([]);
-    tkText(ctx, 'KEEP · 存根 —— 检票员不存在', M, stubY + 44, { font:'18px Consolas,monospace', fill:p.dim });
-    tkFrame(ctx, p, st, W, H);
-    return;
-  }
 
-  /* ---------- 横版: 桌面 ---------- */
-  var stub = st.stub;
-  var bodyR = (stub === 'right') ? W - 150 : W - M;    /* 正文右界 */
-  var bodyB = (stub === 'bottom') ? H - 118 : H - M;   /* 正文下界 */
-  var bandX = M - 18, bandW = (stub === 'right' ? (W - 168) : (W - M + 18)) - bandX;
-
-  /* 票头那条硬边色带 */
-  ctx.fillStyle = p.band;
-  ctx.fillRect(bandX, 34, bandW, 104);
-
-  /* 小船(船的票, 得有船) */
-  var bx2 = M, by2 = 52;
-  if(st.title === 'center') bx2 = bodyR - 110;
-  ctx.drawImage(tmp, bx2, by2);
-  if(lamp) ctx.drawImage(lamp, stub === 'right' ? bodyR - 62 : W - 96, 40);
-
-  /* 票头: 三种排法 */
-  if(st.title === 'kai'){
-    tkText(ctx, '船 票', bx2 + 150, 96, { font:'bold 46px "KaiTi","楷体",serif', fill:p.accent, edge:p.paper, edgeW:5 });
-    tkText(ctx, 'BOAT TICKET · 船只悠悠的小站', bx2 + 152, 128, { font:'20px Consolas,monospace', fill:p.dim });
-  }else if(st.title === 'mono'){
-    tkText(ctx, 'BOAT TICKET', bx2 + 150, 88, { font:'bold 32px Consolas,monospace', fill:p.accent, edge:p.paper, edgeW:4 });
-    tkText(ctx, '船 票 · 船只悠悠的小站', bx2 + 152, 124, { font:'22px "KaiTi","楷体",serif', fill:p.ink, edge:p.paper, edgeW:3 });
+    /* 存根: 撕线 + 两个孔(右边) 或 一条横带(下边) */
+    if(L.stubR){
+      var tear = L.bandR + 16;
+      ctx.strokeStyle = p.line; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
+      ctx.beginPath(); ctx.moveTo(tear, L.bandY); ctx.lineTo(tear, L.h - L.bandY); ctx.stroke();
+      ctx.setLineDash([]);
+      [L.bandY, L.h - L.bandY].forEach(function(hy){
+        ctx.fillStyle = p.paper;
+        ctx.beginPath(); ctx.arc(tear, hy, 12, 0, 6.29); ctx.fill();
+        ctx.strokeStyle = p.line; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(tear, hy, 12, 0, 6.29); ctx.stroke();
+      });
+      var mc2 = tkMeasureCtx();
+      mc2.font = '20px Consolas,monospace';
+      var kw = mc2.measureText('KEEP · 存根').width;
+      ctx.save();
+      ctx.translate(tear + 48, L.h / 2); ctx.rotate(-Math.PI / 2);
+      tkText(ctx, 'KEEP · 存根', 0, 6, { font:'20px Consolas,monospace', fill:p.dim, align:'center', noBox:true });
+      ctx.restore();
+      tkBox('字:存根', tear + 38, L.h / 2 - kw / 2, 20, kw);
+    }else if(L.stubB){
+      ctx.fillStyle = p.band; ctx.fillRect(L.bandX, L.stubTop, L.bandR - L.bandX, L.h - 26 - L.stubTop);
+      ctx.strokeStyle = p.line; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
+      ctx.beginPath(); ctx.moveTo(L.bandX, L.stubTop); ctx.lineTo(L.bandR, L.stubTop); ctx.stroke();
+      ctx.setLineDash([]);
+      tkText(ctx, 'KEEP · 存根 —— 检票员不存在', L.M, L.stubTop + 54, { font:'20px Consolas,monospace', fill:p.dim });
+    }
   }else{
-    tkText(ctx, '船 票', (bandX + bandW / 2), 96, { font:'bold 46px "KaiTi","楷体",serif', fill:p.accent, edge:p.paper, edgeW:5, align:'center' });
-    tkText(ctx, 'BOAT TICKET · 船只悠悠的小站', (bandX + bandW / 2), 128, { font:'20px Consolas,monospace', fill:p.dim, align:'center' });
-  }
+    /* ---------- 竖版: 窄屏 ---------- */
+    ctx.fillStyle = p.band;
+    ctx.fillRect(L.bandX, L.bandY, L.bandR - L.bandX, L.bandH);
 
-  /* 票面信息 */
-  function rowText(x, y, k, v){
-    tkText(ctx, k + ': ' + v, x, y, { font:'24px "SimSun","宋体",serif', fill:p.ink });
-  }
-  if(stub === 'bottom'){
-    rowText(M, 178, rows[0][0], rows[0][1]);
-    rowText(M, 216, rows[1][0], rows[1][1]);
-    rowText(M, 254, rows[2][0], rows[2][1]);
-    rowText(M + 420, 178, rows[3][0], rows[3][1]);
-    rowText(M + 420, 216, rows[4][0], rows[4][1]);
-    tkText(ctx, 'NO.' + ticketNo(), W - M, 100, { font:'bold 32px Consolas,monospace', fill:p.accent, align:'right' });
-  }else{
-    for(var i2 = 0; i2 < rows.length; i2++){
-      rowText(M, 178 + i2 * 38, rows[i2][0], rows[i2][1]);
+    var tmp2 = tkSprite(boatSkinName(), 4, night);
+    ctx.drawImage(tmp2, L.M, L.bandY + 8);
+    tkBox('图:小船', L.M, L.bandY + 8, tmp2.width, tmp2.height);
+
+    var lx2 = L.bandR;
+    if(lamp){
+      lx2 = L.bandR - lamp.width - 8;
+      ctx.drawImage(lamp, lx2, L.bandY + 10);
+      tkBox('图:夜灯', lx2, L.bandY + 10, lamp.width, lamp.height);
     }
-    if(stub === 'none'){
-      tkText(ctx, 'NO.' + ticketNo(), W - M, H - 42, { font:'bold 32px Consolas,monospace', fill:p.accent, align:'right' });
-    }else{
-      tkText(ctx, 'NO.' + ticketNo(), M, 388, { font:'bold 30px Consolas,monospace', fill:p.accent });
+    /* 标题摆在船和灯中间那块空地上 */
+    var mid2 = (L.M + tmp2.width + lx2) / 2;
+    tkText(ctx, '船 票', mid2, L.bandY + 56, { font:'bold 38px "KaiTi","楷体",serif', fill:p.accent, edge:p.paper, edgeW:4, align:'center' });
+    tkText(ctx, 'BOAT TICKET', mid2, L.bandY + 80, { font:'15px Consolas,monospace', fill:p.dim, align:'center' });
+
+    /* 信息: 标签一个一个排, 长值折行(窄屏上挤在一行就看不见了) */
+    var yy2 = L.rowY;
+    L.blocks.forEach(function(b){
+      tkText(ctx, b.head, L.M, yy2, { font:L.fs + 'px "SimSun","宋体",serif', fill:p.accent });
+      b.lines.forEach(function(ln, k){
+        tkText(ctx, ln, L.M + b.headW, yy2 + k * (L.fs + 9), { font:L.fs + 'px "SimSun","宋体",serif', fill:p.ink });
+      });
+      yy2 += b.lines.length * (L.fs + 9);
+    });
+
+    tkText(ctx, 'NO.' + ticketNo(), L.M, L.noY, { font:'bold 26px Consolas,monospace', fill:p.accent });
+    if(st.stamp){
+      var mc3 = tkMeasureCtx();
+      mc3.font = 'bold 30px "KaiTi","楷体",serif';
+      var sw3 = mc3.measureText(st.stamp).width;
+      var sx2 = W - L.M - 56, sy2 = L.stampY;
+      ctx.save();
+      ctx.translate(sx2, sy2);
+      ctx.rotate(-0.18);
+      tkText(ctx, st.stamp, 0, 0, { font:'bold 30px "KaiTi","楷体",serif', fill:p.accent2, edge:p.paper, edgeW:4, align:'center', noBox:true });
+      ctx.restore();
+      tkRotBox('字:印章', sx2, sy2, sw3, 30, 0.18);
     }
-  }
 
-  /* 存根: 撕线 + 两个孔 */
-  if(stub === 'right'){
+    ctx.fillStyle = p.band; ctx.fillRect(L.bandX, L.stubTop, L.bandR - L.bandX, L.h - 24 - L.stubTop);
     ctx.strokeStyle = p.line; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
-    ctx.beginPath(); ctx.moveTo(W - 150, 34); ctx.lineTo(W - 150, H - 34); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(L.bandX, L.stubTop); ctx.lineTo(L.bandR, L.stubTop); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = p.paper;
-    ctx.beginPath(); ctx.arc(W - 150, 34, 12, 0, 6.29); ctx.fill();
-    ctx.beginPath(); ctx.arc(W - 150, H - 34, 12, 0, 6.29); ctx.fill();
-    ctx.strokeStyle = p.line; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(W - 150, 34, 12, 0, 6.29); ctx.stroke();
-    ctx.beginPath(); ctx.arc(W - 150, H - 34, 12, 0, 6.29); ctx.stroke();
-    ctx.save();
-    ctx.translate(W - 96, H / 2); ctx.rotate(-Math.PI / 2);
-    tkText(ctx, 'KEEP · 存根', 0, 6, { font:'20px Consolas,monospace', fill:p.dim, align:'center' });
-    ctx.restore();
-  }else if(stub === 'bottom'){
-    ctx.fillStyle = p.band; ctx.fillRect(24, H - 118, W - 48, 94);
-    ctx.strokeStyle = p.line; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
-    ctx.beginPath(); ctx.moveTo(24, H - 118); ctx.lineTo(W - 24, H - 118); ctx.stroke();
-    ctx.setLineDash([]);
-    tkText(ctx, 'KEEP · 存根 —— 检票员不存在', M, H - 42, { font:'20px Consolas,monospace', fill:p.dim });
-    tkText(ctx, 'NO.' + ticketNo(), W - M, H - 42, { font:'20px Consolas,monospace', fill:p.dim, align:'right' });
-  }
-
-  /* 印章 */
-  if(st.stamp){
-    ctx.save();
-    ctx.translate(bodyR - 110, bodyB - 52);
-    ctx.rotate(-0.2);
-    tkText(ctx, st.stamp, 0, 0, { font:'bold 40px "KaiTi","楷体",serif', fill:p.accent2, edge:p.paper, edgeW:5, align:'center' });
-    ctx.restore();
+    tkText(ctx, 'KEEP · 存根 —— 检票员不存在', L.M, L.stubTop + 48, { font:'16px Consolas,monospace', fill:p.dim });
   }
 
   tkFrame(ctx, p, st, W, H);
 }
-/* 票的画布该多大 —— 窄屏用竖版, 别把横版缩成一条谁也看不清的字 */
+/* 票的画布该多大 —— 宽度 = 显示宽度(一比一, 不缩放), 高度随排版算 */
 function tkCanvasSize(){
-  var w = window.innerWidth;
-  var narrow = w <= 760;
-  return narrow ? { w: 560, h: 640 } : { w: 920, h: 420 };
+  var body = document.querySelector('#ticketWin .tk-body');
+  var w = 0;
+  if(body && body.clientWidth > 0){
+    var cs = getComputedStyle(body);
+    w = Math.floor(body.clientWidth
+      - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0)
+      - 4);   /* #tkCv 自己的 2px 边框(左右各 2) */
+  }
+  if(!w) w = (window.innerWidth <= 760) ? 340 : 852;
+  return { w: Math.max(260, w) };
 }
 function tkApplyCanvasSize(){
   var cv = $('#tkCv');
   if(!cv) return;
   var s = tkCanvasSize();
-  if(cv.width !== s.w || cv.height !== s.h){
-    cv.width = s.w; cv.height = s.h;
-  }
+  var L = tkLayout(s.w, tkStyleGet());
+  if(cv.width !== s.w || cv.height !== L.h){ cv.width = s.w; cv.height = L.h; }
 }
 /* 小样: 选票面那一排 */
 function tkSwatch(cv, st){
@@ -12251,6 +12359,24 @@ $('#tkDl').addEventListener('click', function(){
 $('#tkHide').addEventListener('click', function(){ openTicket(false); });
 $('#tkClose').addEventListener('click', function(){ openTicket(false); });
 makeDraggable($('#ticketWin'), $('#ticketWin .titlebar'));
+/* 身子宽变了就重画 —— 画布宽是按当时的身子宽算的, 布局一变(手机壳接管、
+   横竖屏换)那个宽度就过时了, CSS 的 width:100% 会把画布拉宽, 画就糊了。
+   只认宽度: 高度变了(内容折行)不用重画。 */
+var tkRO = null;
+function tkWatchLayout(){
+  var body = document.querySelector('#ticketWin .tk-body');
+  if(!body || typeof ResizeObserver === 'undefined') return;
+  var lastW = body.clientWidth;
+  tkRO = new ResizeObserver(function(){
+    var w = body.clientWidth;
+    if(w === lastW) return;
+    lastW = w;
+    var win = $('#ticketWin');
+    if(win && win.classList.contains('open')) drawTicket();
+  });
+  tkRO.observe(body);
+}
+tkWatchLayout();
 /* 窗口宽度变了, 票的版式跟着换(横版 ↔ 竖版) */
 window.addEventListener('resize', function(){
   var cv = $('#tkCv');
@@ -12258,7 +12384,6 @@ window.addEventListener('resize', function(){
   var win = $('#ticketWin');
   if(win && win.classList.contains('open')) drawTicket();
 });
-
 
 
 /* ---------- 夜班频道: 只在夜航出现 ---------- */
@@ -18978,7 +19103,7 @@ var ENTRIES = [
     { d:'2026-12-20', h:'小站浏览器扩站了 —— 商城、贴吧、网盘、b站、蓝信、搜索、邮箱, 七个站各有各的数据, 不再是同一批东西换皮。搜索能搜日记歌单相册, 网盘下载进度条真会走, 贴吧能回帖, b站能三连, 邮箱写出去的信会原路返回。而且所有站都适配了夜航 —— 夜里不再是一排白纸。' },
     { d:'2026-12-20', h:'手机上三处毛病都修好了 —— 关窗的叉现在关的是自己那扇窗(以前旧窗赖在屏幕上, 点新窗的叉命中的是旧窗的); 计算器铺满一屏, 键够手指头点; 歌单遇到加载不出来的歌不再疯狂换歌, 停下来歇着。' },
 
-    { d:'2026-12-26', h:'像素船票添了六种样式 —— 牛皮纸、蓝钢印、朱砂印、绿皮票、夜航票、金箔票, 底下多一排小样, 点谁谁换上。窄屏上改成竖版: 横版缩到手机那么宽, 字只剩九像素, 谁也看不清。顺手补上说了没做的 —— 票上现在真写着签到记录和彩蛋数。' },  ];
+    { d:'2026-12-26', h:'像素船票添了六种样式, 底下多一排小样, 点谁谁换上。船长说看不清也说有东西压着 —— 病根是画布被缩放, 二十四号字只剩十三号。改成按窗宽一比一画, 一栏到底, 小船和灯各归各位。票上还补上了签到记录和彩蛋数。' },  ];
 var entryIdx = ENTRIES.length - 1;
 (function(){
   var now = Date.now();
